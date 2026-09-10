@@ -1,8 +1,7 @@
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:test/test.dart';
-
-import '../support/fakes.dart';
 
 const caseId = CaseId('01920000-0000-7000-8000-0000000000c1');
 const profileId = ProfileId('01920000-0000-7000-8000-0000000000f1');
@@ -12,6 +11,8 @@ const device = DeviceContext(
 );
 const packV1 = 'fixture-rice@0.1.0';
 const packV2 = 'fixture-rice@0.2.0';
+const modelV1 = 'placeholder-0.1.0';
+const modelV2 = 'placeholder-0.2.0';
 final now = DateTime.utc(2026, 9, 10, 8);
 
 const openCase = OpenCase(cropId: 'rice', unionId: 'u1');
@@ -20,6 +21,7 @@ const requestMargin = RequestEvidence(evidenceType: EvidenceType.lesionMargin);
 void main() {
   late InMemoryCaseEventStore store;
   late FakeAgronomyRules rules;
+  late InMemoryModelRegistry models;
   late HandleCaseCommand handle;
 
   setUp(() {
@@ -28,9 +30,11 @@ void main() {
       activeVersion: packV1,
       packs: {packV1: CaseRules(maxExtraAsks: 1), packV2: CaseRules()},
     );
+    models = InMemoryModelRegistry(activeVersion: modelV1, installed: {});
     handle = HandleCaseCommand(
       store: store,
       rules: rules,
+      models: models,
       clock: FixedClock(now),
       ids: SequentialIds(),
       device: device,
@@ -57,6 +61,12 @@ void main() {
     expect((outcome as CaseUpdated).events, [event]);
   });
 
+  test('opening a case pins the active model version (plan §3.2)', () async {
+    await run(openCase);
+
+    expect(store.all.single.modelVersion, modelV1);
+  });
+
   test('later events stay pinned to the pack the case opened with', () async {
     await run(openCase);
     rules.activeVersion = packV2;
@@ -64,6 +74,15 @@ void main() {
     await run(requestMargin);
 
     expect(store.all.last.contentVersion, packV1);
+  });
+
+  test('later events keep the model version the case opened with', () async {
+    await run(openCase);
+    models.activeVersion = modelV2;
+
+    await run(requestMargin);
+
+    expect(store.all.last.modelVersion, modelV1);
   });
 
   test('the pinned pack decides, not the active one', () async {

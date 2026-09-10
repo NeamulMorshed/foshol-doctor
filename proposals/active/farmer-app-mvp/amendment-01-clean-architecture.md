@@ -95,8 +95,9 @@ Only real IO or replaceable boundaries get a port. Pure domain services (`Decisi
 | `CaseEventStore`: read a case's events; `append(drafts)` assigns `device_seq` and writes the events and their outbox rows in **one transaction** | `fd_data` (drift); in-memory fake from Task 6b | Task 6b (fake), Phase 1 (drift) |
 | `AgronomyRules`: `activeVersion` for a new case; `forVersion(contentVersion)` → domain `CaseRules`, later also `EvidencePolicy` and treatment templates | `fd_content` (translates pack YAML into domain value objects) | Task 6b (port), Phase 1 (adapter) |
 | `DiagnosisModel` + `ModelInput`: score one image, raw scores only | `fd_inference` (`PlaceholderModel`), later `fd_inference_litert` | Task 8 |
-| `ModelRegistry`: `forVersion(modelVersion)` → `DiagnosisModel` + the `Calibration` shipped in the same model pack | a model-pack loader in `fd_inference`; a fake in tests | Task 10 (its first caller, `DiagnoseEvidence`) |
-| `SyncGateway`: push a batch, return accepted and rejected | `fd_data` `SyncPushClient` | Task 10 |
+| `ModelRegistry`: `activeVersion` for a new case; `forVersion(modelVersion)` → `InstalledModel` (the `DiagnosisModel` + the `Calibration` shipped in the same model pack) | a model-pack loader in `fd_inference` (Phase 1); `InMemoryModelRegistry` in tests | Task 10 (its first caller, `DiagnoseEvidence`) |
+| `SyncGateway`: push a batch, return accepted and rejected; a batch that fails as a whole is a `SyncFailure` | `fd_data` `SyncPushClient` | Task 10 |
+| `EventOutbox`: pending events oldest first; `markAccepted` records `server_seq`; `deadLetter` removes permanent rejections so they never block the outbox (plan §4.3) | `fd_data` (drift, together with `CaseEventStore`) | Task 10 (in-memory), Phase 1 (drift) |
 | `Catalogue`: text and audio key lookup — **presentation only**, never read by a use case | `fd_content` | Phase 1 |
 | `CaseQueries` (read side, §3.7) | `fd_data` (drift read-model tables) | Phase 1 |
 | `ReminderScheduler`: schedule and cancel local notifications | `farmer_app` (flutter_local_notifications) | Phase 2 |
@@ -263,6 +264,8 @@ This is also the seam for the arch doc's stage-2 split (arch doc §10): Inferenc
 | End to end | the Phase 0 exit test (Task 10); later on-device aeroplane-mode tests | CI and nightly |
 
 Each port gets one shared **contract test suite** that both its fake and its real adapter must pass, so the fakes can't drift from reality. The suites are written with the first real adapter of each port (Phase 1 for `CaseEventStore`), in a test-only package, so `fd_application` never depends on `package:test`.
+
+The in-memory stand-ins themselves live in `package:fd_application/testing.dart` (since Task 10). They are plain Dart and need no `package:test`, so other packages' tests can reuse them; the Phase 0 exit test in `fd_data` does. `fd_application.dart` doesn't export that library, and production code never imports it.
 
 ## 6. Enforcement in CI
 

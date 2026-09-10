@@ -1,54 +1,42 @@
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_domain/fd_domain.dart';
 
-final class InMemoryCaseEventStore implements CaseEventStore {
-  final _events = <CaseEvent>[];
-  var _deviceSeq = 0;
-
-  List<CaseEvent> get all => List.unmodifiable(_events);
+// Returns the same scores for every image and remembers what it was asked.
+final class ScriptedModel implements DiagnosisModel {
+  ScriptedModel(this.modelVersion, this.scores);
 
   @override
-  Future<List<CaseEvent>> eventsFor(CaseId caseId) async => orderForProjection([
-    for (final e in _events)
-      if (e.caseId == caseId) e,
-  ], (e) => EventOrderKey(eventId: e.eventId, deviceSeq: e.deviceSeq));
+  final String modelVersion;
+  final Map<String, double> scores;
+  final inputs = <ModelInput>[];
 
   @override
-  Future<List<CaseEvent>> append(List<EventDraft> drafts) async {
-    final events = [
-      for (final draft in drafts) draft.toEvent(deviceSeq: ++_deviceSeq),
-    ];
-    _events.addAll(events);
-    return events;
+  Future<ModelScores> score(ModelInput input) async {
+    inputs.add(input);
+    return ModelScores(modelVersion: modelVersion, scores: scores);
   }
 }
 
-final class FakeAgronomyRules implements AgronomyRules {
-  FakeAgronomyRules({required this.activeVersion, required this.packs});
+final class FakeSyncGateway implements SyncGateway {
+  FakeSyncGateway(this.respond);
+
+  final PushResult Function(List<CaseEvent> events) respond;
+  final calls = <({DeviceId deviceId, List<CaseEvent> events})>[];
 
   @override
-  String activeVersion;
-  final Map<String, CaseRules> packs;
-
-  @override
-  Future<CaseRules?> forVersion(String contentVersion) async =>
-      packs[contentVersion];
+  Future<PushResult> push({
+    required DeviceId deviceId,
+    required List<CaseEvent> events,
+  }) async {
+    calls.add((deviceId: deviceId, events: events));
+    return respond(events);
+  }
 }
 
-final class FixedClock implements Clock {
-  FixedClock(this.time);
-
-  final DateTime time;
-
-  @override
-  DateTime now() => time;
-}
-
-final class SequentialIds implements IdGenerator {
-  var _next = 0;
-
-  @override
-  EventId newEventId() => EventId(
-    '01920000-0000-7000-8000-${(++_next).toString().padLeft(12, '0')}',
-  );
-}
+PushResult acceptAll(List<CaseEvent> events) => PushResult(
+  accepted: [
+    for (final (i, event) in events.indexed)
+      AcceptedEvent(eventId: event.eventId, serverSeq: i + 1, duplicate: false),
+  ],
+  rejected: const [],
+);

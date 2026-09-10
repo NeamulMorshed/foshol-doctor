@@ -3984,6 +3984,31 @@ git commit -m "feat(content): content-pack schema v1 and validator enforcing aud
 ### Task 10: `fd_data` push client and the Phase 0 exit test
 
 > **Amendment-01 rev 2:** `SyncPushClient` implements a `SyncGateway` port declared in `fd_application` (`lib/src/sync/ports/`). Declare the `ModelRegistry` port here too; it moved from Task 8 because `DiagnoseEvidence` is its first caller. `ModelRegistry.forVersion(modelVersion)` returns the model and the `Calibration` from the same pack. Add the `DiagnoseEvidence` and `PushPendingEvents` use cases to `fd_application`, with fake-based tests. The exit test drives `HandleCaseCommand`, `DiagnoseEvidence` and `PushPendingEvents` wired to the real adapters. Adapters may be dev dependencies of the test, so `fd_data`'s runtime dependencies stay `fd_domain`, `fd_application` and `http`. `CaseEvent.create` now takes typed identifiers and a `CaseEventType` (Task 6b).
+>
+> **Status (2026-09-11): Steps 1–9 done and verified on branch `feat/t10-exit-test`, and Step 10's suites pass. Not committed; the commit waits for the owner. The Phase 0 exit criterion passes.** How the amendment came out:
+> - **Ports.**
+>   - `SyncGateway` lives in `fd_application/lib/src/sync/ports/`, with `AcceptedEvent`, `RejectedEvent`, `PushResult` and `SyncFailure`. A new `EventOutbox` port sits beside it, with `pending`, `markAccepted` and `deadLetter`.
+>   - `ModelRegistry` lives in `lib/src/diagnosis/ports/`, with `InstalledModel`, `activeVersion` and `forVersion`.
+>   - `SyncPushClient` implements `SyncGateway`. A non-200 answer becomes `SyncPushException`, and a network error becomes `SyncFailure`, so no transport exception reaches a use case.
+> - **`DiagnoseEvidence`.**
+>   - It scores one photo with the case's pinned model and that model pack's calibration, decides with `DecisionPolicy`, and appends `evidence_added` plus `inference_recorded`. The `inference_recorded` payload is the inference-contract JSON.
+>   - A photo type the pack doesn't mark as model-eligible is recorded but not scored.
+>   - Combining a photo with the case's earlier photos needs their raw scores stored, so it waits for the Phase 2 evidence loop.
+> - **`PushPendingEvents`.** It sends at most 200 events per push. Accepted events leave the outbox. Permanent rejections are dead-lettered, and retryable ones stay pending. A `SyncFailure` becomes the `SyncUnavailable` outcome.
+> - **Also changed.**
+>   - `HandleCaseCommand` pins the active model version on `case_opened`, and later events keep it (plan §3.2).
+>   - `CaseRules` gains `modelEligible`, which defaults to no types.
+>   - The in-memory stand-ins moved to `package:fd_application/testing.dart`, so the exit test can reuse them. The drift store is Phase 1.
+> - **Exit test.** Steps 7 and 8, as run:
+>   - Step 7: with the backend stopped, the push comes back as `SyncUnavailable`.
+>   - Step 8: against the live backend, the test opens a case, diagnoses one leaf photo with `PlaceholderModel` (very sure), and pushes through `PushPendingEvents`: 3 events accepted, none rejected. It then re-pushes the same events directly: every one is a duplicate with the same `server_seq`.
+> - **Step 9, in Postgres.** `case_opened`, `evidence_added` and `inference_recorded` sit at consecutive `server_seq` values, each with `model_version` `placeholder-0.1.0`. There are also three `cases.event_accepted` outbox rows. There is no `diagnosis_presented` event: showing the result is a UI command that arrives in Phase 1.
+> - **Results.**
+>   - `fd_domain`: 68 tests pass.
+>   - `fd_application`: 21 tests pass.
+>   - `fd_inference`: 10 tests pass.
+>   - `fd_data`: 3 unit tests and 1 integration test pass.
+>   - `check_layers` reports OK, and `flutter analyze` is clean.
 
 This task is the **Phase 0 exit criterion** (plan §12). It shows the whole path working through the frozen contracts:
 1. A device-side Dart client builds a case.
