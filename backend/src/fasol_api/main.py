@@ -1,7 +1,7 @@
 import sentry_sdk
 from fastapi import FastAPI
 
-from fasol_api.settings import Settings, get_settings
+from fasol_api.shared.infrastructure.settings import Settings, get_settings
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from fasol_api.cases.ordering import OrderKey, order_for_projection
+from fasol_api.cases.domain.ordering import OrderKey, order_for_projection
 
 MERGE = json.loads(
-    (Path(__file__).resolve().parents[3] / "contracts/fixtures/v1/ordering/merge.json").read_text()
+    (Path(__file__).resolve().parents[4] / "contracts/fixtures/v1/ordering/merge.json").read_text()
 )
 
 

@@ -1,4 +1,4 @@
-from fasol_api.settings import Settings
+from fasol_api.shared.infrastructure.settings import Settings
 
 
 def test_defaults_target_the_local_environment(monkeypatch):

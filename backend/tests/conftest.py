@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from fasol_api.settings import Settings
+from fasol_api.shared.infrastructure.settings import Settings
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import text
 
-from fasol_api.db import org_session
+from fasol_api.shared.infrastructure.db import org_session
 
 pytestmark = pytest.mark.integration
 
