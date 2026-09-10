@@ -37,6 +37,11 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Composition root (amendment-01 rev 2 §3.1): screens live in fd_farmer_ui;
+  # adapters are added here when lib/bootstrap/ wires them to ports.
+  fd_farmer_ui:
+    path: ../../packages/fd_farmer_ui
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
