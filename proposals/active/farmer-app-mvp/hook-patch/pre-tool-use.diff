@@ -1,0 +1,103 @@
+--- mewvault/hooks/pre-tool-use.js	2026-09-10 04:46:32
++++ software-projects/foshol-doctor/proposals/active/farmer-app-mvp/hook-patch/pre-tool-use.js	2026-09-10 15:08:39
+@@ -61,6 +61,46 @@
+ 
+ function normPath(p) {
+   return (p || '').replace(/\\/g, '/');
++}
++
++// Planning artifacts must stay writable while a MewKing plan awaits approval,
++// otherwise the gate blocks the very plan it is waiting for.
++function isPlanGateExempt(filePath, statusPath) {
++  const root = normPath(path.dirname(statusPath));
++  const file = normPath(filePath);
++  if (!file.startsWith(root + '/')) return false;
++  const rel = file.slice(root.length + 1);
++  if (['Project_Status.md', 'log.md', 'CLAUDE.md', 'README.md'].includes(rel)) return true;
++  return /^(proposals|decisions|wiki|docs)\//.test(rel);
++}
++
++// Candidate test files for src/lib code: existing conventions plus pytest
++// (tests/<mirrored dirs>/test_<name>.py) and Go-style <name>_test.<ext>.
++function testCandidates(filePath, base, ext) {
++  const dir = path.dirname(filePath);
++  const legacy = [
++    `${base}.test${ext}`, `${base}.spec${ext}`,
++    `__tests__/${base}.test${ext}`, `tests/${base}${ext}`,
++    `${base}.test.ts`, `${base}.spec.ts`,
++  ];
++  const out = [];
++  for (const t of legacy) {
++    out.push(path.join(dir, t), path.join(dir, '..', t), path.join(dir, '..', '..', 'tests', t));
++  }
++  out.push(path.join(dir, `${base}_test${ext}`));
++
++  const m = normPath(filePath).match(/^(.*?)\/(?:src|lib)\/(.*)$/);
++  if (m) {
++    const pkgRoot = m[1];
++    const relDir = path.dirname(m[2]);
++    const relParts = relDir === '.' ? [] : relDir.split('/');
++    const names = [`test_${base}${ext}`, `${base}_test${ext}`];
++    const mirrors = [relParts, relParts.slice(1), []];
++    for (const parts of mirrors) {
++      for (const n of names) out.push(path.join(pkgRoot, 'tests', ...parts, n));
++    }
++  }
++  return out;
+ }
+ 
+ function main() {
+@@ -131,11 +171,15 @@
+   }
+ 
+   // Sub-logic A: MewKing gate (only for write operations with a file path)
++  // Status is resolved from the edited file's directory (not the session cwd),
++  // and the tier comparison is case-insensitive.
+   if (filePath && ['Write', 'Edit', 'MultiEdit'].includes(toolName)) {
+     const workspaceRoot = findWorkspaceRoot(cwd);
+-    const status = findProjectStatus(cwd, workspaceRoot);
++    const target = path.resolve(cwd, filePath);
++    const status = findProjectStatus(path.dirname(target), workspaceRoot);
++    const isMewKing = status && (status.tier || '').toLowerCase() === 'mewking';
+ 
+-    if (status && status.tier === 'MewKing' && !status.planApproved) {
++    if (isMewKing && !status.planApproved && !isPlanGateExempt(target, status.path)) {
+       const newCount = status.gateBlockCount + 1;
+ 
+       // Increment gate_block_count in Project_Status.md
+@@ -273,21 +317,14 @@
+   // warning had 0% compliance — PreToolUse stderr never reaches Claude on exit 0).
+   // Warning-only for pounce. Opt out per project with `tdd: off` in Project_Status.md.
+   // UI component files (.tsx/.jsx/.vue/.svelte/.astro) are exempt — they're covered
+-  // by the Impeccable gauntlet instead.
++  // by the Impeccable gauntlet instead. Python package markers are exempt.
+   if (filePath && ['Write', 'Edit'].includes(toolName) && !/\.(test|spec)\./.test(filePath)) {
+     const ext = path.extname(filePath);
+     const inSrc = normPath(filePath).match(/\/(src|lib)\//);
+-    if (inSrc && ['.js', '.ts', '.py', '.go', '.rs'].includes(ext)) {
++    const exemptName = ['__init__.py', 'conftest.py'].includes(path.basename(filePath));
++    if (inSrc && !exemptName && ['.js', '.ts', '.py', '.go', '.rs'].includes(ext)) {
+       const base = path.basename(filePath, ext);
+-      const dir = path.dirname(filePath);
+-      const testExists = [
+-        `${base}.test${ext}`, `${base}.spec${ext}`,
+-        `__tests__/${base}.test${ext}`, `tests/${base}${ext}`,
+-        `${base}.test.ts`, `${base}.spec.ts`,
+-      ].some(t =>
+-        fs.existsSync(path.join(dir, t)) ||
+-        fs.existsSync(path.join(dir, '..', t)) ||
+-        fs.existsSync(path.join(dir, '..', '..', 'tests', t)));
++      const testExists = testCandidates(filePath, base, ext).some(t => fs.existsSync(t));
+       if (!testExists) {
+         const wsRoot = findWorkspaceRoot(input.cwd || process.cwd());
+         const status = findProjectStatus(path.dirname(filePath), wsRoot);
+@@ -298,7 +335,8 @@
+             `⛔ TDD gate (${tier} tier): no test file exists for ${path.basename(filePath)}.\n` +
+             `Write the test FIRST — derive cases from the spec's acceptance criteria ` +
+             `(specs/<feature>.md), then implement until it passes.\n` +
+-            `Expected: ${base}.test${ext} next to the file or in tests/.\n` +
++            `Expected: ${base}.test${ext} next to the file, tests/${base}${ext}, ` +
++            `or tests/<mirrored dirs>/test_${base}${ext}.\n` +
+             `Project opt-out (owner decision only): add 'tdd: off' to Project_Status.md.`
+           );
+         } else {

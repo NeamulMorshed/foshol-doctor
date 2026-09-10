@@ -1,0 +1,31 @@
+feature: farmer-app-mvp
+tier: mewking
+stage: tdd             # brainstorm → spec → plan ✋ → tdd → execute → review → finalize
+plan: plan.md
+plan_revision: 2
+plan_approved: true
+approved_on: 2026-09-10
+current_phase: phase-0-foundations
+phase_plans:
+  phase-0:
+    file: phase-0-plan.md
+    status: written   # 14 tasks; T10 is the exit test; T13 and the push are owner-run
+    written_on: 2026-09-10
+created: 2026-09-10
+decisions:
+  mobile_stack: flutter-with-native-escape-hatch
+  mvp_boundary: farmer-app-plus-thin-backend
+  backend: fastapi-postgres
+  team: full-team-per-arch-doc
+  go_live: 2027-01-18   # week 19
+  git_hosting: github-team-org
+  vault_hook: patch-after-owner-reviews-diff
+  vault_files_in_repo: docs-in-noise-out
+verification:
+  status: complete
+  reviewers: [requirements-traceability, flutter-offline, backend-privacy-ml, env-git-delivery]
+  result: all four "not ready" on rev 1; findings folded into rev 2 (plan.md §0, §17)
+blockers_before_code:
+  - owner approval of plan.md rev 2
+  - A0 vault hook patch (diff pending owner review)
+next: "Owner reviews plan.md rev 2 and the hook diff; on approval set plan_approved: true, then write phase-0-plan.md"
