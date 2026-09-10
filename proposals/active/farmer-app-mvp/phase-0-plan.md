@@ -3017,6 +3017,13 @@ git commit -m "feat(domain): DecisionPolicy owns abstain, out-of-scope and confi
 ### Task 8: `fd_inference` — model interface, scripted placeholder, frame-quality math
 
 > **Amendment-01 rev 2:** declare `DiagnosisModel`, `ModelInput` and a `ModelRegistry` port in `fd_application` (`lib/src/diagnosis/ports/`). `ModelRegistry.forVersion(modelVersion)` returns the model together with the `Calibration` from the same model pack. `fd_inference` depends on `fd_application`, and `PlaceholderModel` implements `DiagnosisModel`. The placeholder fixtures and the frame-quality math are unchanged. Run `fvm dart run tool/check_layers.dart` from `mobile/` before committing.
+>
+> **Status (2026-09-10): Steps 1–10 done and verified on branch `feat/t8-inference`; not committed (Step 11 waits for the owner).** Differences from the steps below:
+> - **Where the interface lives.** `ModelInput` and `DiagnosisModel` are in `fd_application/lib/src/diagnosis/ports/diagnosis_model.dart`, not in `fd_inference/lib/src/diagnosis_model.dart`. `fd_inference` does not re-export them, so `placeholder_model_test.dart` also imports `package:fd_application/fd_application.dart`.
+> - **Dependencies.** Step 2 adds both `fd_domain` and `fd_application` as path dependencies.
+> - **`ModelRegistry` moves to Task 10.** Nothing calls it before `DiagnoseEvidence`, and amendment §7 rules out a port without a consumer.
+> - **A lint-friendly wildcard.** The frame-quality test uses `(_, _)` instead of `(_, __)`.
+> - **Results.** `fd_inference`: 10 tests pass. `fd_application` (5), `fd_domain` (66) and `check_layers` (11) stay green, `tool/check_layers.dart` reports OK, and `flutter analyze` finds no issues.
 
 `fd_inference` stays pure Dart. The LiteRT-backed model goes in a separate plugin package, `fd_inference_litert`, created in Phase 1 once spike S2 has picked the runtime (plan §3.1, §11). The frame-quality math built here is production code. Spike S1 measures its speed on real phones.
 
@@ -3960,7 +3967,7 @@ git commit -m "feat(content): content-pack schema v1 and validator enforcing aud
 
 ### Task 10: `fd_data` push client and the Phase 0 exit test
 
-> **Amendment-01 rev 2:** `SyncPushClient` implements a `SyncGateway` port declared in `fd_application` (`lib/src/sync/ports/`). Add the `DiagnoseEvidence` and `PushPendingEvents` use cases to `fd_application`, with fake-based tests. The exit test drives `HandleCaseCommand`, `DiagnoseEvidence` and `PushPendingEvents` wired to the real adapters. Adapters may be dev dependencies of the test, so `fd_data`'s runtime dependencies stay `fd_domain`, `fd_application` and `http`. `CaseEvent.create` now takes typed identifiers and a `CaseEventType` (Task 6b).
+> **Amendment-01 rev 2:** `SyncPushClient` implements a `SyncGateway` port declared in `fd_application` (`lib/src/sync/ports/`). Declare the `ModelRegistry` port here too; it moved from Task 8 because `DiagnoseEvidence` is its first caller. `ModelRegistry.forVersion(modelVersion)` returns the model and the `Calibration` from the same pack. Add the `DiagnoseEvidence` and `PushPendingEvents` use cases to `fd_application`, with fake-based tests. The exit test drives `HandleCaseCommand`, `DiagnoseEvidence` and `PushPendingEvents` wired to the real adapters. Adapters may be dev dependencies of the test, so `fd_data`'s runtime dependencies stay `fd_domain`, `fd_application` and `http`. `CaseEvent.create` now takes typed identifiers and a `CaseEventType` (Task 6b).
 
 This task is the **Phase 0 exit criterion** (plan §12). It shows the whole path working through the frozen contracts:
 1. A device-side Dart client builds a case.
