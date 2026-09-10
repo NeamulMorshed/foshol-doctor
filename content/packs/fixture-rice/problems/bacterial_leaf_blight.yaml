@@ -1,0 +1,7 @@
+id: bacterial_leaf_blight
+name_key: problem.blb.name
+typical_signs_keys: [problem.blb.sign.margin]
+look_alikes:
+  - problem_id: brown_spot
+    why_key: problem.blb.ruled_out.brown_spot
+treatment_id: blb_standard
