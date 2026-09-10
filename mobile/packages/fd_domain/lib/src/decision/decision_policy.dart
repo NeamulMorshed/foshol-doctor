@@ -1,0 +1,101 @@
+import 'dart:math' as math;
+
+import '../evidence/evidence.dart';
+import 'calibration.dart';
+import 'inference_result.dart';
+
+final class DecisionPolicy {
+  const DecisionPolicy({
+    required this.calibration,
+    required this.modelEligible,
+    required this.contentVersion,
+  });
+
+  static const _epsilon = 1e-6;
+
+  final Calibration calibration;
+  final Set<EvidenceType> modelEligible;
+  final String contentVersion;
+
+  InferenceResult decide(List<ScoredEvidence> evidence) {
+    final eligible = [
+      for (final e in evidence)
+        if (modelEligible.contains(e.evidenceType)) e,
+    ];
+    if (eligible.isEmpty) {
+      throw ArgumentError('no model-eligible evidence to decide on');
+    }
+    final versions = {for (final e in eligible) e.scores.modelVersion};
+    if (versions.length > 1) {
+      throw StateError('cannot combine scores from model versions $versions');
+    }
+
+    final totalWeight = eligible.fold<double>(
+      0,
+      (sum, e) => sum + e.qualityWeight,
+    );
+    final classes = eligible.first.scores.scores.keys;
+    final meanLogProb = {
+      for (final c in classes)
+        c:
+            eligible.fold<double>(
+              0,
+              (sum, e) =>
+                  sum +
+                  e.qualityWeight *
+                      math.log(math.max(e.scores.scores[c] ?? 0, _epsilon)),
+            ) /
+            totalWeight,
+    };
+    final calibrated = _softmax(meanLogProb, calibration.temperature);
+    final candidates =
+        [
+          for (final entry in calibrated.entries)
+            Candidate(entry.key, entry.value),
+        ]..sort((a, b) {
+          final byScore = b.score.compareTo(a.score);
+          return byScore != 0 ? byScore : a.problemId.compareTo(b.problemId);
+        });
+
+    final top = candidates.first;
+    final AbstainReason? reason;
+    if (top.problemId == calibration.outOfScopeId) {
+      reason = AbstainReason.outOfScope;
+    } else if (top.score < calibration.floorFor(top.problemId)) {
+      reason = AbstainReason.belowClassFloor;
+    } else {
+      reason = null;
+    }
+
+    return InferenceResult(
+      modelVersion: versions.single,
+      contentVersion: contentVersion,
+      candidates: candidates,
+      band: reason != null ? ConfidenceBand.dontKnow : _band(top.score),
+      abstainReason: reason,
+      observedSigns: {
+        for (final e in eligible) ...e.scores.observedSigns,
+      }.toList(),
+      evidenceCount: eligible.length,
+    );
+  }
+
+  ConfidenceBand _band(double score) {
+    if (score >= calibration.verySureAt) return ConfidenceBand.verySure;
+    if (score >= calibration.fairlySureAt) return ConfidenceBand.fairlySure;
+    return ConfidenceBand.unsure;
+  }
+
+  static Map<String, double> _softmax(
+    Map<String, double> logits,
+    double temperature,
+  ) {
+    final maxLogit = logits.values.reduce((a, b) => math.max(a, b));
+    final exps = {
+      for (final e in logits.entries)
+        e.key: math.exp((e.value - maxLogit) / temperature),
+    };
+    final sum = exps.values.fold<double>(0, (s, v) => s + v);
+    return {for (final e in exps.entries) e.key: e.value / sum};
+  }
+}

@@ -27,7 +27,16 @@ void main() {
           'evidence_type': 'lesion_margin',
         }),
       ),
-      const EvidenceRequested(evidenceType: 'lesion_margin'),
+      const EvidenceRequested(evidenceType: EvidenceType.lesionMargin),
+    );
+  });
+
+  test('an unknown evidence type in a payload is a format error', () {
+    expect(
+      () => codec.decode(
+        event(CaseEventType.evidenceAdded, {'evidence_type': 'selfie'}),
+      ),
+      throwsFormatException,
     );
   });
 
@@ -41,8 +50,8 @@ void main() {
   test('every typed payload names the event type it belongs to', () {
     const payloads = <CasePayload>[
       CaseOpened(cropId: 'rice', unionId: 'u1'),
-      EvidenceAdded(evidenceType: 'leaf_closeup'),
-      EvidenceRequested(evidenceType: 'lesion_margin'),
+      EvidenceAdded(evidenceType: EvidenceType.leafCloseup),
+      EvidenceRequested(evidenceType: EvidenceType.lesionMargin),
       CaseClosed(),
     ];
     for (final payload in payloads) {

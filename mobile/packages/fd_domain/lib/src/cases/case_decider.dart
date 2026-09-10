@@ -1,4 +1,5 @@
 import '../events/case_payload.dart';
+import '../evidence/evidence.dart';
 import 'case_rules.dart';
 
 enum CaseStatus { notOpened, open, closed }
@@ -39,13 +40,13 @@ final class OpenCase extends CaseCommand {
 final class AddEvidence extends CaseCommand {
   const AddEvidence({required this.evidenceType});
 
-  final String evidenceType;
+  final EvidenceType evidenceType;
 }
 
 final class RequestEvidence extends CaseCommand {
   const RequestEvidence({required this.evidenceType});
 
-  final String evidenceType;
+  final EvidenceType evidenceType;
 }
 
 final class CloseCase extends CaseCommand {

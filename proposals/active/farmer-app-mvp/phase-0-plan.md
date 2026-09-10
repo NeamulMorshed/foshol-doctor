@@ -2456,6 +2456,11 @@ Added on 2026-09-10, when the owner approved amendment-01 rev 2. It puts the lay
 ### Task 7: `DecisionPolicy` — the one place that decides abstain, out-of-scope and band
 
 > **Amendment-01 rev 2:** unchanged; it is domain code. One follow-up from Task 6b: retype `EvidenceAdded.evidenceType` and `EvidenceRequested.evidenceType` in `fd_domain/lib/src/events/case_payload.dart` from `String` to `EvidenceType`, keeping the same wire names.
+>
+> **Status (2026-09-10): Steps 1–10 done and verified on branch `feat/t7-decision-policy`; not committed (Step 11 waits for the owner).** Differences from the steps below:
+> - Step 10 now expects **66** tests rather than 30. The count is 48 after Task 6b, plus 3 evidence, 3 calibration, 11 policy and 1 new payload test ("an unknown evidence type in a payload is a format error").
+> - The follow-up above also retypes the `AddEvidence` and `RequestEvidence` commands in `cases/case_decider.dart`, so a command can't carry a string that no payload accepts.
+> - `fd_application` stays green (5 tests), `tool/check_layers.dart` reports OK, and `flutter analyze` is clean.
 
 In code, "rules decide, AI explains" means one thing: the model only ever produces `ModelScores`, and only this policy turns them into the PRD's `InferenceResult`. Calibration (temperature, per-class floors, band cutoffs) ships inside the **model pack** (plan §4.4) and is passed in here.
 
