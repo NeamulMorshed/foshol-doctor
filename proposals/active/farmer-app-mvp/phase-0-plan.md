@@ -4344,6 +4344,17 @@ git commit -m "feat(data): sync push client and Phase 0 end-to-end exit test"
 ### Task 11: CI — one workflow with an aggregate `ci-ok`, and a two-approval review gate
 
 > **Amendment-01 rev 2:** add an `architecture` job to `ci.yml` and include it in `ci-ok`. It runs `cd backend && uv run lint-imports`, then `cd mobile && fvm dart run tool/check_layers.dart && fvm dart test test/check_layers_test.dart`. The `mobile` job runs the tests of every workspace member, including `fd_application`. `fd_ui_kit` and `fd_farmer_ui` have no `test/` folder until Phase 1, so skip them in `flutter test` until then.
+>
+> **Status (2026-09-11): Steps 1–8 done on branch `feat/t11-ci`; not committed (Step 9 waits for the owner).** Differences from the steps below:
+> - **Two more jobs feed `ci-ok`.**
+>   - `architecture` runs `uv run lint-imports` in `backend/`, then `dart run tool/check_layers.dart` and its test in `mobile/` (amendment §6).
+>   - `e2e` runs the Phase 0 exit test against a Postgres service and a uvicorn backend on a clean runner. That is the second machine the Phase 0 exit checklist asks for.
+> - **Path filters.** A change to `ci.yml` itself also counts as `mobile` and `backend`, so edits to CI run the jobs they define. `content` still waits for `content/` to exist (Task 9).
+> - **`flutter analyze packages apps tool test`** names its targets. The root `analysis_options.yaml` excludes `apps/**` and `packages/**`, so a bare `flutter analyze` might not reach them.
+> - **`pr-title`** also accepts the `application` scope, which Task 6b's commits use.
+> - **Step 8 pins each action to its current major, by commit SHA:** checkout v7.0.1, paths-filter v4.0.3, flutter-action v2.23.0, setup-uv v10.1.0 and action-semantic-pull-request v6.1.1. Every input used here exists in those versions.
+> - **Step 7 ran through `uvx`** (`actionlint-py`, `shellcheck-py`) instead of `brew install`. The gate test prints 5 `ok`. `actionlint`, which includes shellcheck on the inline `run:` scripts, exits 0, and so does `shellcheck` on every `.sh`.
+> - **The workflows first run on this branch's pull request**, not in Task 13. GitHub Actions already runs on the personal-account repo. Task 13's ruleset will require the same two checks: `ci-ok` and `two-approvals`.
 
 The design follows plan §9. One `ci.yml` holds path-filtered jobs, and a single aggregate `ci-ok` job is the only required check, so skipped jobs never hang a PR. The second approval on sensitive paths lives in its own `review-gate.yml`, because branch rulesets can't count approvals per path.
 
