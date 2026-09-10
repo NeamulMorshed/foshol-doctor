@@ -1,28 +1,6 @@
+import '../ids.dart';
 import 'canonical_json.dart';
-
-const deviceEventTypes = <String>{
-  'case_opened',
-  'context_answered',
-  'evidence_added',
-  'quality_check_failed',
-  'inference_recorded',
-  'evidence_requested',
-  'evidence_skipped',
-  'incidence_recorded',
-  'diagnosis_presented',
-  'treatment_issued',
-  'action_taken',
-  'escalation_raised',
-  'visit_requested',
-  'voice_note_attached',
-  'dispute_raised',
-  'follow_up_scheduled',
-  'outcome_recorded',
-  'case_shared',
-  'case_closed',
-  'consent_granted',
-  'consent_withdrawn',
-};
+import 'case_event_type.dart';
 
 final class CaseEvent {
   CaseEvent({
@@ -40,9 +18,9 @@ final class CaseEvent {
     this.modelVersion,
     this.schemaVersion = 1,
   }) {
-    if (!deviceEventTypes.contains(type)) {
+    if (!type.deviceAuthored) {
       throw ArgumentError.value(
-        type,
+        type.wire,
         'type',
         'not a device-authored event type',
       );
@@ -53,13 +31,13 @@ final class CaseEvent {
   }
 
   factory CaseEvent.create({
-    required String eventId,
-    required String caseId,
-    required String profileId,
-    required String organizationId,
-    required String deviceId,
+    required EventId eventId,
+    required CaseId caseId,
+    required ProfileId profileId,
+    required OrganizationId organizationId,
+    required DeviceId deviceId,
     required int deviceSeq,
-    required String type,
+    required CaseEventType type,
     required DateTime deviceTime,
     required String contentVersion,
     required Map<String, Object?> payload,
@@ -80,13 +58,13 @@ final class CaseEvent {
   );
 
   factory CaseEvent.fromJson(Map<String, Object?> json) => CaseEvent(
-    eventId: json['event_id']! as String,
-    caseId: json['case_id']! as String,
-    profileId: json['profile_id']! as String,
-    organizationId: json['organization_id']! as String,
-    deviceId: json['device_id']! as String,
+    eventId: EventId(json['event_id']! as String),
+    caseId: CaseId(json['case_id']! as String),
+    profileId: ProfileId(json['profile_id']! as String),
+    organizationId: OrganizationId(json['organization_id']! as String),
+    deviceId: DeviceId(json['device_id']! as String),
     deviceSeq: json['device_seq']! as int,
-    type: json['type']! as String,
+    type: CaseEventType.fromWire(json['type']! as String),
     schemaVersion: json['schema_version']! as int,
     deviceTime: DateTime.parse(json['device_time']! as String),
     contentVersion: json['content_version']! as String,
@@ -95,13 +73,13 @@ final class CaseEvent {
     payloadSha256: json['payload_sha256']! as String,
   );
 
-  final String eventId;
-  final String caseId;
-  final String profileId;
-  final String organizationId;
-  final String deviceId;
+  final EventId eventId;
+  final CaseId caseId;
+  final ProfileId profileId;
+  final OrganizationId organizationId;
+  final DeviceId deviceId;
   final int deviceSeq;
-  final String type;
+  final CaseEventType type;
   final int schemaVersion;
   final DateTime deviceTime;
   final String contentVersion;
@@ -116,7 +94,7 @@ final class CaseEvent {
     'organization_id': organizationId,
     'device_id': deviceId,
     'device_seq': deviceSeq,
-    'type': type,
+    'type': type.wire,
     'schema_version': schemaVersion,
     'device_time': DateTime.fromMillisecondsSinceEpoch(
       deviceTime.millisecondsSinceEpoch,

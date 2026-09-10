@@ -33,13 +33,13 @@ void main() {
     () {
       final json = fixture('case_opened.json');
       final event = CaseEvent.create(
-        eventId: json['event_id']! as String,
-        caseId: json['case_id']! as String,
-        profileId: json['profile_id']! as String,
-        organizationId: json['organization_id']! as String,
-        deviceId: json['device_id']! as String,
+        eventId: EventId(json['event_id']! as String),
+        caseId: CaseId(json['case_id']! as String),
+        profileId: ProfileId(json['profile_id']! as String),
+        organizationId: OrganizationId(json['organization_id']! as String),
+        deviceId: DeviceId(json['device_id']! as String),
         deviceSeq: 1,
-        type: 'case_opened',
+        type: CaseEventType.caseOpened,
         deviceTime: DateTime.utc(2026, 9, 10, 8),
         contentVersion: 'fixture-rice@0.1.0',
         payload: {'union_id': 'fixture-union', 'crop_id': 'rice'},
@@ -56,11 +56,21 @@ void main() {
     expect(event.toEnvelopeJson()['device_time'], '2026-09-10T08:00:00.123Z');
   });
 
-  test('rejects a type that is not device-authored', () {
+  test('rejects an unknown type as a format error', () {
     expect(
       () => CaseEvent.fromJson({
         ...fixture('case_opened.json'),
         'type': 'case_teleported',
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test('rejects a server-authored type', () {
+    expect(
+      () => CaseEvent.fromJson({
+        ...fixture('case_opened.json'),
+        'type': 'escalation_responded',
       }),
       throwsArgumentError,
     );
