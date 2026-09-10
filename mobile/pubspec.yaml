@@ -7,6 +7,7 @@ environment:
 workspace:
   - apps/farmer_app
   - packages/fd_domain
+  - packages/fd_application
   - packages/fd_inference
   - packages/fd_data
   - packages/fd_content

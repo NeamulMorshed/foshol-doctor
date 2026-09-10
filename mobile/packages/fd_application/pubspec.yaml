@@ -1,0 +1,16 @@
+name: fd_application
+description: Use cases and ports for Fasol Doctor (amendment-01 rev 2). Pure Dart.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  fd_domain:
+    path: ../fd_domain
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
