@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:event-envelope",
+  "title": "Device-authored CaseEvent envelope, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id", "case_id", "profile_id", "organization_id", "device_id", "device_seq",
+    "type", "schema_version", "device_time", "content_version", "payload", "payload_sha256"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "case_id": { "type": "string", "format": "uuid" },
+    "profile_id": { "type": "string", "format": "uuid" },
+    "organization_id": { "type": "string", "format": "uuid" },
+    "device_id": { "type": "string", "format": "uuid" },
+    "device_seq": { "type": "integer", "minimum": 1 },
+    "type": {
+      "enum": [
+        "case_opened", "context_answered", "evidence_added", "quality_check_failed",
+        "inference_recorded", "evidence_requested", "evidence_skipped", "incidence_recorded",
+        "diagnosis_presented", "treatment_issued", "action_taken", "escalation_raised",
+        "visit_requested", "voice_note_attached", "dispute_raised", "follow_up_scheduled",
+        "outcome_recorded", "case_shared", "case_closed", "consent_granted", "consent_withdrawn"
+      ]
+    },
+    "schema_version": { "const": 1 },
+    "device_time": { "type": "string", "format": "date-time" },
+    "content_version": { "type": "string", "pattern": "^[a-z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "model_version": { "type": "string", "minLength": 1 },
+    "payload": { "type": "object" },
+    "payload_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

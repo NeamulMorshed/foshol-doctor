@@ -1,0 +1,14 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000001",
+  "case_id": "01920000-0000-7000-8000-0000000000c1",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 1,
+  "type": "case_teleported",
+  "schema_version": 1,
+  "device_time": "2026-09-10T08:00:00.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "payload": { "crop_id": "rice", "union_id": "fixture-union" },
+  "payload_sha256": "baf27153e160b346a8f97d85aefc093c7da298ac00feccd98a090bc8e8f3b9f2"
+}

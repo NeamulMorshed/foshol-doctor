@@ -1,0 +1,9 @@
+{
+  "accepted": [
+    { "event_id": "01920000-0000-7000-8000-000000000001", "server_seq": 41, "duplicate": false },
+    { "event_id": "01920000-0000-7000-8000-000000000002", "server_seq": 17, "duplicate": true }
+  ],
+  "rejected": [
+    { "event_id": "01920000-0000-7000-8000-000000000003", "reason": "server_sad", "retryable": false }
+  ]
+}

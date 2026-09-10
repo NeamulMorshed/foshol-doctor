@@ -1,0 +1,21 @@
+{
+  "description": "Synced events order by server_seq; unsynced events follow by device_seq; ties break on event_id; device_time is never used.",
+  "cases": [
+    {
+      "events": [
+        { "event_id": "01920000-0000-7000-8000-000000000013", "device_seq": 3, "server_seq": null, "device_time": "2026-09-01T08:00:00.000Z" },
+        { "event_id": "01920000-0000-7000-8000-000000000011", "device_seq": 1, "server_seq": 10, "device_time": "2026-09-12T08:00:00.000Z" },
+        { "event_id": "01920000-0000-7000-8000-0000000000e1", "device_seq": null, "server_seq": 12, "device_time": null },
+        { "event_id": "01920000-0000-7000-8000-000000000012", "device_seq": 2, "server_seq": 11, "device_time": "2026-08-30T08:00:00.000Z" },
+        { "event_id": "01920000-0000-7000-8000-000000000014", "device_seq": 4, "server_seq": null, "device_time": "2026-08-01T08:00:00.000Z" }
+      ],
+      "expected_order": [
+        "01920000-0000-7000-8000-000000000011",
+        "01920000-0000-7000-8000-000000000012",
+        "01920000-0000-7000-8000-0000000000e1",
+        "01920000-0000-7000-8000-000000000013",
+        "01920000-0000-7000-8000-000000000014"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:sync:v1:push-response",
+  "title": "POST /v1/sync/push response, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["accepted", "rejected"],
+  "properties": {
+    "accepted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "server_seq", "duplicate"],
+        "properties": {
+          "event_id": { "type": "string", "format": "uuid" },
+          "server_seq": { "type": "integer", "minimum": 1 },
+          "duplicate": { "type": "boolean" }
+        }
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "reason", "retryable"],
+        "properties": {
+          "event_id": { "type": "string", "format": "uuid" },
+          "reason": { "enum": ["conflict", "seq_conflict", "forbidden", "invalid"] },
+          "retryable": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "contract_version": "1.0.0",
+  "model_version": "placeholder-0.1.0",
+  "content_version": "fixture-rice@0.1.0",
+  "candidates": [
+    { "problem_id": "bacterial_leaf_blight", "score": 1.2 },
+    { "problem_id": "brown_spot", "score": 0.05 },
+    { "problem_id": "tungro", "score": 0.03 },
+    { "problem_id": "healthy", "score": 0.01 },
+    { "problem_id": "not_rice_leaf", "score": 0.01 }
+  ],
+  "band": "very_sure",
+  "abstain": false,
+  "abstain_reason": null,
+  "observed_signs": [],
+  "evidence_count": 1
+}
