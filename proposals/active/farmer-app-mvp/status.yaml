@@ -2,7 +2,7 @@ feature: farmer-app-mvp
 tier: mewking
 stage: tdd             # brainstorm → spec → plan ✋ → tdd → execute → review → finalize
 plan: plan.md
-plan_revision: 2
+plan_revision: 3   # rev 3 = rev 2 + amendment-01 rev 2 (clean architecture), 2026-09-10
 plan_approved: true
 approved_on: 2026-09-10
 current_phase: phase-0-foundations
@@ -41,5 +41,16 @@ machine_prereqs: done   # make doctor: 10/10 ok (2026-09-10)
 phase0_tasks:
   t1_repo_bootstrap: done         # make doctor green; pre-commit installed
   t4_contracts: done              # 18 contract tests pass
-  t2_backend_skeleton: in_progress   # steps 1-2 done (uv project + tool config), uncommitted; step 3+ next
-next: "Task 2 steps 3+ (settings, app factory, /healthz); then T3 local stack, T5 sync push. Dart track (T6-T8) can run in parallel"
+  t2_backend_skeleton: done       # 80e20ce; backend suite 21 passed, ruff clean
+  t3_local_stack_rls: done        # b31a679; 29 passed, alembic round-trip OK
+  t6_dart_workspace_events: done  # fd_domain 13 tests + Python ordering 2; dart format applied (3.11 tall style)
+  t6b_clean_architecture: done    # amendment-01 rev 2; fd_domain 48, fd_application 5, check_layers 11, backend 29; lint-imports 3/3 kept; flutter analyze clean; committed on branch feat/t6b-clean-architecture (not pushed)
+local_env_note: "Homebrew postgresql@16 stopped to free :5432 for Docker; restore with `brew services start postgresql@16`"
+amendments:
+  amendment-01-clean-architecture:     # this folder
+    revision: 2                        # rev 2 adds the seven review changes (typed events, decider, pinned ports, read side, outbox, module shapes, UI split)
+    status: approved
+    approved_on: 2026-09-10            # owner, in conversation: "do all of these one by one" (recommended defaults accepted)
+    follow_ups: [plan-md-rev-3, task-6b, adr-0010-in-t12, codeowners-rows-in-t13]
+    t6b_clean_architecture: done
+next: "Owner pushes feat/t6b-clean-architecture and opens a PR. Then T7 (DecisionPolicy). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"

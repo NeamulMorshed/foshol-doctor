@@ -54,6 +54,8 @@ Contracts are JSON Schema files plus shared fixtures, and both the Python and Da
 
 ## File Structure (created in Phase 0)
 
+> **Amendment-01 rev 2:** this tree shows the layout before the amendment. Task 6b adds `mobile/packages/{fd_application,fd_ui_kit,fd_farmer_ui}/` and `mobile/tool/check_layers.dart`, and moves the backend files into `shared/infrastructure/` and `cases/domain/`. The Task 5 note gives the layered backend paths.
+
 ```
 foshol-doctor/
 ├── .gitignore  .gitattributes  .fvmrc  .pre-commit-config.yaml  Makefile  README.md
@@ -1279,6 +1281,14 @@ git commit -m "feat(contracts): freeze v1 event envelope, inference result and s
 
 ### Task 5: Backend `POST /v1/sync/push` — idempotent ingest
 
+> **Amendment-01 rev 2 (approved 2026-09-10) changes this task.** The ingest rules and their tests stay as written below. Four things change:
+> - **Layout.** Files land in `cases/{domain,application,infrastructure,api}/` instead of `sync/`. `auth.py` becomes `identity/api/device_context.py`. Identifiers become `NewType`s over `UUID` in `shared/domain/ids.py`. Settings and the DB session are imported from `fasol_api.shared.infrastructure.{settings,db}`, where Task 6b moved them.
+> - **Use case.** `ingest` becomes an application-layer use case behind a `UnitOfWork` port. Add use-case tests against in-memory fakes next to the Postgres tests.
+> - **Outbox (amendment §4.3).** The same transaction writes integration events to a new `messaging.outbox` table. The table has forced RLS on `organization_id`. A dispatcher runs as a `fasol_worker` role with its own RLS policy on the outbox, and a test subscriber proves delivery. Delivery is at least once, and subscribers are idempotent on the outbox `id`.
+> - **Checks.** `uv run lint-imports` must stay green. Add `fasol_api.identity` to the rich-module `containers` and to the `shared` forbidden list in `pyproject.toml`.
+>
+> The interface names below keep their meaning. Update their module paths when executing.
+
 **Files:**
 - Create:
   - `backend/src/fasol_api/auth.py`
@@ -1879,6 +1889,8 @@ git commit -m "feat(backend): idempotent POST /v1/sync/push with local dev auth 
 
 ### Task 6: Dart workspace, `fd_domain` event log, ordering rule in both languages
 
+> **Amendment-01 rev 2:** Task 6b retyped this task's Dart interface. Identifiers are extension types (`EventId`, `CaseId`, `ProfileId`, `OrganizationId`, `DeviceId`), `type` is a `CaseEventType`, and `deviceEventTypes` is gone (use `CaseEventType.deviceAuthored`). An unknown type is now a `FormatException`; a server-authored type is still an `ArgumentError`. `backend/src/fasol_api/cases/ordering.py` moved to `cases/domain/ordering.py`. The steps below record the original Task 6 code.
+
 **Files:**
 - Create: `mobile/pubspec.yaml`
 - Generate: the members `mobile/packages/{fd_domain,fd_inference,fd_data,fd_content}/` (via `dart create`) and `mobile/apps/farmer_app/` (via `flutter create`)
@@ -2387,7 +2399,63 @@ git commit -m "feat(domain): Dart workspace, CaseEvent envelope, canonical hashi
 
 ---
 
+### Task 6b: Clean Architecture layers (amendment-01 rev 2)
+
+Added on 2026-09-10, when the owner approved amendment-01 rev 2. It puts the layers in place before Tasks 5, 7, 8 and 10 build on them. **Status: done and verified; committed on branch `feat/t6b-clean-architecture`.**
+
+**Files:**
+- Create in `mobile/packages/fd_domain/lib/src/`:
+  - `ids.dart`
+  - `events/case_event_type.dart`, `events/case_payload.dart`, `events/event_codec.dart`
+  - `cases/case_rules.dart`, `cases/case_decider.dart`
+- Modify: `mobile/packages/fd_domain/lib/src/events/case_event.dart` (typed identifiers and `CaseEventType`; `deviceEventTypes` removed), `mobile/packages/fd_domain/lib/fd_domain.dart` (exports)
+- Create the package `mobile/packages/fd_application/`:
+  - `lib/fd_application.dart`
+  - `lib/src/shared/device_context.dart`, `lib/src/shared/ports/{clock,id_generator}.dart`
+  - `lib/src/cases/ports/case_event_store.dart`, `lib/src/cases/use_cases/handle_case_command.dart`
+  - `lib/src/content/ports/agronomy_rules.dart`
+- Create the packages `mobile/packages/fd_ui_kit/` and `mobile/packages/fd_farmer_ui/` (empty libraries; Flutter only; no adapter dependency)
+- Create: `mobile/tool/check_layers.dart`, `mobile/analysis_options.yaml`
+- Modify: `mobile/pubspec.yaml` (workspace members; root dev dependencies `lints`, `test`, `yaml`), `mobile/apps/farmer_app/pubspec.yaml` (depends on `fd_farmer_ui`)
+- Move, with no behaviour change:
+  - `backend/src/fasol_api/settings.py` and `db.py` → `backend/src/fasol_api/shared/infrastructure/`
+  - `backend/src/fasol_api/cases/ordering.py` → `backend/src/fasol_api/cases/domain/ordering.py`
+  - their tests → `backend/tests/shared/infrastructure/` and `backend/tests/cases/domain/`
+- Modify: `backend/src/fasol_api/main.py`, `backend/alembic/env.py`, `backend/tests/conftest.py` (imports); `backend/pyproject.toml` (`import-linter` dev dependency and three contracts)
+- Test:
+  - `mobile/packages/fd_domain/test/events/{case_event_type,case_payload,event_codec}_test.dart`; `test/events/case_event_test.dart` (retyped); `test/cases/{case_rules,case_decider}_test.dart`
+  - `mobile/packages/fd_application/test/cases/handle_case_command_test.dart`, with fakes in `test/support/fakes.dart`
+  - `mobile/test/check_layers_test.dart`
+
+**Interfaces:**
+- Produces (Dart, `package:fd_domain/fd_domain.dart`):
+  - extension types `EventId`, `CaseId`, `ProfileId`, `OrganizationId`, `DeviceId` over `String`;
+  - `enum CaseEventType` with `String wire`, `bool deviceAuthored` and `static CaseEventType fromWire(String)` (an unknown name is a `FormatException`);
+  - `CaseEvent` fields retyped to those identifiers and to `CaseEventType`. The envelope JSON is unchanged;
+  - `sealed class CasePayload` (`CaseEventType get type`, `Map<String, Object?> toJson()`): `CaseOpened`, `EvidenceAdded`, the provisional `EvidenceRequested` and `CaseClosed`, and `UntypedPayload` for types whose payload schema is not frozen yet;
+  - `EventCodec({int currentSchemaVersion = 1, Map<(CaseEventType, int), Upcaster> upcasters = const {}})`, with `CasePayload decode(CaseEvent event)`;
+  - `CaseRules({int maxExtraAsks = 3})`: a pack may lower the cap, never raise it;
+  - `CaseStatus`, `CaseState`, `sealed CaseCommand` (`OpenCase`, `AddEvidence`, `RequestEvidence`, `CloseCase`), `sealed CaseDecision` (`CaseAccepted(events)`, `CaseRejected(reason)`), `enum CaseRejection`, and `CaseDecider.evolve`, `CaseDecider.replay`, `CaseDecider.decide`.
+- Produces (Dart, `package:fd_application/fd_application.dart`):
+  - the ports `CaseEventStore` (`eventsFor`, `append(List<EventDraft>)`), `AgronomyRules` (`activeVersion`, `forVersion`), `Clock` and `IdGenerator`, plus `EventDraft.toEvent(deviceSeq:)` and `DeviceContext`;
+  - `HandleCaseCommand`, returning `sealed CaseOutcome`: `CaseUpdated`, `CaseCommandRejected` or `ContentPackMissing`.
+- Produces (Python): `fasol_api.shared.infrastructure.settings`, `fasol_api.shared.infrastructure.db` and `fasol_api.cases.domain.ordering`, with the same contents as before. Later tasks import from these paths.
+- Produces (tooling), for Task 11's `architecture` job:
+  - `cd backend && uv run lint-imports`, which checks three contracts;
+  - `cd mobile && fvm dart run tool/check_layers.dart`.
+
+- [x] **Step 1: Typed identifiers, `CaseEventType`, typed payloads and `EventCodec`.** Tests first, including "device-authored types are exactly the envelope contract enum" and "upcasting never changes the stored envelope payload".
+- [x] **Step 2: The case decider and `CaseRules`.** Tests first, as given/when/then. `fd_domain`: 48 tests pass (13 before this task); `dart analyze` is clean.
+- [x] **Step 3: `fd_application` with `HandleCaseCommand`.** Tests first, against in-memory fakes, including "the pinned pack decides, not the active one". 5 tests pass.
+- [x] **Step 4: Move the three backend files and their tests.** Backend suite: 29 passed, the same as before; `ruff` is clean.
+- [x] **Step 5: import-linter contracts.** `uv run lint-imports`: 3 kept, 0 broken. A throwaway file in `cases/domain` that imported `fastapi` broke the framework-free contract as expected, and was removed.
+- [x] **Step 6: `fd_ui_kit` and `fd_farmer_ui`**, created empty; `farmer_app` depends on `fd_farmer_ui`. `flutter analyze` on all eight workspace members finds no issues, and the `farmer_app` widget test still passes.
+- [x] **Step 7: `tool/check_layers.dart`.** Tests first: 11 pass, including "the real workspace passes"; the command prints `check_layers: OK`.
+- [x] **Step 8: Commit.** Five commits on `feat/t6b-clean-architecture`, made by Claude at the owner's explicit request on 2026-09-10. Not pushed.
+
 ### Task 7: `DecisionPolicy` — the one place that decides abstain, out-of-scope and band
+
+> **Amendment-01 rev 2:** unchanged; it is domain code. One follow-up from Task 6b: retype `EvidenceAdded.evidenceType` and `EvidenceRequested.evidenceType` in `fd_domain/lib/src/events/case_payload.dart` from `String` to `EvidenceType`, keeping the same wire names.
 
 In code, "rules decide, AI explains" means one thing: the model only ever produces `ModelScores`, and only this policy turns them into the PRD's `InferenceResult`. Calibration (temperature, per-class floors, band cutoffs) ships inside the **model pack** (plan §4.4) and is passed in here.
 
@@ -2942,6 +3010,8 @@ git commit -m "feat(domain): DecisionPolicy owns abstain, out-of-scope and confi
 ---
 
 ### Task 8: `fd_inference` — model interface, scripted placeholder, frame-quality math
+
+> **Amendment-01 rev 2:** declare `DiagnosisModel`, `ModelInput` and a `ModelRegistry` port in `fd_application` (`lib/src/diagnosis/ports/`). `ModelRegistry.forVersion(modelVersion)` returns the model together with the `Calibration` from the same model pack. `fd_inference` depends on `fd_application`, and `PlaceholderModel` implements `DiagnosisModel`. The placeholder fixtures and the frame-quality math are unchanged. Run `fvm dart run tool/check_layers.dart` from `mobile/` before committing.
 
 `fd_inference` stays pure Dart. The LiteRT-backed model goes in a separate plugin package, `fd_inference_litert`, created in Phase 1 once spike S2 has picked the runtime (plan §3.1, §11). The frame-quality math built here is production code. Spike S1 measures its speed on real phones.
 
@@ -3885,6 +3955,8 @@ git commit -m "feat(content): content-pack schema v1 and validator enforcing aud
 
 ### Task 10: `fd_data` push client and the Phase 0 exit test
 
+> **Amendment-01 rev 2:** `SyncPushClient` implements a `SyncGateway` port declared in `fd_application` (`lib/src/sync/ports/`). Add the `DiagnoseEvidence` and `PushPendingEvents` use cases to `fd_application`, with fake-based tests. The exit test drives `HandleCaseCommand`, `DiagnoseEvidence` and `PushPendingEvents` wired to the real adapters. Adapters may be dev dependencies of the test, so `fd_data`'s runtime dependencies stay `fd_domain`, `fd_application` and `http`. `CaseEvent.create` now takes typed identifiers and a `CaseEventType` (Task 6b).
+
 This task is the **Phase 0 exit criterion** (plan §12). It shows the whole path working through the frozen contracts:
 1. A device-side Dart client builds a case.
 2. It scores the case with `PlaceholderModel`.
@@ -4218,6 +4290,8 @@ git commit -m "feat(data): sync push client and Phase 0 end-to-end exit test"
 
 ### Task 11: CI — one workflow with an aggregate `ci-ok`, and a two-approval review gate
 
+> **Amendment-01 rev 2:** add an `architecture` job to `ci.yml` and include it in `ci-ok`. It runs `cd backend && uv run lint-imports`, then `cd mobile && fvm dart run tool/check_layers.dart && fvm dart test test/check_layers_test.dart`. The `mobile` job runs the tests of every workspace member, including `fd_application`. `fd_ui_kit` and `fd_farmer_ui` have no `test/` folder until Phase 1, so skip them in `flutter test` until then.
+
 The design follows plan §9. One `ci.yml` holds path-filtered jobs, and a single aggregate `ci-ok` job is the only required check, so skipped jobs never hang a PR. The second approval on sensitive paths lives in its own `review-gate.yml`, because branch rulesets can't count approvals per path.
 
 The emulator nightly, the release job (AAB, bundletool size, 16 KB check, signing) and the content preview artifact are added in Phase 1, once there is an app to build.
@@ -4549,6 +4623,8 @@ The workflows run for the first time when the repo is pushed in Task 13. That ta
 
 ### Task 12: ADRs 0001–0009
 
+> **Amendment-01 rev 2:** also write `decisions/0010-clean-architecture.md`, recording amendment-01 rev 2: context from §1, decision from §2–§4, consequences from §7–§8.
+
 These record the decisions in the approved plan so the team can find them without reading the whole plan. ADR-0002 gets its spike results added in Task 14.
 
 **Files:**
@@ -4599,6 +4675,8 @@ git commit -m "docs(infra): ADRs 0001-0009 recording the approved plan decisions
 ---
 
 ### Task 13: GitHub org, remote, CODEOWNERS and rulesets (owner runs)
+
+> **Amendment-01 rev 2:** add CODEOWNERS rows that assign boundary files to `@ORG/tech-lead`: `/mobile/packages/fd_application/lib/src/**/ports/`, `/mobile/tool/check_layers.dart`, `/backend/src/fasol_api/**/application/ports.py`, `/backend/src/fasol_api/shared/messaging/` and `/backend/pyproject.toml` (which holds the import-linter contracts).
 
 This task needs A15 done: a GitHub **Team** org exists and the team members have seats. Under the vault rules, the **owner runs the push**. Claude may prepare the commands but does not push.
 

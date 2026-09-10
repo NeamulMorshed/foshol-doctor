@@ -1,4 +1,4 @@
-# Fasol Doctor — Farmer App MVP: Master Build Plan (rev 2)
+# Fasol Doctor — Farmer App MVP: Master Build Plan (rev 3)
 
 > **For agentic workers:** This is the master plan (architecture, contracts, environment, process, roadmap). Each phase gets its own task-level plan (`phase-N-plan.md`, bite-sized TDD steps) written just before that phase starts. Use superpowers:subagent-driven-development or superpowers:executing-plans on those phase plans, never directly on this file.
 
@@ -10,7 +10,7 @@
 
 **Source of truth:** `raw/fasol-doctor-PRD.md` (v1.0). Supporting docs: `raw/fasol-doctor-architecture-and-build-plan.md`, `raw/fasol-doctor-mvp-user-flows.md`, `raw/fasol-doctor-core-user-flows-3-roles.md`, `raw/fosol-doctor-overall-brief.md`, `raw/fosol-doctor-ai-training-plan.md`, `raw/fosol-doctor-mvp.md`. Where this plan and the PRD disagree, the PRD wins. Deliberate deviations are listed in §16 as PRD amendments to propose. `raw/` stays immutable.
 
-**Status:** rev 2, awaiting approval. The MewKing gate is honoured manually until the vault hook fix (§10, A0) lands. No code until `plan_approved: true` in `Project_Status.md`.
+**Status:** rev 3, approved. Rev 2 was approved on 2026-09-10. Rev 3 folds in amendment-01 rev 2 (Clean Architecture), approved the same day, which replaces §3.1 and the cross-module rule in §6. The full rationale is in `amendment-01-clean-architecture.md`. No code until `plan_approved: true` in `Project_Status.md` (MewKing).
 
 ## Global constraints
 
@@ -190,18 +190,25 @@ Field worker console (PRD 25–32), institutional dashboard (33–40), SMS/USSD 
 ML track (own lifecycle): dataset registry → training → eval gate → model registry → model pack
 ```
 
+**Rev 3:** the diagram predates amendment-01. `features/*` now lives in the `fd_farmer_ui` package. `farmer_app` is only the composition root. Every package in the diagram reaches the others through `fd_application` use cases and ports (§3.1).
+
 ### 3.1 Package boundaries (Dart pub workspace)
 
-| Package | Owns | Depends on | Must not |
-|---|---|---|---|
-| `fd_domain` | event types + envelope, projection + `projection_version`, **DecisionPolicy** (score combination, abstain, out-of-scope, band, describe-path rule scoring), evidence-request policy, incidence and urgency, **follow-up policy**, dose-to-quantity conversion, area-unit bands | nothing (pure Dart) | import Flutter, IO or plugins |
-| `fd_inference` | `DiagnosisModel` interface, `ModelScores`, `PlaceholderModel` (scriptable), image-quality math | `fd_domain` | decide abstain, band or treatment |
-| `fd_inference_litert` | LiteRT runner on a background isolate, native JPEG decode/resize, XNNPACK CPU delegate (no NNAPI) | `fd_inference` | contain rules |
-| `fd_data` | drift schema + migrations, event store, outbox + dead-letter, sync client, tus client, device enrolment/tokens, **all network IO including pack/model download** | `fd_domain` | contain UI or agronomy |
-| `fd_content` | signature + checksum verify, install/activate/GC of packs, `Catalogue` (key → text + audio), rules access | `fd_domain` | do network IO; hardcode any crop, disease or copy |
-| `farmer_app` | screens, routing, DI, audio playback, notification scheduling (driven by the domain follow-up policy), share, deep links, flavors | all | hold business rules |
+**Rev 3:** Clean Architecture layers from amendment-01 rev 2 §3. Source dependencies point inward only. The package graph and `mobile/tool/check_layers.dart` enforce this table.
 
-The field worker console (post-MVP) is a second app in the same workspace that reuses these packages (arch doc §15 Q2).
+| Layer | Package | Owns | Depends on | Must not |
+|---|---|---|---|---|
+| Domain | `fd_domain` | typed event envelope + payloads, identifiers, `EventCodec` + upcasters, the case decider, projection + `projection_version`, **DecisionPolicy** (score combination, abstain, out-of-scope, band, describe-path rule scoring), evidence-request policy, incidence and urgency, **follow-up policy**, dose-to-quantity conversion, area-unit bands | allowlist only: `crypto`, `meta`, `collection` | import Flutter, IO or plugins |
+| Application | `fd_application` | use cases and the ports they need: `CaseEventStore`, `AgronomyRules`, `ModelRegistry`, `SyncGateway`, `Catalogue` (presentation only), query ports, `Clock`, `IdGenerator`. Ports on the decision path are keyed by the case's pinned content and model versions | `fd_domain` + the allowlist | import Flutter, IO or any adapter |
+| Adapter | `fd_inference` | `DiagnosisModel` implementations: `PlaceholderModel` (scriptable); image-quality math | `fd_application`, `fd_domain` | decide abstain, band or treatment |
+| Adapter | `fd_inference_litert` | LiteRT runner on a background isolate, native JPEG decode/resize, XNNPACK CPU delegate (no NNAPI) | `fd_application`, `fd_domain` | contain rules |
+| Adapter | `fd_data` | drift schema + migrations, event store, outbox + dead-letter, read-model projector, sync client, tus client, device enrolment/tokens, **all network IO including pack/model download** | `fd_application`, `fd_domain` | contain UI or agronomy |
+| Adapter | `fd_content` | signature + checksum verify, install/activate/GC of packs, pack YAML → domain value objects (`AgronomyRules`), `Catalogue` (key → text + audio) | `fd_application`, `fd_domain` | do network IO; hardcode any crop, disease or copy |
+| Presentation | `fd_farmer_ui` | screens, notifiers, routing | `fd_application`, `fd_domain`, `fd_ui_kit` | depend on an adapter; hold business rules |
+| UI kit | `fd_ui_kit` | `SpokenScreen`, `SpokenText`, band pictures, the component set | Flutter | depend on `fd_application` or an adapter |
+| Composition root | `farmer_app` | `main.dart`; `bootstrap/` binding each port to its adapter; flavors; platform adapters: audio playback, notification scheduling (driven by the domain follow-up policy), share, deep links | all | contain screens or business rules |
+
+Adapters never depend on each other at runtime. The field worker console (post-MVP) is a second presentation package and composition root over the same `fd_application` and `fd_ui_kit` (arch doc §15 Q2).
 
 ### 3.2 Key runtime behaviours
 
@@ -256,7 +263,7 @@ They live in `contracts/` and need CODEOWNERS review plus two approvals (§5.3).
 Two layers: the model interface (raw scores), and the PRD contract result that the app consumes, produced by `DecisionPolicy` from the case's evidence.
 
 ```dart
-abstract interface class DiagnosisModel {          // fd_inference
+abstract interface class DiagnosisModel {          // port in fd_application; fd_inference implements it (rev 3)
   String get modelVersion;
   Future<ModelScores> score(ModelInput input);     // raw, uncalibrated
 }
@@ -442,7 +449,14 @@ Repo is `<new-org>/foshol-doctor` on **GitHub Team** (D6). Branch rules are conf
 
 ## 6. Backend (thin), module by module
 
-Python 3.12, FastAPI, SQLAlchemy 2 (async) + Alembic, Pydantic v2, arq, tusd, pytest against real Postgres. One schema namespace per module. Cross-module access only through each module's `service.py`, never a cross-schema join (arch doc §4).
+Python 3.12, FastAPI, SQLAlchemy 2 (async) + Alembic, Pydantic v2, arq, tusd, pytest against real Postgres. One schema namespace per module.
+
+**Rev 3 (amendment-01 rev 2 §4):**
+- **Modules come first, with layers inside, in two shapes.** Rich modules (`cases`, `escalation`, `consent`, `aggregation`, `identity`) have `domain` / `application` / `infrastructure` / `api` layers. Simple modules (`directory`, `content`, `media`, `notification`, `share`) have `api` / `service` / `repository` layers.
+- **Cross-module queries** go through the other module's `application` public API.
+- **Cross-module side effects** go through integration events in a transactional outbox (`messaging.outbox`, from Task 5).
+- **Never a cross-schema join** (arch doc §4).
+- **Enforcement:** import-linter checks these rules in CI.
 
 ### 6.1 Identity and security
 - **Device key in Android Keystore.** Enrolment requires Play Integrity plus a BRAC enrolment code, shown by the field worker as a QR code at the onboarding visit.
