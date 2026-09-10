@@ -1,5 +1,35 @@
+# vault noise (plan D8)
+/log.md
+/.obsidian/
 .DS_Store
-.obsidian/
+/.claude/last-session-message.txt
+*.local.*
+
+# secrets — real values live in mewvault/secrets/ and GitHub environment secrets
 .env
 .env.*
-*.log
+!.env.example
+*.jks
+*.keystore
+key.properties
+*service-account*.json
+
+# flutter / dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.fvm/
+**/android/.gradle/
+**/android/local.properties
+
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# generated / large
+ml/data/
+content/dist/
+mobile/apps/farmer_app/assets/packs/

@@ -25,7 +25,21 @@ verification:
   status: complete
   reviewers: [requirements-traceability, flutter-offline, backend-privacy-ml, env-git-delivery]
   result: all four "not ready" on rev 1; findings folded into rev 2 (plan.md §0, §17)
-blockers_before_code:
-  - owner approval of plan.md rev 2
-  - A0 vault hook patch (diff pending owner review)
-next: "Owner reviews plan.md rev 2 and the hook diff; on approval set plan_approved: true, then write phase-0-plan.md"
+updated: 2026-09-10
+blockers_before_code: []   # plan rev 2 approved; A0 hook patch reviewed and applied
+open_items:
+  a0_vault_hook: committed-local   # mewvault b027920; push 403 — NeamulMorshed read-only on mewking2099/MewVault
+  repo:
+    remote: https://github.com/NeamulMorshed/foshol-doctor   # private, initial commit pushed
+    deviation: personal account on free plan; plan D6 needs a GitHub Team org for rulesets on private repos
+    fix: after A15, `gh repo transfer NeamulMorshed/foshol-doctor <org>`
+    t1_cleanup: done   # log.md untracked; D8 .gitignore + .gitattributes in T1 commit
+  day1_noncode: [A1, A2, A6, A7, A10, A15]   # owner/BRAC; start not yet confirmed
+machine_prereqs: done   # make doctor: 10/10 ok (2026-09-10)
+  # fvm 4.3.1 + Flutter 3.41.7/Dart 3.11.5; gitleaks 8.30.1; pre-commit 4.6.2; uv Python 3.12.13;
+  # Docker 29.5.2 arm64; JAVA_HOME = Android Studio JBR 21; AVD fd_lowend_2gb (pixel_4, API 30 arm64, hw.ramSize=2G)
+phase0_tasks:
+  t1_repo_bootstrap: done         # make doctor green; pre-commit installed
+  t4_contracts: done              # 18 contract tests pass
+  t2_backend_skeleton: in_progress   # steps 1-2 done (uv project + tool config), uncommitted; step 3+ next
+next: "Task 2 steps 3+ (settings, app factory, /healthz); then T3 local stack, T5 sync push. Dart track (T6-T8) can run in parallel"

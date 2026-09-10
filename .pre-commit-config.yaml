@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        language: system
+        pass_filenames: false
+      - id: large-files
+        name: large file guard
+        entry: scripts/check-large-files.sh
+        language: script
+        pass_filenames: false
+      - id: dart-format
+        name: dart format
+        entry: bash -c 'cd mobile && fvm dart format --output=none --set-exit-if-changed .'
+        language: system
+        files: ^mobile/.*\.dart$
+        pass_filenames: false
+      - id: ruff-backend
+        name: ruff (backend)
+        entry: bash -c 'cd backend && uv run ruff check . && uv run ruff format --check .'
+        language: system
+        files: ^backend/.*\.py$
+        pass_filenames: false
+      - id: ruff-content
+        name: ruff (content)
+        entry: bash -c 'cd content && uv run ruff check . && uv run ruff format --check .'
+        language: system
+        files: ^content/.*\.py$
+        pass_filenames: false
