@@ -1,0 +1,12 @@
+name: fd_data
+description: Local event store and sync client for Fasol Doctor.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

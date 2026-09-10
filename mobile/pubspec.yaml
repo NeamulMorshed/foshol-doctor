@@ -1,0 +1,12 @@
+name: fasol_mobile_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - apps/farmer_app
+  - packages/fd_domain
+  - packages/fd_inference
+  - packages/fd_data
+  - packages/fd_content
