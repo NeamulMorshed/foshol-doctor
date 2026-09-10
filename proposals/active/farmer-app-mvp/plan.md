@@ -96,6 +96,9 @@ ADRs to write in Phase 0 (`decisions/NNNN-slug.md`):
 | 0007 | Review page instead of the console for the MVP |
 | 0008 | The pilot is the first production cohort, not a separate environment |
 | 0009 | Privacy: k-anonymity, consent withdrawal, retention |
+| 0010 | Clean Architecture (amendment-01 rev 2) |
+
+Written in Phase 0 Task 12. Index: [`decisions/README.md`](../../../decisions/README.md).
 
 ---
 
