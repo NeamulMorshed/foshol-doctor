@@ -1,4 +1,4 @@
-.PHONY: doctor up down migrate api
+.PHONY: doctor up down roles migrate api
 
 doctor:
 	@./scripts/doctor.sh
@@ -9,7 +9,10 @@ up:
 down:
 	docker compose -f infra/docker-compose.yml down
 
-migrate:
+roles:
+	docker compose -f infra/docker-compose.yml exec -T db psql -v ON_ERROR_STOP=1 -U fasol_owner -d fasol < infra/db/init/01-roles.sql
+
+migrate: roles
 	cd backend && uv run alembic upgrade head
 
 api:

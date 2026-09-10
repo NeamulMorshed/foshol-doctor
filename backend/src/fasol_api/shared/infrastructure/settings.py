@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     migration_database_url: str = (
         "postgresql+asyncpg://fasol_owner:fasol_owner_local@localhost:5432/fasol"
     )
+    # The outbox dispatcher's role (amendment-01 rev 2 §4.3).
+    worker_database_url: str = (
+        "postgresql+asyncpg://fasol_worker:fasol_worker_local@localhost:5432/fasol"
+    )
     sentry_dsn: str | None = None
 
 
