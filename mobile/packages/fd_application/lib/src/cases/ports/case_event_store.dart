@@ -1,0 +1,50 @@
+import 'package:fd_domain/fd_domain.dart';
+
+// An event the use case has decided on, before the store gives it a device_seq.
+final class EventDraft {
+  const EventDraft({
+    required this.eventId,
+    required this.caseId,
+    required this.profileId,
+    required this.organizationId,
+    required this.deviceId,
+    required this.deviceTime,
+    required this.contentVersion,
+    required this.payload,
+    this.modelVersion,
+  });
+
+  final EventId eventId;
+  final CaseId caseId;
+  final ProfileId profileId;
+  final OrganizationId organizationId;
+  final DeviceId deviceId;
+  final DateTime deviceTime;
+  final String contentVersion;
+  final String? modelVersion;
+  final CasePayload payload;
+
+  // Adapters call this inside the transaction that allocates device_seq.
+  CaseEvent toEvent({required int deviceSeq}) => CaseEvent.create(
+    eventId: eventId,
+    caseId: caseId,
+    profileId: profileId,
+    organizationId: organizationId,
+    deviceId: deviceId,
+    deviceSeq: deviceSeq,
+    type: payload.type,
+    deviceTime: deviceTime,
+    contentVersion: contentVersion,
+    modelVersion: modelVersion,
+    payload: payload.toJson(),
+  );
+}
+
+abstract interface class CaseEventStore {
+  // A case's events in projection order (orderForProjection).
+  Future<List<CaseEvent>> eventsFor(CaseId caseId);
+
+  // Assigns device_seq and writes the events and their outbox rows in one
+  // transaction. Returns the stored events in order.
+  Future<List<CaseEvent>> append(List<EventDraft> drafts);
+}

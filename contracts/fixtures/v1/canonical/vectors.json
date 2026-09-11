@@ -1,0 +1,15 @@
+{
+  "description": "sha256 over canonical JSON: keys sorted recursively, no insignificant whitespace, UTF-8, non-ASCII unescaped.",
+  "vectors": [
+    {
+      "payload": { "union_id": "fixture-union", "crop_id": "rice" },
+      "canonical": "{\"crop_id\":\"rice\",\"union_id\":\"fixture-union\"}",
+      "sha256": "baf27153e160b346a8f97d85aefc093c7da298ac00feccd98a090bc8e8f3b9f2"
+    },
+    {
+      "payload": { "evidence_type": "leaf_closeup" },
+      "canonical": "{\"evidence_type\":\"leaf_closeup\"}",
+      "sha256": "9742811d627a25494c659e56a889aaddbbe3c08761854e812e9c4b4bce703ca1"
+    }
+  ]
+}

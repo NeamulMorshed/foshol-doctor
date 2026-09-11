@@ -1,0 +1,30 @@
+name: fasol
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    # Apple Silicon: runs under emulation until a native arm64 PostGIS image is verified (plan §8.3).
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: fasol_owner
+      POSTGRES_PASSWORD: "fasol_owner_local"
+      POSTGRES_DB: fasol
+    ports: ["5432:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fasol_owner -d fasol"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-data:

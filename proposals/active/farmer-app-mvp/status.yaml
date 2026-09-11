@@ -2,7 +2,7 @@ feature: farmer-app-mvp
 tier: mewking
 stage: tdd             # brainstorm → spec → plan ✋ → tdd → execute → review → finalize
 plan: plan.md
-plan_revision: 2
+plan_revision: 3   # rev 3 = rev 2 + amendment-01 rev 2 (clean architecture), 2026-09-10
 plan_approved: true
 approved_on: 2026-09-10
 current_phase: phase-0-foundations
@@ -25,7 +25,32 @@ verification:
   status: complete
   reviewers: [requirements-traceability, flutter-offline, backend-privacy-ml, env-git-delivery]
   result: all four "not ready" on rev 1; findings folded into rev 2 (plan.md §0, §17)
-blockers_before_code:
-  - owner approval of plan.md rev 2
-  - A0 vault hook patch (diff pending owner review)
-next: "Owner reviews plan.md rev 2 and the hook diff; on approval set plan_approved: true, then write phase-0-plan.md"
+updated: 2026-09-10
+blockers_before_code: []   # plan rev 2 approved; A0 hook patch reviewed and applied
+open_items:
+  a0_vault_hook: committed-local   # mewvault b027920; push 403 — NeamulMorshed read-only on mewking2099/MewVault
+  repo:
+    remote: https://github.com/NeamulMorshed/foshol-doctor   # private, initial commit pushed
+    deviation: personal account on free plan; plan D6 needs a GitHub Team org for rulesets on private repos
+    fix: after A15, `gh repo transfer NeamulMorshed/foshol-doctor <org>`
+    t1_cleanup: done   # log.md untracked; D8 .gitignore + .gitattributes in T1 commit
+  day1_noncode: [A1, A2, A6, A7, A10, A15]   # owner/BRAC; start not yet confirmed
+machine_prereqs: done   # make doctor: 10/10 ok (2026-09-10)
+  # fvm 4.3.1 + Flutter 3.41.7/Dart 3.11.5; gitleaks 8.30.1; pre-commit 4.6.2; uv Python 3.12.13;
+  # Docker 29.5.2 arm64; JAVA_HOME = Android Studio JBR 21; AVD fd_lowend_2gb (pixel_4, API 30 arm64, hw.ramSize=2G)
+phase0_tasks:
+  t1_repo_bootstrap: done         # make doctor green; pre-commit installed
+  t4_contracts: done              # 18 contract tests pass
+  t2_backend_skeleton: done       # 80e20ce; backend suite 21 passed, ruff clean
+  t3_local_stack_rls: done        # b31a679; 29 passed, alembic round-trip OK
+  t6_dart_workspace_events: done  # fd_domain 13 tests + Python ordering 2; dart format applied (3.11 tall style)
+  t6b_clean_architecture: done    # amendment-01 rev 2; fd_domain 48, fd_application 5, check_layers 11, backend 29; lint-imports 3/3 kept; flutter analyze clean; committed on branch feat/t6b-clean-architecture (not pushed)
+local_env_note: "Homebrew postgresql@16 stopped to free :5432 for Docker; restore with `brew services start postgresql@16`"
+amendments:
+  amendment-01-clean-architecture:     # this folder
+    revision: 2                        # rev 2 adds the seven review changes (typed events, decider, pinned ports, read side, outbox, module shapes, UI split)
+    status: approved
+    approved_on: 2026-09-10            # owner, in conversation: "do all of these one by one" (recommended defaults accepted)
+    follow_ups: [plan-md-rev-3, task-6b, adr-0010-in-t12, codeowners-rows-in-t13]
+    t6b_clean_architecture: done
+next: "Owner pushes feat/t6b-clean-architecture and opens a PR. Then T7 (DecisionPolicy). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"

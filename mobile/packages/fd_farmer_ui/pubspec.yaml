@@ -1,0 +1,25 @@
+name: fd_farmer_ui
+description: Farmer app screens and notifiers (presentation layer). Calls use cases in fd_application; never depends on an adapter package.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fd_application:
+    path: ../fd_application
+  fd_domain:
+    path: ../fd_domain
+  fd_ui_kit:
+    path: ../fd_ui_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

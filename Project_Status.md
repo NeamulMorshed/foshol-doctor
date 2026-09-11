@@ -9,8 +9,13 @@ last_wrap: null
 session_count: 0
 plan_approved: true
 current_phase: phase-0-foundations
-next_action: "Execute phase-0 plan (proposals/active/farmer-app-mvp/phase-0-plan.md); day-1 non-code items A1, A2, A6, A7, A10, A15"
-open_threads: []
+repo: https://github.com/NeamulMorshed/foshol-doctor
+next_action: "Phase 0: T1-T4, T6 and T6b done. Owner pushes branch feat/t6b-clean-architecture, then T7. Details: proposals/active/farmer-app-mvp/status.yaml"
+open_threads:
+  - "Task 6b (amendment-01 rev 2, clean architecture) done and verified on 2026-09-10; committed on branch feat/t6b-clean-architecture, not pushed; plan.md is rev 3"
+  - "A0: hook patch committed in mewvault (b027920), kept local — NeamulMorshed has no push access to mewking2099/MewVault"
+  - "Repo on personal free account; transfer to GitHub Team org after A15 (plan D6)"
+  - "Day-1 non-code items A1, A2, A6, A7, A10, A15 — start not yet confirmed"
 blockers: []
 ---
 
