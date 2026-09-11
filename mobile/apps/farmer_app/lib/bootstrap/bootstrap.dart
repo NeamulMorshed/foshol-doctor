@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:fd_application/fd_application.dart';
 import 'package:fd_content/fd_content.dart';
 import 'package:fd_data/fd_data.dart';
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_inference/fd_inference.dart';
 import 'package:fd_platform/fd_platform.dart';
@@ -12,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'asset_pack_source.dart';
 import 'config.dart';
 import 'file_evidence_photos.dart';
+import 'model_pack.dart';
 import 'pack_voice.dart';
 import 'platform_dialer.dart';
 import 'plugin_capture_camera.dart';
@@ -32,6 +35,11 @@ Future<Widget> bootstrap() async {
   ], appVersion: AppConfig.appVersion);
   final catalogue = PackCatalogue(shelf);
   final copy = (await catalogue.forVersion(catalogue.activeVersion))!;
+  final device = DeviceContext(
+    organizationId: const OrganizationId(AppConfig.organizationId),
+    deviceId: await DeviceIdentity.load(db),
+  );
+  final models = StaticModelRegistry(await loadPlaceholderModel(rootBundle));
 
   return ProviderScope(
     overrides: [
@@ -52,6 +60,10 @@ Future<Widget> bootstrap() async {
       evidencePhotosProvider.overrideWithValue(FileEvidencePhotos(platform)),
       frameQualityCheckProvider.overrideWithValue(const LaplacianFrameCheck()),
       clockProvider.overrideWithValue(const SystemClock()),
+      caseEventStoreProvider.overrideWithValue(store),
+      agronomyRulesProvider.overrideWithValue(PackAgronomyRules(shelf)),
+      modelRegistryProvider.overrideWithValue(models),
+      deviceContextProvider.overrideWithValue(device),
     ],
     child: const FasolApp(),
   );

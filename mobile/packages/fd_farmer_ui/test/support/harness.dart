@@ -159,6 +159,76 @@ const testProfile = FarmerProfile(
   cropId: 'rice',
 );
 
+final class FixedModel implements DiagnosisModel {
+  FixedModel(this.scores);
+
+  final Map<String, double> scores;
+
+  @override
+  String get modelVersion => 'placeholder-0.1.0';
+
+  @override
+  Future<ModelScores> score(ModelInput input) async =>
+      ModelScores(modelVersion: modelVersion, scores: scores);
+}
+
+const confidentBlb = {
+  'bacterial_leaf_blight': 0.9,
+  'brown_spot': 0.05,
+  'tungro': 0.03,
+  'healthy': 0.01,
+  'not_rice_leaf': 0.01,
+};
+
+ModelRegistry testModels([Map<String, double> scores = confidentBlb]) =>
+    InMemoryModelRegistry(
+      activeVersion: 'placeholder-0.1.0',
+      installed: {
+        'placeholder-0.1.0': InstalledModel(
+          model: FixedModel(scores),
+          calibration: const Calibration(
+            temperature: 1,
+            defaultFloor: 0.5,
+            verySureAt: 0.85,
+            fairlySureAt: 0.65,
+          ),
+        ),
+      },
+    );
+
+final testBlbTreatment = TreatmentTemplate(
+  treatmentId: 'blb_standard',
+  problemId: 'bacterial_leaf_blight',
+  steps: const [
+    TreatmentStep(key: 'treatment.blb.step.drain', kind: StepKind.free),
+    TreatmentStep(key: 'treatment.blb.step.remove', kind: StepKind.free),
+    TreatmentStep(
+      key: 'treatment.blb.step.copper',
+      kind: StepKind.purchase,
+      requiresWorkerConfirmation: true,
+    ),
+  ],
+  doNotKeys: const ['treatment.blb.do_not.urea'],
+  safetyKeys: const ['treatment.blb.safety.gloves'],
+  actWithinKey: 'treatment.blb.act_within',
+  followUpDays: 3,
+);
+
+AgronomyRules testRules() => FakeAgronomyRules(
+  activeVersion: 'fixture-rice@0.1.0',
+  packs: {
+    'fixture-rice@0.1.0': CaseRules(
+      modelEligible: {EvidenceType.leafCloseup},
+      treatments: [testBlbTreatment],
+    ),
+  },
+);
+
+const testDevice = DeviceContext(
+  organizationId: OrganizationId('01920000-0000-7000-8000-0000000000a1'),
+  deviceId: DeviceId('01920000-0000-7000-8000-0000000000d1'),
+);
+
 Future<void> pumpApp(
   WidgetTester tester, {
   FakeVoice? voice,
@@ -172,19 +242,22 @@ Future<void> pumpApp(
   FakeEvidencePhotos? photos,
   FakeFrameCheck? frameCheck,
   MutableClock? clock,
+  AgronomyRules? rules,
+  ModelRegistry? models,
 }) async {
+  final profileStore = profiles ?? InMemoryProfileStore();
+  if (!firstRun) await profileStore.saveActive(testProfile);
+  final events = store ?? InMemoryCaseEventStore();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         activeCopyProvider.overrideWithValue(copy ?? testCopy()),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         dialerProvider.overrideWithValue(dialer ?? FakeDialer()),
-        profileStoreProvider.overrideWithValue(
-          profiles ?? InMemoryProfileStore(),
-        ),
+        profileStoreProvider.overrideWithValue(profileStore),
         idGeneratorProvider.overrideWithValue(ids ?? SequentialIds()),
         initialProfileProvider.overrideWithValue(firstRun ? null : testProfile),
-        mediaQueueProvider.overrideWithValue(store ?? InMemoryCaseEventStore()),
+        mediaQueueProvider.overrideWithValue(events),
         captureCameraProvider.overrideWithValue(camera ?? FakeCaptureCamera()),
         evidencePhotosProvider.overrideWithValue(
           photos ?? FakeEvidencePhotos(),
@@ -193,10 +266,22 @@ Future<void> pumpApp(
           frameCheck ?? FakeFrameCheck(),
         ),
         clockProvider.overrideWithValue(clock ?? MutableClock()),
+        caseEventStoreProvider.overrideWithValue(events),
+        agronomyRulesProvider.overrideWithValue(rules ?? testRules()),
+        modelRegistryProvider.overrideWithValue(models ?? testModels()),
+        deviceContextProvider.overrideWithValue(testDevice),
       ],
       child: const FasolApp(),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+// Opens a route the way the app does, from outside any screen.
+Future<void> go(WidgetTester tester, String route, {Object? extra}) async {
+  ProviderScope.containerOf(
+    tester.element(find.byType(FasolApp)),
+  ).read(routerProvider).push(route, extra: extra);
   await tester.pumpAndSettle();
 }
 

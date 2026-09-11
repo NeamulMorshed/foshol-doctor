@@ -7,6 +7,7 @@ export 'src/auth/device_key.dart';
 export 'src/auth/enrolment_client.dart';
 export 'src/clock/system_clock.dart';
 export 'src/db/drift_case_event_store.dart';
+export 'src/db/device_identity.dart';
 export 'src/db/drift_profile_store.dart';
 export 'src/db/fasol_database.dart';
 export 'src/ids/uuid_ids.dart';

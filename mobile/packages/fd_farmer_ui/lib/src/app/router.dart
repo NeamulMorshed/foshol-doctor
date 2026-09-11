@@ -6,6 +6,7 @@ import '../../features/capture/presentation/captured_photo.dart';
 import '../../features/capture/presentation/capture_screen.dart';
 import '../../features/capture/presentation/quality_screen.dart';
 import '../../features/coming_soon/presentation/coming_soon_screen.dart';
+import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -21,6 +22,7 @@ abstract final class Routes {
   static const capture = '/capture';
   static const quality = '/capture/quality';
   static const diagnose = '/diagnose';
+  static const result = '/result';
   static const firstRun = '/first-run';
 }
 
@@ -77,11 +79,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QualityScreen(photo: state.extra! as CapturedPhoto),
       ),
-      // Task 9 replaces this with the diagnose screen.
       GoRoute(
         path: Routes.diagnose,
+        builder: (_, state) =>
+            DiagnoseScreen(photo: state.extra! as CapturedPhoto),
+      ),
+      // Task 10 replaces this with the result screen.
+      GoRoute(
+        path: Routes.result,
         builder: (_, _) =>
-            const ComingSoonScreen(titleKey: UiKeys.diagnoseLooking),
+            const ComingSoonScreen(titleKey: UiKeys.resultLikely),
       ),
     ],
   );

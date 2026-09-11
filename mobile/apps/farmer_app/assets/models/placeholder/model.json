@@ -1,0 +1,10 @@
+{
+  "model_version": "placeholder-0.1.0",
+  "script": [
+    { "scores": { "bacterial_leaf_blight": 0.9, "brown_spot": 0.05, "tungro": 0.03, "healthy": 0.01, "not_rice_leaf": 0.01 }, "observed_signs": [] },
+    { "scores": { "bacterial_leaf_blight": 0.55, "brown_spot": 0.35, "tungro": 0.05, "healthy": 0.03, "not_rice_leaf": 0.02 }, "observed_signs": [] },
+    { "scores": { "not_rice_leaf": 0.7, "bacterial_leaf_blight": 0.1, "brown_spot": 0.1, "tungro": 0.05, "healthy": 0.05 }, "observed_signs": [] },
+    { "scores": { "brown_spot": 0.8, "bacterial_leaf_blight": 0.1, "tungro": 0.05, "healthy": 0.03, "not_rice_leaf": 0.02 }, "observed_signs": [] },
+    { "scores": { "bacterial_leaf_blight": 0.3, "brown_spot": 0.28, "tungro": 0.22, "healthy": 0.12, "not_rice_leaf": 0.08 }, "observed_signs": [] }
+  ]
+}

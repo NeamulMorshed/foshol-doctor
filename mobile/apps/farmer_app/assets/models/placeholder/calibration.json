@@ -1,0 +1,7 @@
+{
+  "temperature": 1.0,
+  "default_floor": 0.5,
+  "bands": { "very_sure": 0.85, "fairly_sure": 0.65 },
+  "class_floors": {},
+  "out_of_scope_id": "not_rice_leaf"
+}

@@ -43,3 +43,4 @@ flutter:
     # Built by `make pack` (gitignored). Add assets/packs/baseline/audio/ when recorded
     # clips land (A4).
     - assets/packs/baseline/
+    - assets/models/placeholder/

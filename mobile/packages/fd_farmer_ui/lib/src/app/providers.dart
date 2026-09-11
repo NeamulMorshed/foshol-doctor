@@ -73,3 +73,46 @@ final clockProvider = Provider<Clock>((ref) => _unbound('Clock'));
 final freeUpSpaceProvider = Provider(
   (ref) => FreeUpSpace(queue: ref.watch(mediaQueueProvider)),
 );
+
+final caseEventStoreProvider = Provider<CaseEventStore>(
+  (ref) => _unbound('CaseEventStore'),
+);
+
+final agronomyRulesProvider = Provider<AgronomyRules>(
+  (ref) => _unbound('AgronomyRules'),
+);
+
+final modelRegistryProvider = Provider<ModelRegistry>(
+  (ref) => _unbound('ModelRegistry'),
+);
+
+final deviceContextProvider = Provider<DeviceContext>(
+  (ref) => _unbound('DeviceContext'),
+);
+
+final handleCaseCommandProvider = Provider(
+  (ref) => HandleCaseCommand(
+    store: ref.watch(caseEventStoreProvider),
+    rules: ref.watch(agronomyRulesProvider),
+    models: ref.watch(modelRegistryProvider),
+    clock: ref.watch(clockProvider),
+    ids: ref.watch(idGeneratorProvider),
+    device: ref.watch(deviceContextProvider),
+  ),
+);
+
+final diagnosePhotoProvider = Provider(
+  (ref) => DiagnosePhoto(
+    profiles: ref.watch(profileStoreProvider),
+    ids: ref.watch(idGeneratorProvider),
+    cases: ref.watch(handleCaseCommandProvider),
+    diagnose: DiagnoseEvidence(
+      store: ref.watch(caseEventStoreProvider),
+      rules: ref.watch(agronomyRulesProvider),
+      models: ref.watch(modelRegistryProvider),
+      clock: ref.watch(clockProvider),
+      ids: ref.watch(idGeneratorProvider),
+      device: ref.watch(deviceContextProvider),
+    ),
+  ),
+);
