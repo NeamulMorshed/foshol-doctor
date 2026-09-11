@@ -25,6 +25,48 @@
         "title": "Accepted",
         "type": "object"
       },
+      "EnrolRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "enrolment_code": {
+            "maxLength": 32,
+            "minLength": 4,
+            "title": "Enrolment Code",
+            "type": "string"
+          },
+          "integrity_token": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Integrity Token",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "public_key": {
+            "contentMediaType": "application/octet-stream",
+            "format": "base64",
+            "title": "Public Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "organization_id",
+          "public_key",
+          "enrolment_code",
+          "integrity_token"
+        ],
+        "title": "EnrolRequest",
+        "type": "object"
+      },
       "EventEnvelope": {
         "additionalProperties": false,
         "properties": {
@@ -198,6 +240,29 @@
         "title": "PushResponse",
         "type": "object"
       },
+      "RefreshRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "refresh_token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "signature": {
+            "contentMediaType": "application/octet-stream",
+            "format": "base64",
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token",
+          "signature"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
       "Rejected": {
         "properties": {
           "event_id": {
@@ -226,6 +291,40 @@
           "retryable"
         ],
         "title": "Rejected",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_expires_at": {
+            "title": "Access Expires At",
+            "type": "string"
+          },
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "refresh_expires_at": {
+            "title": "Refresh Expires At",
+            "type": "string"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id",
+          "access_token",
+          "access_expires_at",
+          "refresh_token",
+          "refresh_expires_at"
+        ],
+        "title": "TokenResponse",
         "type": "object"
       },
       "ValidationError": {
@@ -298,10 +397,108 @@
         "summary": "Healthz"
       }
     },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refresh_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/devices/enrol": {
+      "post": {
+        "operationId": "enrol_v1_devices_enrol_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrolRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enrol",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/v1/sync/push": {
       "post": {
         "operationId": "push_v1_sync_push_post",
         "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
           {
             "in": "header",
             "name": "x-dev-device-id",

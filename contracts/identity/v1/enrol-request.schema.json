@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:identity:v1:enrol-request",
+  "title": "POST /v1/devices/enrol request, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["device_id", "organization_id", "public_key", "enrolment_code", "integrity_token"],
+  "properties": {
+    "device_id": { "type": "string", "format": "uuid" },
+    "organization_id": {
+      "type": "string", "format": "uuid",
+      "description": "The app's build-time organisation; must match the enrolment code's."
+    },
+    "public_key": {
+      "type": "string", "contentEncoding": "base64", "minLength": 1,
+      "description": "ECDSA P-256 SubjectPublicKeyInfo, DER, base64."
+    },
+    "enrolment_code": { "type": "string", "minLength": 4, "maxLength": 32 },
+    "integrity_token": { "type": "string", "minLength": 1, "maxLength": 8192 }
+  }
+}

@@ -1,4 +1,4 @@
-.PHONY: doctor up down roles migrate api
+.PHONY: doctor up down roles migrate api enrolment-code
 
 doctor:
 	@./scripts/doctor.sh
@@ -17,3 +17,7 @@ migrate: roles
 
 api:
 	cd backend && uv run uvicorn fasol_api.main:app --reload --port 8000
+
+# Usage: make enrolment-code ORG=<organisation uuid>
+enrolment-code:
+	cd backend && uv run fasol-enrolment-code --organization-id $(ORG)

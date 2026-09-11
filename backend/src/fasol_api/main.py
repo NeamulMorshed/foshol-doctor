@@ -8,6 +8,17 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from fasol_api.cases.api.sync_router import router as sync_router
 from fasol_api.cases.application.ingest_events import IngestEvents
 from fasol_api.cases.infrastructure.unit_of_work import SqlUnitOfWork
+from fasol_api.identity.api.device_router import router as device_router
+from fasol_api.identity.application.authenticate_device import AuthenticateDevice
+from fasol_api.identity.application.enrol_device import EnrolDevice
+from fasol_api.identity.application.refresh_tokens import RefreshTokens
+from fasol_api.identity.infrastructure.integrity import (
+    LocalIntegrityVerifier,
+    RejectingIntegrityVerifier,
+)
+from fasol_api.identity.infrastructure.signatures import EcdsaP256Signatures
+from fasol_api.identity.infrastructure.sql_identity import SqlEnrolmentRedemption, SqlTokenLookup
+from fasol_api.identity.infrastructure.unit_of_work import SqlIdentityUnitOfWork
 from fasol_api.shared.infrastructure.settings import Settings, get_settings
 
 
@@ -29,7 +40,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ingest_events = IngestEvents(
         uow_factory=lambda organization_id: SqlUnitOfWork(session_factory, organization_id)
     )
+
+    def identity_uow(organization_id):
+        return SqlIdentityUnitOfWork(session_factory, organization_id)
+
+    signatures = EcdsaP256Signatures()
+    token_lookup = SqlTokenLookup(session_factory)
+    # Fail closed: only local accepts the fixed integrity token (A7, A13 configure Play).
+    integrity = (
+        LocalIntegrityVerifier() if settings.env == "local" else RejectingIntegrityVerifier()
+    )
+    app.state.enrol_device = EnrolDevice(
+        codes=SqlEnrolmentRedemption(session_factory),
+        uow_factory=identity_uow,
+        integrity=integrity,
+        signatures=signatures,
+    )
+    app.state.refresh_tokens = RefreshTokens(
+        lookup=token_lookup, uow_factory=identity_uow, signatures=signatures
+    )
+    app.state.authenticate_device = AuthenticateDevice(lookup=token_lookup)
+
     app.include_router(sync_router)
+    app.include_router(device_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
