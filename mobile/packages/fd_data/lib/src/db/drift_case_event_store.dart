@@ -257,12 +257,22 @@ final class DriftCaseEventStore
           "SELECT evidence_id, path FROM media_uploads WHERE state = 'uploaded'",
         )
         .get();
+    var purged = 0;
     for (final row in rows) {
       final file = File(row.read<String>('path'));
-      if (await file.exists()) await file.delete();
+      try {
+        if (await file.exists()) await file.delete();
+      } on FileSystemException {
+        // Couldn't delete an existing file (permissions, I/O, a race): leave this
+        // row as 'uploaded' for a later purge, and carry on with the rest of the
+        // batch rather than aborting it.
+        continue;
+      }
+      // Already missing is fine — purge it anyway; its row is the record now.
       await _setMediaState(EventId(row.read<String>('evidence_id')), 'purged');
+      purged++;
     }
-    return rows.length;
+    return purged;
   }
 
   Future<void> _setMediaState(EventId evidenceId, String state) =>

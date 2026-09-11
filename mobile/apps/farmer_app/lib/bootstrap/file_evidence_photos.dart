@@ -20,17 +20,22 @@ final class FileEvidencePhotos implements EvidencePhotos {
     final dir = Directory('${await _platform.filesDir()}/evidence');
     await dir.create(recursive: true);
     final target = '${dir.path}/${DateTime.now().microsecondsSinceEpoch}.jpg';
-    final kept = await FlutterImageCompress.compressAndGetFile(
-      rawPath,
-      target,
-      minWidth: 1024,
-      minHeight: 1024,
-      quality: 85,
-      keepExif: false,
-    );
-    if (kept == null) throw StateError('could not compress the photo');
-    await File(rawPath).delete();
-    return kept.path;
+    try {
+      final kept = await FlutterImageCompress.compressAndGetFile(
+        rawPath,
+        target,
+        minWidth: 1024,
+        minHeight: 1024,
+        quality: 85,
+        keepExif: false,
+      );
+      if (kept == null) throw StateError('could not compress the photo');
+      return kept.path;
+    } finally {
+      // The raw camera file is never left behind, success or failure.
+      final raw = File(rawPath);
+      if (await raw.exists()) await raw.delete();
+    }
   }
 
   @override

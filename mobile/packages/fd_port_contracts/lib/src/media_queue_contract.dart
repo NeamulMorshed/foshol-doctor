@@ -87,5 +87,18 @@ void mediaQueueContract(
         [waiting],
       );
     });
+
+    test(
+      'a file already missing on disk is purged anyway, alongside the rest',
+      () async {
+        final missing = await photo('/files/already-gone.jpg');
+        final present = await photo('/files/2.jpg');
+        await s.media.markUploaded(missing);
+        await s.media.markUploaded(present);
+
+        expect(await s.media.purgeUploadedFiles(), 2);
+        expect(await s.media.pendingMedia(limit: 10), isEmpty);
+      },
+    );
   });
 }

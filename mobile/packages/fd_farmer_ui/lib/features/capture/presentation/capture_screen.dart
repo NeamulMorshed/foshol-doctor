@@ -80,18 +80,35 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   Future<void> _take() async {
     setState(() => _taking = true);
     final problems = _coach.problems;
-    final raw = await _camera.takePicture();
-    await _camera.stop();
-    final kept = await ref.read(evidencePhotosProvider).keep(raw);
-    if (!mounted) return;
-    context.pushReplacement(
-      problems.isEmpty ? Routes.diagnose : Routes.quality,
-      extra: CapturedPhoto(path: kept, problems: problems),
-    );
+    try {
+      final raw = await _camera.takePicture();
+      await _camera.stop();
+      final kept = await ref.read(evidencePhotosProvider).keep(raw);
+      if (!mounted) return;
+      context.pushReplacement(
+        problems.isEmpty ? Routes.diagnose : Routes.quality,
+        extra: CapturedPhoto(path: kept, problems: problems),
+      );
+    } catch (_) {
+      // A disabled shutter with a spoken reason beats a rejected photo afterwards
+      // (flows §5.2) — the same holds for a capture that failed outright: stay on
+      // the camera and repeat whatever it's currently telling the farmer, rather
+      // than trapping them with a dead shutter or a broken navigation.
+      if (!mounted) return;
+      final scope = SpokenScope.of(context);
+      await scope.voice.say(scope.line(_coach.hintKey));
+    } finally {
+      if (mounted) setState(() => _taking = false);
+    }
   }
 
   Future<void> _freeUpSpace() async {
-    await ref.read(freeUpSpaceProvider)();
+    try {
+      await ref.read(freeUpSpaceProvider)();
+    } catch (_) {
+      // Freeing space failed; open the camera anyway rather than getting stuck on
+      // the storage warning (flows §5.2: nobody is trapped at the camera).
+    }
     await _startCamera();
   }
 

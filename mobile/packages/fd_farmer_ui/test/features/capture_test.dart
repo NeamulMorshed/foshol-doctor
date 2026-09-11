@@ -102,6 +102,41 @@ void main() {
   });
 
   testWidgets(
+    'a camera failure stays on the camera with the shutter usable again',
+    (tester) async {
+      await pump(tester);
+      await openCamera(tester);
+      await sendFrame(tester, camera, clock);
+      camera.takePictureError = StateError('camera error');
+
+      await tester.tap(find.byKey(const Key('shutter')));
+      await tester.pumpAndSettle();
+
+      expect(location(tester), Routes.capture);
+      expect(shutterEnabled(tester), isTrue);
+      expect(voice.said.last, UiKeys.captureReady);
+    },
+  );
+
+  testWidgets(
+    'a keep failure stays on the camera with the shutter usable again',
+    (tester) async {
+      await pump(tester);
+      await openCamera(tester);
+      await sendFrame(tester, camera, clock);
+      photos.keepError = StateError('compression failed');
+
+      await tester.tap(find.byKey(const Key('shutter')));
+      await tester.pumpAndSettle();
+
+      expect(location(tester), Routes.capture);
+      expect(shutterEnabled(tester), isTrue);
+      expect(photos.kept, isEmpty);
+      expect(voice.said.last, UiKeys.captureReady);
+    },
+  );
+
+  testWidgets(
     'after eight bad seconds the shutter unlocks, and the photo is checked',
     (tester) async {
       await pump(tester);

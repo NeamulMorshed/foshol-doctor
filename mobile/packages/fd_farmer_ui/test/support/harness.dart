@@ -39,6 +39,9 @@ final class FakeCaptureCamera implements CaptureCamera {
   var stops = 0;
   var pictures = 0;
 
+  // Set to make the next takePicture() fail, as a real camera occasionally does.
+  Object? takePictureError;
+
   @override
   Future<CameraStart> start(void Function(LumaFrame frame) onFrame) async {
     starts++;
@@ -50,7 +53,10 @@ final class FakeCaptureCamera implements CaptureCamera {
   Widget preview() => const SizedBox(key: Key('fake-preview'));
 
   @override
-  Future<String> takePicture() async => '/cache/raw-${++pictures}.jpg';
+  Future<String> takePicture() async {
+    if (takePictureError case final error?) throw error;
+    return '/cache/raw-${++pictures}.jpg';
+  }
 
   @override
   Future<void> stop() async => stops++;
@@ -68,11 +74,15 @@ final class FakeEvidencePhotos implements EvidencePhotos {
   final kept = <String>[];
   final discarded = <String>[];
 
+  // Set to make the next keep() fail, as a compression failure would.
+  Object? keepError;
+
   @override
   Future<int> freeBytes() async => free;
 
   @override
   Future<String> keep(String rawPath) async {
+    if (keepError case final error?) throw error;
     final path = '/files/evidence/${kept.length + 1}.jpg';
     kept.add(path);
     return path;
