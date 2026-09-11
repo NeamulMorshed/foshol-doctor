@@ -2,6 +2,7 @@ library;
 
 export 'src/cases/case_decider.dart';
 export 'src/cases/case_rules.dart';
+export 'src/consent/consent.dart';
 export 'src/decision/calibration.dart';
 export 'src/decision/decision_policy.dart';
 export 'src/decision/inference_result.dart';

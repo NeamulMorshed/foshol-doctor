@@ -82,6 +82,7 @@ abstract final class CaseDecider {
         ),
         EvidenceRequested() => state.copyWith(extraAsks: state.extraAsks + 1),
         CaseClosed() => state.copyWith(status: CaseStatus.closed),
+        ConsentGranted() || ConsentWithdrawn() => state,
         UntypedPayload() => state,
       };
 

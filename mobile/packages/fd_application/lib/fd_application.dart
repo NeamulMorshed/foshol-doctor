@@ -6,6 +6,7 @@ export 'src/content/ports/agronomy_rules.dart';
 export 'src/diagnosis/ports/diagnosis_model.dart';
 export 'src/diagnosis/ports/model_registry.dart';
 export 'src/diagnosis/use_cases/diagnose_evidence.dart';
+export 'src/profiles/use_cases/record_consent.dart';
 export 'src/shared/device_context.dart';
 export 'src/shared/ports/clock.dart';
 export 'src/shared/ports/id_generator.dart';

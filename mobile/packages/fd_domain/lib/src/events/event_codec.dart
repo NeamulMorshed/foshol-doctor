@@ -33,6 +33,8 @@ final class EventCodec {
       CaseEventType.evidenceAdded => EvidenceAdded.fromJson(payload),
       CaseEventType.evidenceRequested => EvidenceRequested.fromJson(payload),
       CaseEventType.caseClosed => const CaseClosed(),
+      CaseEventType.consentGranted => ConsentGranted.fromJson(payload),
+      CaseEventType.consentWithdrawn => const ConsentWithdrawn(),
       final type => UntypedPayload(type, payload),
     };
   }

@@ -128,6 +128,51 @@ final class UntypedPayload extends CasePayload {
   String toString() => 'UntypedPayload(${type.wire}, $fields)';
 }
 
+// case_id is the profile_id: one consent stream per profile (contracts/README.md).
+final class ConsentGranted extends CasePayload {
+  const ConsentGranted({required this.consentTextVersion});
+
+  factory ConsentGranted.fromJson(Map<String, Object?> json) =>
+      ConsentGranted(consentTextVersion: _string(json, 'consent_text_version'));
+
+  final String consentTextVersion;
+
+  @override
+  CaseEventType get type => CaseEventType.consentGranted;
+
+  @override
+  Map<String, Object?> toJson() => {'consent_text_version': consentTextVersion};
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConsentGranted && other.consentTextVersion == consentTextVersion;
+
+  @override
+  int get hashCode => consentTextVersion.hashCode;
+
+  @override
+  String toString() => 'ConsentGranted($consentTextVersion)';
+}
+
+final class ConsentWithdrawn extends CasePayload {
+  const ConsentWithdrawn();
+
+  @override
+  CaseEventType get type => CaseEventType.consentWithdrawn;
+
+  @override
+  Map<String, Object?> toJson() => {};
+
+  @override
+  bool operator ==(Object other) => other is ConsentWithdrawn;
+
+  @override
+  int get hashCode => (ConsentWithdrawn).hashCode;
+
+  @override
+  String toString() => 'ConsentWithdrawn()';
+}
+
 String _string(Map<String, Object?> json, String key) => switch (json[key]) {
   final String value => value,
   _ => throw FormatException('payload field "$key" must be a string'),

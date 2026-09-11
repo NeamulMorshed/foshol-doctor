@@ -138,4 +138,24 @@ void main() {
     }, schemaVersion: 2);
     expect(() => codec.decode(newer), throwsFormatException);
   });
+
+  test('consent fixtures decode to typed payloads', () {
+    CaseEvent fixture(String name) => CaseEvent.fromJson(
+      jsonDecode(
+            File(
+              '../../../contracts/fixtures/v1/events/valid/$name.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, Object?>,
+    );
+
+    expect(
+      const EventCodec().decode(fixture('consent_granted')),
+      const ConsentGranted(consentTextVersion: 'bn-2026-09-v1'),
+    );
+    expect(
+      const EventCodec().decode(fixture('consent_withdrawn')),
+      const ConsentWithdrawn(),
+    );
+  });
 }
