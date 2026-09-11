@@ -10,6 +10,7 @@ SCHEMAS = {
     "events": CONTRACTS / "events/v1/event-envelope.schema.json",
     "inference": CONTRACTS / "inference/v1/inference-result.schema.json",
     "push-response": CONTRACTS / "sync/v1/push-response.schema.json",
+    "pull-response": CONTRACTS / "sync/v1/pull-response.schema.json",
     "token-response": CONTRACTS / "identity/v1/token-response.schema.json",
 }
 
