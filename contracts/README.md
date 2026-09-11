@@ -16,3 +16,6 @@ Both the Dart and Python test suites run the fixtures in `fixtures/v1/`.
   `events/v1/payloads/<type>.schema.json`. A type without one still has an open payload.
 - Consent events (`consent_granted`, `consent_withdrawn`) use `case_id = profile_id`: one consent
   stream per farmer profile. A withdrawal is final for that profile.
+- Phase 1b froze `case_opened` (with an optional `field_id`), `quality_check_failed`,
+  `diagnosis_presented`, `treatment_issued` and `action_taken`. `treatment_issued` carries the
+  resolved steps, so a later pack never rewrites advice already given (plan §3.2).

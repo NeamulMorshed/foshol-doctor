@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:diagnosis_presented",
+  "title": "diagnosis_presented payload, v1",
+  "description": "What the farmer was shown. problem_id is null when the app abstained: no ranked list (PRD §10.6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["problem_id", "band"],
+  "properties": {
+    "problem_id": { "type": ["string", "null"], "pattern": "^[a-z_]+$" },
+    "band": { "enum": ["very_sure", "fairly_sure", "unsure", "dont_know"] }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000026",
+  "case_id": "01920000-0000-7000-8000-0000000000c2",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 26,
+  "type": "action_taken",
+  "schema_version": 1,
+  "device_time": "2026-09-28T08:03:00.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": { "treatment_id": "blb_standard", "step_key": "treatment.blb.step.drain" },
+  "payload_sha256": "d7c52579e59b90f985fd8a2f2b42ca1d0480d04f0cc3fadaddc2a00790fbaa0c"
+}

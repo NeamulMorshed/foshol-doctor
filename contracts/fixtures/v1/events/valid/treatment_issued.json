@@ -1,0 +1,27 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000025",
+  "case_id": "01920000-0000-7000-8000-0000000000c2",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 25,
+  "type": "treatment_issued",
+  "schema_version": 1,
+  "device_time": "2026-09-28T08:00:07.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "problem_id": "bacterial_leaf_blight",
+    "treatment_id": "blb_standard",
+    "steps": [
+      { "key": "treatment.blb.step.drain", "kind": "free", "requires_worker_confirmation": false },
+      { "key": "treatment.blb.step.remove", "kind": "free", "requires_worker_confirmation": false },
+      { "key": "treatment.blb.step.copper", "kind": "purchase", "requires_worker_confirmation": true }
+    ],
+    "do_not_keys": ["treatment.blb.do_not.urea"],
+    "safety_keys": ["treatment.blb.safety.gloves"],
+    "act_within_key": "treatment.blb.act_within",
+    "follow_up_days": 3
+  },
+  "payload_sha256": "3ffc2457e26806f0c58c8cdb169482292beac3694852f9a036136873b53c2726"
+}

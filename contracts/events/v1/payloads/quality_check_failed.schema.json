@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:quality_check_failed",
+  "title": "quality_check_failed payload, v1",
+  "description": "The farmer kept a photo that failed the quality check (flows §5.2, \"use anyway\").",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_type", "reasons"],
+  "properties": {
+    "evidence_type": {
+      "enum": [
+        "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+        "stem_base", "field_wide", "incidence_plant"
+      ]
+    },
+    "reasons": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["blurry", "too_dark", "glare"] }
+    }
+  }
+}

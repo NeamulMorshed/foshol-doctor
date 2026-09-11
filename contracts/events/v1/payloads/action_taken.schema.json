@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:action_taken",
+  "title": "action_taken payload, v1",
+  "description": "The farmer tapped \"done\" on a step of the issued treatment (PRD §6 feature 11).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["treatment_id", "step_key"],
+  "properties": {
+    "treatment_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "step_key": { "$ref": "#/$defs/key" }
+  },
+  "$defs": { "key": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" } }
+}

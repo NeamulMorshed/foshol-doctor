@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:case_opened",
+  "title": "case_opened payload, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["crop_id", "union_id"],
+  "properties": {
+    "crop_id": { "type": "string", "pattern": "^[a-z_]+$" },
+    "union_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "field_id": {
+      "type": "string", "format": "uuid",
+      "description": "The device-local field record (phase-1b decision P1b-9). Absent when the case has none."
+    }
+  }
+}

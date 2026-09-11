@@ -1,0 +1,15 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000024",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 24,
+  "type": "diagnosis_presented",
+  "schema_version": 1,
+  "device_time": "2026-09-28T08:05:00.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": { "problem_id": null, "band": "dont_know" },
+  "payload_sha256": "0edc0d670cf559cee98eb8fbc7a9f52737e019aa9afe87446bc9ad99ec945711"
+}
