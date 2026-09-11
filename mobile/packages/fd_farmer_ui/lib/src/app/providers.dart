@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/capture_camera.dart';
 import '../platform/dialer.dart';
 import '../platform/evidence_photos.dart';
+import '../platform/sync_trigger.dart';
 
 // Every port and device service a screen needs. farmer_app's bootstrap binds them
 // (amendment-01 rev 2 §3.1); tests override them with fakes.
@@ -126,3 +127,22 @@ final presentResultProvider = Provider(
 
 // dev and staging mark every result as coming from a test model (P1b-13).
 final showTestModelMarkerProvider = Provider<bool>((ref) => false);
+
+final syncBacklogProvider = Provider<SyncBacklog>(
+  (ref) => _unbound('SyncBacklog'),
+);
+
+final deviceEnrolmentProvider = Provider<DeviceEnrolment>(
+  (ref) => _unbound('DeviceEnrolment'),
+);
+
+final connectDeviceProvider = Provider(
+  (ref) => ConnectDevice(enrolment: ref.watch(deviceEnrolmentProvider)),
+);
+
+final syncTriggerProvider = Provider<SyncTrigger>(
+  (ref) => _unbound('SyncTrigger'),
+);
+
+// dev builds may prefill the staff enrolment code (--dart-define, P1b-15).
+final enrolmentCodeProvider = Provider<String>((ref) => '');

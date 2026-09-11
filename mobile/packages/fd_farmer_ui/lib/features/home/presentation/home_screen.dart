@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
+import '../../shell/presentation/sync_status_badge.dart';
 
 // Home answers "is there anything I need to do now, and if not, how do I start?"
 // (flows §4). Phase 1 is its empty state; Phase 3 adds the ranked cards.
@@ -13,6 +14,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SpokenScreen(
     lines: const [UiKeys.homeAllClear, UiKeys.homeTip],
+    actions: const [SyncStatusBadge()],
     body: ListView(
       children: [
         BigButton(

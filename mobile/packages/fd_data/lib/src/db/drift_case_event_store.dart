@@ -11,7 +11,12 @@ import 'fasol_database.dart';
 // commit together (plan §3.2). Rows keep the contract envelope as JSON; the columns
 // beside it exist only for lookups and ordering.
 final class DriftCaseEventStore
-    implements CaseEventStore, EventOutbox, PulledEventStore, MediaQueue {
+    implements
+        CaseEventStore,
+        EventOutbox,
+        PulledEventStore,
+        MediaQueue,
+        SyncBacklog {
   DriftCaseEventStore(this._db, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
@@ -280,4 +285,15 @@ final class DriftCaseEventStore
         'UPDATE media_uploads SET state = ? WHERE evidence_id = ?',
         [state, evidenceId],
       );
+
+  @override
+  Future<int> waiting() async {
+    final row = await _db
+        .customSelect(
+          'SELECT (SELECT count(*) FROM outbox) + '
+          "(SELECT count(*) FROM media_uploads WHERE state = 'pending') AS waiting",
+        )
+        .getSingle();
+    return row.read<int>('waiting');
+  }
 }

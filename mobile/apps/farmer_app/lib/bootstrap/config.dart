@@ -23,6 +23,13 @@ abstract final class AppConfig {
   static const enrolmentCode = String.fromEnvironment('FASOL_ENROLMENT_CODE');
   static const sentryDsn = String.fromEnvironment('FASOL_SENTRY_DSN');
 
+  // Play Integrity waits for A7/A13; a local backend accepts this fixed token, every
+  // other environment refuses enrolment (Phase 1a: fail closed).
+  static const integrityToken = String.fromEnvironment(
+    'FASOL_INTEGRITY_TOKEN',
+    defaultValue: 'local-dev',
+  );
+
   // P1b-7: dev and staging may speak TTS placeholders; prod never does.
   static bool get speaksPlaceholders => flavor != 'prod';
 

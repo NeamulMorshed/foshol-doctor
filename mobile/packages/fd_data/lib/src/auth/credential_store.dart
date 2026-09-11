@@ -23,6 +23,14 @@ final class DeviceTokens {
   final DateTime accessExpiresAt;
   final String refreshToken;
   final DateTime refreshExpiresAt;
+
+  Map<String, Object?> toJson() => {
+    'organization_id': organizationId,
+    'access_token': accessToken,
+    'access_expires_at': accessExpiresAt.toUtc().toIso8601String(),
+    'refresh_token': refreshToken,
+    'refresh_expires_at': refreshExpiresAt.toUtc().toIso8601String(),
+  };
 }
 
 // Where the token pair lives. On Android, encrypted storage in farmer_app (Phase 1b).

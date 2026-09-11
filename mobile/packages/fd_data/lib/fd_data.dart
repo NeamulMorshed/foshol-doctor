@@ -3,6 +3,7 @@ library;
 export 'src/auth/auth_session.dart';
 export 'src/auth/authenticated_client.dart';
 export 'src/auth/credential_store.dart';
+export 'src/auth/device_enrolment_service.dart';
 export 'src/auth/device_key.dart';
 export 'src/auth/enrolment_client.dart';
 export 'src/clock/system_clock.dart';

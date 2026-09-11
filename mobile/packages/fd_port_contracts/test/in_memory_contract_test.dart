@@ -21,4 +21,9 @@ void main() {
     'InMemoryProfileStore',
     () async => InMemoryProfileStore(),
   );
+
+  syncBacklogContract('InMemoryCaseEventStore', () async {
+    final store = InMemoryCaseEventStore();
+    return (store: store, outbox: store, media: store, backlog: store);
+  });
 }

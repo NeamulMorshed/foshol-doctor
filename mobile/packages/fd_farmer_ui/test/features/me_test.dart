@@ -1,0 +1,68 @@
+import 'package:fd_application/testing.dart';
+import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/harness.dart';
+
+Future<void> openMe(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('tab-me')));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('an enrolled phone says it is connected', (tester) async {
+    await pumpApp(tester, enrolment: FakeDeviceEnrolment(enrolled: true));
+    await openMe(tester);
+
+    expect(find.text(bn(UiKeys.meConnected)), findsOneWidget);
+    expect(find.byKey(const Key('enrolment-code')), findsNothing);
+  });
+
+  testWidgets('staff connect the phone with a code, and a sync is asked for', (
+    tester,
+  ) async {
+    final enrolment = FakeDeviceEnrolment();
+    final trigger = FakeSyncTrigger();
+    await pumpApp(tester, enrolment: enrolment, syncTrigger: trigger);
+    await openMe(tester);
+
+    await tester.enterText(find.byKey(const Key('enrolment-code')), ' ABC123 ');
+    await tester.tap(find.byKey(const Key('connect')));
+    await tester.pumpAndSettle();
+
+    expect(enrolment.codes, ['ABC123']);
+    expect(find.text(bn(UiKeys.meConnected)), findsOneWidget);
+    expect(trigger.calls, 1);
+  });
+
+  testWidgets('a refused code says so, and the form stays', (tester) async {
+    final voice = FakeVoice();
+    await pumpApp(
+      tester,
+      voice: voice,
+      enrolment: FakeDeviceEnrolment(refuse: 'unknown enrolment code'),
+    );
+    await openMe(tester);
+
+    await tester.enterText(find.byKey(const Key('enrolment-code')), 'WRONG');
+    await tester.tap(find.byKey(const Key('connect')));
+    await tester.pumpAndSettle();
+
+    expect(voice.said.last, UiKeys.meConnectFailed);
+    expect(find.byKey(const Key('enrolment-code')), findsOneWidget);
+  });
+
+  testWidgets('a dev build can prefill the code', (tester) async {
+    await pumpApp(tester, enrolmentCode: 'DEV-CODE');
+    await openMe(tester);
+
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('enrolment-code')))
+          .controller!
+          .text,
+      'DEV-CODE',
+    );
+  });
+}

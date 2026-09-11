@@ -8,13 +8,21 @@ import 'voice.dart';
 // Every screen is one of these: its lines play in order on entry, a repeat button is
 // always visible, and a line that couldn't sound shows the marker (flows §15).
 class SpokenScreen extends StatefulWidget {
-  const SpokenScreen({super.key, required this.lines, required this.body});
+  const SpokenScreen({
+    super.key,
+    required this.lines,
+    required this.body,
+    this.actions = const [],
+  });
 
   static const soundUnavailableKey = 'ui.common.sound_unavailable';
 
   // Keys, spoken in order.
   final List<String> lines;
   final Widget body;
+
+  // Status beside the repeat button, such as the sync badge.
+  final List<Widget> actions;
 
   @override
   State<SpokenScreen> createState() => _SpokenScreenState();
@@ -69,6 +77,7 @@ class _SpokenScreenState extends State<SpokenScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       actions: [
+        ...widget.actions,
         if (_silent)
           const Row(
             key: Key('sound-unavailable'),

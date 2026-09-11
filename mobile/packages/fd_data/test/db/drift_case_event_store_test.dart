@@ -34,6 +34,14 @@ void main() {
     return (store: store, media: store);
   }, dispose: () => mediaDb.close());
 
+  late FasolDatabase backlogDb;
+
+  syncBacklogContract('DriftCaseEventStore', () async {
+    backlogDb = FasolDatabase.memory();
+    final store = DriftCaseEventStore(backlogDb);
+    return (store: store, outbox: store, media: store, backlog: store);
+  }, dispose: () => backlogDb.close());
+
   test('purging deletes an uploaded photo from disk', () async {
     final dir = await Directory.systemTemp.createTemp('fd_purge');
     addTearDown(() => dir.delete(recursive: true));

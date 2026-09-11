@@ -10,14 +10,18 @@ import 'package:fd_platform/fd_platform.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import 'asset_pack_source.dart';
 import 'config.dart';
 import 'file_evidence_photos.dart';
 import 'model_pack.dart';
 import 'pack_voice.dart';
+import 'platform_credential_store.dart';
+import 'platform_device_key.dart';
 import 'platform_dialer.dart';
 import 'plugin_capture_camera.dart';
+import 'sync_scheduler.dart';
 
 // The composition root: the only place that knows which adapter backs which port
 // (amendment-01 rev 2 §3.1). Later tasks add their bindings here.
@@ -40,6 +44,19 @@ Future<Widget> bootstrap() async {
     deviceId: await DeviceIdentity.load(db),
   );
   final models = StaticModelRegistry(await loadPlaceholderModel(rootBundle));
+
+  final enrolment = DeviceEnrolmentService(
+    client: EnrolmentClient(
+      baseUrl: Uri.parse(AppConfig.apiUrl),
+      httpClient: http.Client(),
+    ),
+    key: PlatformDeviceKey(platform),
+    store: PlatformCredentialStore(platform),
+    device: device,
+    integrityToken: AppConfig.integrityToken,
+  );
+  final scheduler = WorkmanagerSyncScheduler();
+  await scheduler.start();
 
   return ProviderScope(
     overrides: [
@@ -65,6 +82,10 @@ Future<Widget> bootstrap() async {
       modelRegistryProvider.overrideWithValue(models),
       deviceContextProvider.overrideWithValue(device),
       showTestModelMarkerProvider.overrideWithValue(AppConfig.showsTestModel),
+      syncBacklogProvider.overrideWithValue(store),
+      deviceEnrolmentProvider.overrideWithValue(enrolment),
+      syncTriggerProvider.overrideWithValue(scheduler),
+      enrolmentCodeProvider.overrideWithValue(AppConfig.enrolmentCode),
     ],
     child: const FasolApp(),
   );

@@ -53,4 +53,20 @@ void main() {
 
     expect(voice.stops, before + 1);
   });
+
+  testWidgets('extra actions sit beside the repeat button', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        const SpokenScreen(
+          lines: [],
+          body: SizedBox(),
+          actions: [Icon(Icons.cloud, key: Key('extra'))],
+        ),
+        voice: FakeVoice(),
+      ),
+    );
+
+    expect(find.byKey(const Key('extra')), findsOneWidget);
+    expect(find.byKey(const Key('repeat')), findsOneWidget);
+  });
 }

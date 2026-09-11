@@ -1,0 +1,110 @@
+import 'package:fd_application/fd_application.dart';
+import 'package:fd_ui_kit/fd_ui_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../src/app/providers.dart';
+import '../../../src/app/ui_keys.dart';
+
+// Staff only: connect this phone to the server with a BRAC enrolment code
+// (phase-1b decision P1b-15). Outside the farmer's core loop, so a text field is fine.
+// The rest of Me (settings, profiles) is Phase 3.
+class MeScreen extends ConsumerStatefulWidget {
+  const MeScreen({super.key});
+
+  @override
+  ConsumerState<MeScreen> createState() => _MeScreenState();
+}
+
+class _MeScreenState extends ConsumerState<MeScreen> {
+  late final TextEditingController _code;
+  bool? _enrolled;
+  var _connecting = false;
+  var _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _code = TextEditingController(text: ref.read(enrolmentCodeProvider));
+    ref.read(deviceEnrolmentProvider).isEnrolled().then((enrolled) {
+      if (mounted) setState(() => _enrolled = enrolled);
+    });
+  }
+
+  Future<void> _connect() async {
+    setState(() {
+      _connecting = true;
+      _failed = false;
+    });
+    final outcome = await ref.read(connectDeviceProvider)(_code.text);
+    if (!mounted) return;
+    setState(() {
+      _connecting = false;
+      _enrolled = outcome is Connected;
+      _failed = outcome is! Connected;
+    });
+    if (outcome is Connected) {
+      ref.read(syncTriggerProvider).syncSoon();
+    } else {
+      final scope = SpokenScope.of(context);
+      scope.voice.say(scope.line(UiKeys.meConnectFailed));
+    }
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enrolled = _enrolled;
+    if (enrolled == null) return const Scaffold(body: SizedBox.expand());
+    if (enrolled) {
+      return const SpokenScreen(
+        key: ValueKey('connected'),
+        lines: [UiKeys.meConnected],
+        body: Row(
+          children: [
+            Icon(Icons.verified_outlined, size: 40),
+            SizedBox(width: 12),
+            Expanded(child: SpokenText(UiKeys.meConnected)),
+          ],
+        ),
+      );
+    }
+    return SpokenScreen(
+      key: const ValueKey('connect-screen'),
+      lines: const [UiKeys.meConnect],
+      body: ListView(
+        children: [
+          SpokenText(
+            UiKeys.meConnect,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 16),
+          const SpokenText(UiKeys.meCode, speakOnTap: true),
+          TextField(
+            key: const Key('enrolment-code'),
+            controller: _code,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
+          BigButton(
+            key: const Key('connect'),
+            textKey: _connecting ? UiKeys.meConnecting : UiKeys.meConnect,
+            icon: Icons.link,
+            onPressed: _connecting ? null : _connect,
+          ),
+          if (_failed) ...[
+            const SizedBox(height: 12),
+            const SpokenText(UiKeys.meConnectFailed, speakOnTap: true),
+          ],
+        ],
+      ),
+    );
+  }
+}

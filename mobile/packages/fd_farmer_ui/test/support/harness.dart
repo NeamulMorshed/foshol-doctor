@@ -31,6 +31,13 @@ final class FakeDialer implements Dialer {
   Future<void> dial(String number) async => dialled.add(number);
 }
 
+final class FakeSyncTrigger implements SyncTrigger {
+  var calls = 0;
+
+  @override
+  void syncSoon() => calls++;
+}
+
 final class FakeCaptureCamera implements CaptureCamera {
   FakeCaptureCamera({this.startsWith = CameraStart.started});
 
@@ -246,6 +253,9 @@ Future<void> pumpApp(
   AgronomyRules? rules,
   ModelRegistry? models,
   bool showTestModel = false,
+  FakeDeviceEnrolment? enrolment,
+  FakeSyncTrigger? syncTrigger,
+  String enrolmentCode = '',
 }) async {
   final packCopy = copy ?? testCopy();
   final profileStore = profiles ?? InMemoryProfileStore();
@@ -275,6 +285,12 @@ Future<void> pumpApp(
         agronomyRulesProvider.overrideWithValue(rules ?? testRules()),
         modelRegistryProvider.overrideWithValue(models ?? testModels()),
         deviceContextProvider.overrideWithValue(testDevice),
+        syncBacklogProvider.overrideWithValue(events),
+        deviceEnrolmentProvider.overrideWithValue(
+          enrolment ?? FakeDeviceEnrolment(),
+        ),
+        syncTriggerProvider.overrideWithValue(syncTrigger ?? FakeSyncTrigger()),
+        enrolmentCodeProvider.overrideWithValue(enrolmentCode),
       ],
       child: const FasolApp(),
     ),

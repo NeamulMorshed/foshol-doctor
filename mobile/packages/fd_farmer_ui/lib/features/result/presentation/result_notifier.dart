@@ -46,6 +46,7 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       profileId: _profileId,
       result: diagnosis.result,
     );
+    ref.read(syncTriggerProvider).syncSoon();
     return ResultState(
       diagnosis: diagnosis,
       copy: copy,
@@ -61,6 +62,9 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       profileId: _profileId,
       command: TakeAction(stepKey: stepKey),
     );
-    if (outcome is CaseUpdated) state = AsyncData(current.withDone(stepKey));
+    if (outcome is CaseUpdated) {
+      state = AsyncData(current.withDone(stepKey));
+      ref.read(syncTriggerProvider).syncSoon();
+    }
   }
 }

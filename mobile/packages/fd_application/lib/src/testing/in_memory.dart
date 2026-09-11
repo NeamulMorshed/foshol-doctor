@@ -7,15 +7,22 @@ import '../diagnosis/ports/model_registry.dart';
 import '../profiles/ports/profile_store.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
+import '../sync/ports/device_enrolment.dart';
 import '../sync/ports/event_outbox.dart';
 import '../sync/ports/media_queue.dart';
 import '../sync/ports/pull_gateway.dart';
 import '../sync/ports/pulled_event_store.dart';
+import '../sync/ports/sync_backlog.dart';
 import '../sync/ports/sync_gateway.dart';
 
 // The event store and its sync outbox in one, as the drift adapter will be (plan §3.2).
 final class InMemoryCaseEventStore
-    implements CaseEventStore, EventOutbox, PulledEventStore, MediaQueue {
+    implements
+        CaseEventStore,
+        EventOutbox,
+        PulledEventStore,
+        MediaQueue,
+        SyncBacklog {
   final _events = <CaseEvent>[];
   final _serverSeqs = <EventId, int>{};
   final _deadLettered = <RejectedEvent>[];
@@ -158,6 +165,11 @@ final class InMemoryCaseEventStore
       _serverSeqs[event.eventId] = serverSeq;
     }
   }
+
+  @override
+  Future<int> waiting() async =>
+      (await pending(limit: 1 << 30)).length +
+      (await pendingMedia(limit: 1 << 30)).length;
 }
 
 final class FakeAgronomyRules implements AgronomyRules {
@@ -250,4 +262,28 @@ final class InMemoryProfileStore implements ProfileStore {
 
   @override
   Future<void> saveField(FieldRecord field) async => _fields.add(field);
+}
+
+final class FakeDeviceEnrolment implements DeviceEnrolment {
+  FakeDeviceEnrolment({
+    this.enrolled = false,
+    this.refuse,
+    this.offline = false,
+  });
+
+  bool enrolled;
+  final String? refuse;
+  final bool offline;
+  final codes = <String>[];
+
+  @override
+  Future<bool> isEnrolled() async => enrolled;
+
+  @override
+  Future<void> enrol(String code) async {
+    codes.add(code);
+    if (offline) throw const SyncFailure('offline');
+    if (refuse case final reason?) throw EnrolmentRefused(reason);
+    enrolled = true;
+  }
 }

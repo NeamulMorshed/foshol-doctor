@@ -10,6 +10,7 @@ import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/me/presentation/me_screen.dart';
 import '../../features/result/presentation/result_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import 'providers.dart';
@@ -65,11 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.me,
-                builder: (_, _) =>
-                    const ComingSoonScreen(titleKey: UiKeys.navMe),
-              ),
+              GoRoute(path: Routes.me, builder: (_, _) => const MeScreen()),
             ],
           ),
         ],

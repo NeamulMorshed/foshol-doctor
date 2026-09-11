@@ -9,3 +9,4 @@ export 'src/app/ui_keys.dart';
 export 'src/platform/capture_camera.dart';
 export 'src/platform/dialer.dart';
 export 'src/platform/evidence_photos.dart';
+export 'src/platform/sync_trigger.dart';
