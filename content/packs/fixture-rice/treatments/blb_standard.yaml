@@ -1,0 +1,16 @@
+id: blb_standard
+problem_id: bacterial_leaf_blight
+follow_up_days: 3
+reviewed_by: fixture-not-for-release
+reviewed_at: "2026-09-10"
+steps:
+  - key: treatment.blb.step.drain
+    kind: free
+    shareable: true
+  - key: treatment.blb.step.remove
+    kind: free
+  - key: treatment.blb.step.copper
+    kind: purchase
+    requires_worker_confirmation: true
+do_not_keys: [treatment.blb.do_not.urea]
+safety_keys: [treatment.blb.safety.gloves]

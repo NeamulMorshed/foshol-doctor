@@ -1,0 +1,14 @@
+_placeholder: &tts { sha256: "0000000000000000000000000000000000000000000000000000000000000000", source: tts-placeholder }
+bn:
+  problem.blb.name: *tts
+  problem.blb.sign.margin: *tts
+  problem.blb.ruled_out.brown_spot: *tts
+  problem.brown_spot.name: *tts
+  problem.brown_spot.sign.rings: *tts
+  problem.tungro.name: *tts
+  problem.tungro.sign.yellow_orange: *tts
+  treatment.blb.step.drain: *tts
+  treatment.blb.step.remove: *tts
+  treatment.blb.step.copper: *tts
+  treatment.blb.do_not.urea: *tts
+  treatment.blb.safety.gloves: *tts

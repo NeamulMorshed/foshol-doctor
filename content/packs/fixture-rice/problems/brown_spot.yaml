@@ -1,0 +1,4 @@
+id: brown_spot
+name_key: problem.brown_spot.name
+typical_signs_keys: [problem.brown_spot.sign.rings]
+look_alikes: []

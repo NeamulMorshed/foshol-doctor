@@ -1,0 +1,6 @@
+id: fixture-rice
+version: 0.1.0
+languages: [bn]
+freshness_days: 180
+min_app_version: 0.1.0
+problem_ids: [bacterial_leaf_blight, brown_spot, tungro, healthy, not_rice_leaf]

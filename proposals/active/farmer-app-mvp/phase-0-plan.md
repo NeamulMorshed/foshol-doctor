@@ -3442,6 +3442,18 @@ git commit -m "feat(inference): DiagnosisModel interface, scripted placeholder a
 
 ### Task 9: Content-pack schema v1 and the `fasol-content validate` tool
 
+> **Status (2026-09-11): Steps 1–11 done and verified on branch `feat/t9-content-pack`; not committed (Step 12 waits for the owner).** Differences from the steps below:
+> - **One more test.** The rules table promises one test per rule, but no test covered "every treatment has at least one `do_not_keys` entry". `test_treatment_without_a_do_not_warning_fails` adds it.
+> - **Clearer schema errors.** Each one now names the failing field, for example `treatments/blb_standard.yaml: do_not_keys: [] should be non-empty`, and they're sorted, so the output is stable. The plan's other assertions still match.
+> - **`content/pyproject.toml` was written directly** instead of through `uv init`. `uv add` then filled in the dependencies and `uv.lock`. The result is the same, with no generated boilerplate to strip.
+> - **Results.**
+>   - 11 tests pass: 9 validator tests and 2 CLI tests.
+>   - `--flavor dev` prints `packs/fixture-rice: OK`.
+>   - `--flavor prod` lists 13 errors (12 TTS placeholders and 1 fixture reviewer) and exits 1.
+>   - ruff is clean, and the backend contract tests still pass (18).
+> - **CI.** This change touches `content/` and `contracts/`, so the `content` job runs for the first time, and `mobile` and `backend` run too.
+> - **Review gate.** The change also touches `contracts/`, a two-approval path, so the `two-approvals` check stays red until a second person approves (plan §5.3).
+
 Phase 0 covers only **validation**. Building, ed25519 signing and file-level delta output come in Phase 1.
 
 The v1 schema below is the Phase 0 subset. Phase 1 will add:

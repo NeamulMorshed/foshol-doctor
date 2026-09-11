@@ -1,0 +1,4 @@
+id: tungro
+name_key: problem.tungro.name
+typical_signs_keys: [problem.tungro.sign.yellow_orange]
+look_alikes: []
