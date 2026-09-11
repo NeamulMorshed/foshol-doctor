@@ -1,3 +1,5 @@
+import '../list_equality.dart';
+
 enum StepKind {
   free('free'),
   purchase('purchase');
@@ -117,9 +119,9 @@ final class TreatmentTemplate {
       other is TreatmentTemplate &&
       other.treatmentId == treatmentId &&
       other.problemId == problemId &&
-      _same(other.steps, steps) &&
-      _same(other.doNotKeys, doNotKeys) &&
-      _same(other.safetyKeys, safetyKeys) &&
+      listEquals(other.steps, steps) &&
+      listEquals(other.doNotKeys, doNotKeys) &&
+      listEquals(other.safetyKeys, safetyKeys) &&
       other.actWithinKey == actWithinKey &&
       other.followUpDays == followUpDays;
 
@@ -136,12 +138,4 @@ final class TreatmentTemplate {
 
   @override
   String toString() => 'TreatmentTemplate($treatmentId for $problemId)';
-}
-
-bool _same<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }

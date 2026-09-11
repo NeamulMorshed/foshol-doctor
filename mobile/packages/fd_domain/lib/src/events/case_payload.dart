@@ -1,6 +1,7 @@
 import '../decision/inference_result.dart';
 import '../evidence/evidence.dart';
 import '../ids.dart';
+import '../list_equality.dart';
 import '../treatment/treatment.dart';
 import 'case_event_type.dart';
 
@@ -230,7 +231,7 @@ final class QualityCheckFailed extends CasePayload {
   bool operator ==(Object other) =>
       other is QualityCheckFailed &&
       other.evidenceType == evidenceType &&
-      _sameList(other.reasons, reasons);
+      listEquals(other.reasons, reasons);
 
   @override
   int get hashCode => Object.hash(evidenceType, Object.hashAll(reasons));
@@ -351,11 +352,3 @@ List<String> _strings(Map<String, Object?> json, String key) =>
         'payload field "$key" must be a list of strings',
       ),
     };
-
-bool _sameList<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
