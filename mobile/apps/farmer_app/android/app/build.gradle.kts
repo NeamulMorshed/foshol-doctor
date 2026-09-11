@@ -20,20 +20,36 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Provisional until A11 fixes the final id (phase-1b decision P1b-19).
         applicationId = "dev.fasoldoctor.farmer_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Provisional, from plan §8.4; the device survey (A6) finalises it.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Fasol Dev")
+        }
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".staging"
+            resValue("string", "app_name", "Fasol Staging")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Fasol Doctor")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Task 12 replaces this with the upload key from the release environment.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

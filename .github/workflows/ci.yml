@@ -52,6 +52,10 @@ jobs:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           channel: stable
           cache: true
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      - name: build the baseline pack into the app's assets
+        working-directory: content
+        run: uv sync --locked && uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/apps/farmer_app/assets/packs/baseline
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze packages apps tool test

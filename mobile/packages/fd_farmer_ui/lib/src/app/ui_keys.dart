@@ -1,0 +1,147 @@
+// Every ui.* key the screens speak. farmer_app's pack test proves the pack has each one;
+// the raw-string check (Task 4) keeps screens from using anything else.
+abstract final class UiKeys {
+  static const navHome = 'ui.nav.home';
+  static const navKhata = 'ui.nav.khata';
+  static const navDiagnose = 'ui.nav.diagnose';
+  static const navHelp = 'ui.nav.help';
+  static const navMe = 'ui.nav.me';
+  static const repeat = 'ui.common.repeat';
+  static const soundUnavailable = 'ui.common.sound_unavailable';
+  static const comingSoon = 'ui.common.coming_soon';
+  static const allow = 'ui.common.allow';
+  static const notNow = 'ui.common.not_now';
+  static const goHome = 'ui.common.go_home';
+  static const testModel = 'ui.common.test_model';
+  static const syncWaiting = 'ui.sync.waiting';
+  static const homeDiagnoseNow = 'ui.home.diagnose_now';
+  static const homeAllClear = 'ui.home.all_clear';
+  static const homeTip = 'ui.home.tip';
+  static const firstRunRole = 'ui.first_run.role';
+  static const firstRunRoleFarmer = 'ui.first_run.role.farmer';
+  static const firstRunRoleHelper = 'ui.first_run.role.helper';
+  static const firstRunDistrict = 'ui.first_run.district';
+  static const firstRunUpazila = 'ui.first_run.upazila';
+  static const firstRunUnion = 'ui.first_run.union';
+  static const firstRunCamera = 'ui.first_run.camera';
+  static const captureShowLeaf = 'ui.capture.show_leaf';
+  static const captureHoldSteady = 'ui.capture.hold_steady';
+  static const captureMoreLight = 'ui.capture.more_light';
+  static const captureLessGlare = 'ui.capture.less_glare';
+  static const captureReady = 'ui.capture.ready';
+  static const captureShutter = 'ui.capture.shutter';
+  static const captureCant = 'ui.capture.cant';
+  static const captureCameraDenied = 'ui.capture.camera_denied';
+  static const captureStorageLow = 'ui.capture.storage_low';
+  static const captureClearSent = 'ui.capture.clear_sent';
+  static const captureContinueAnyway = 'ui.capture.continue_anyway';
+  static const qualityBlurry = 'ui.quality.blurry';
+  static const qualityTooDark = 'ui.quality.too_dark';
+  static const qualityGlare = 'ui.quality.glare';
+  static const qualityRetake = 'ui.quality.retake';
+  static const qualityUseAnyway = 'ui.quality.use_anyway';
+  static const diagnoseLooking = 'ui.diagnose.looking';
+  static const diagnoseFailed = 'ui.diagnose.failed';
+  static const resultLikely = 'ui.result.likely';
+  static const resultAlsoMaybe = 'ui.result.also_maybe';
+  static const resultLessCertain = 'ui.result.less_certain';
+  static const resultTypicalSigns = 'ui.result.typical_signs';
+  static const resultRuledOut = 'ui.result.ruled_out';
+  static const resultPlan = 'ui.result.plan';
+  static const resultStepDone = 'ui.result.step_done';
+  static const resultDoNot = 'ui.result.do_not';
+  static const resultSafety = 'ui.result.safety';
+  static const resultCostFree = 'ui.result.cost_free';
+  static const resultCostPurchase = 'ui.result.cost_purchase';
+  static const resultAskWorkerFirst = 'ui.result.ask_worker_first';
+  static const resultAskPerson = 'ui.result.ask_person';
+  static const resultSaved = 'ui.result.saved';
+  static const resultHealthy = 'ui.result.healthy';
+  static const resultNotSure = 'ui.result.not_sure';
+  static const resultNotRice = 'ui.result.not_rice';
+  static const resultTryAgain = 'ui.result.try_again';
+  static const bandVerySure = 'ui.band.very_sure';
+  static const bandFairlySure = 'ui.band.fairly_sure';
+  static const bandUnsure = 'ui.band.unsure';
+  static const bandDontKnow = 'ui.band.dont_know';
+  static const helpIntro = 'ui.help.intro';
+  static const helpCallCentre = 'ui.help.call_centre';
+  static const meConnect = 'ui.me.connect';
+  static const meConnected = 'ui.me.connected';
+  static const meCode = 'ui.me.code';
+  static const meConnecting = 'ui.me.connecting';
+  static const meConnectFailed = 'ui.me.connect_failed';
+
+  static const all = [
+    navHome,
+    navKhata,
+    navDiagnose,
+    navHelp,
+    navMe,
+    repeat,
+    soundUnavailable,
+    comingSoon,
+    allow,
+    notNow,
+    goHome,
+    testModel,
+    syncWaiting,
+    homeDiagnoseNow,
+    homeAllClear,
+    homeTip,
+    firstRunRole,
+    firstRunRoleFarmer,
+    firstRunRoleHelper,
+    firstRunDistrict,
+    firstRunUpazila,
+    firstRunUnion,
+    firstRunCamera,
+    captureShowLeaf,
+    captureHoldSteady,
+    captureMoreLight,
+    captureLessGlare,
+    captureReady,
+    captureShutter,
+    captureCant,
+    captureCameraDenied,
+    captureStorageLow,
+    captureClearSent,
+    captureContinueAnyway,
+    qualityBlurry,
+    qualityTooDark,
+    qualityGlare,
+    qualityRetake,
+    qualityUseAnyway,
+    diagnoseLooking,
+    diagnoseFailed,
+    resultLikely,
+    resultAlsoMaybe,
+    resultLessCertain,
+    resultTypicalSigns,
+    resultRuledOut,
+    resultPlan,
+    resultStepDone,
+    resultDoNot,
+    resultSafety,
+    resultCostFree,
+    resultCostPurchase,
+    resultAskWorkerFirst,
+    resultAskPerson,
+    resultSaved,
+    resultHealthy,
+    resultNotSure,
+    resultNotRice,
+    resultTryAgain,
+    bandVerySure,
+    bandFairlySure,
+    bandUnsure,
+    bandDontKnow,
+    helpIntro,
+    helpCallCentre,
+    meConnect,
+    meConnected,
+    meCode,
+    meConnecting,
+    meConnectFailed,
+  ];
+}

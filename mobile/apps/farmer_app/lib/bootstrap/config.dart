@@ -1,0 +1,31 @@
+import 'package:flutter/services.dart';
+
+// Build-time settings (phase-1b decisions P1b-16, P1b-19, P1b-20). Everything comes from
+// the flavor and --dart-define; the defaults suit the dev flavor on an emulator.
+abstract final class AppConfig {
+  static final flavor = appFlavor ?? 'dev';
+  static const appVersion = String.fromEnvironment(
+    'FASOL_APP_VERSION',
+    defaultValue: '0.1.0',
+  );
+  static const apiUrl = String.fromEnvironment(
+    'FASOL_API_URL',
+    defaultValue: 'http://10.0.2.2:8000',
+  );
+  static const tusUrl = String.fromEnvironment(
+    'FASOL_TUS_URL',
+    defaultValue: 'http://10.0.2.2:1080/v1/media/',
+  );
+  static const organizationId = String.fromEnvironment(
+    'FASOL_ORG_ID',
+    defaultValue: '01920000-0000-7000-8000-0000000000a1',
+  );
+  static const enrolmentCode = String.fromEnvironment('FASOL_ENROLMENT_CODE');
+  static const sentryDsn = String.fromEnvironment('FASOL_SENTRY_DSN');
+
+  // P1b-7: dev and staging may speak TTS placeholders; prod never does.
+  static bool get speaksPlaceholders => flavor != 'prod';
+
+  // P1b-13: every dev and staging result carries the "test model" marker.
+  static bool get showsTestModel => flavor != 'prod';
+}
