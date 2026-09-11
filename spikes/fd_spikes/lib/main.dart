@@ -1,121 +1,146 @@
+import 'dart:async';
+
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'frame_quality.dart';
+
+late List<CameraDescription> _cameras;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  _cameras = await availableCameras();
+  runApp(const S1App());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class S1App extends StatelessWidget {
+  const S1App({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'S1 — live capture coaching',
+      home: const S1Page(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class S1Page extends StatefulWidget {
+  const S1Page({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<S1Page> createState() => _S1PageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _S1PageState extends State<S1Page> {
+  CameraController? _controller;
+  FrameQuality? _latest;
+  final List<int> _analysisMicros = [];
+  int _framesAnalysed = 0;
+  DateTime _fpsWindowStart = DateTime.now();
+  int _fpsWindowFrames = 0;
+  double _fps = 0;
+  String _error = '';
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    if (_cameras.isEmpty) {
+      setState(() => _error = 'No camera reported by availableCameras()');
+      return;
+    }
+    final controller = CameraController(
+      _cameras.first,
+      ResolutionPreset.medium,
+      enableAudio: false,
+      imageFormatGroup: ImageFormatGroup.yuv420,
+    );
+    try {
+      await controller.initialize();
+    } catch (e) {
+      setState(() => _error = 'initialize() failed: $e');
+      return;
+    }
+    _controller = controller;
+    _fpsWindowStart = DateTime.now();
+
+    await controller.startImageStream((CameraImage image) {
+      final y = image.planes.first;
+      final plane = LumaPlane(
+        bytes: y.bytes,
+        width: image.width,
+        height: image.height,
+        rowStride: y.bytesPerRow,
+      );
+      final watch = Stopwatch()..start();
+      final quality = FrameQuality.measure(plane, step: 4);
+      _analysisMicros.add(watch.elapsedMicroseconds);
+      _framesAnalysed++;
+      _fpsWindowFrames++;
+
+      final now = DateTime.now();
+      final elapsed = now.difference(_fpsWindowStart).inMilliseconds;
+      if (elapsed >= 1000) {
+        _fps = _fpsWindowFrames * 1000 / elapsed;
+        _fpsWindowFrames = 0;
+        _fpsWindowStart = now;
+      }
+
+      if (mounted) setState(() => _latest = quality);
     });
+
+    setState(() {});
+  }
+
+  int _p95Micros() {
+    if (_analysisMicros.isEmpty) return 0;
+    final sorted = List<int>.from(_analysisMicros)..sort();
+    final index = ((sorted.length - 1) * 0.95).round();
+    return sorted[index];
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final controller = _controller;
+    final quality = _latest;
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      appBar: AppBar(title: const Text('S1 — live capture coaching')),
+      body: Column(
+        children: [
+          if (controller != null && controller.value.isInitialized)
+            AspectRatio(
+              aspectRatio: controller.value.aspectRatio,
+              child: CameraPreview(controller),
+            )
+          else
+            Expanded(child: Center(child: Text(_error.isEmpty ? 'starting camera…' : _error))),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('analysed frames/s: ${_fps.toStringAsFixed(1)}'),
+                Text('frames analysed: $_framesAnalysed'),
+                Text('p95 analysis time: ${(_p95Micros() / 1000).toStringAsFixed(2)} ms'),
+                if (quality != null) ...[
+                  Text('sharpness: ${quality.sharpness.toStringAsFixed(1)}'),
+                  Text('mean luma: ${quality.meanLuma.toStringAsFixed(1)}'),
+                  Text('glare fraction: ${quality.glareFraction.toStringAsFixed(3)}'),
+                ],
+              ],
             ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+          ),
+        ],
       ),
     );
   }

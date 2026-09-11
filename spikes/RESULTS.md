@@ -35,7 +35,15 @@ Target: Flutter 3.41.7 / Dart 3.11.5 (`.fvmrc`). Checked via the pub.dev API (20
 2. **Does drift now bundle SQLite, making `sqlite3_flutter_libs` unnecessary?** `sqlite3_flutter_libs` is EOL (pub.dev: "Not used anymore, update to version 3.x of package:sqlite3 instead"). `drift` 2.35.0 depends directly on `package:sqlite3 ^3.4.0`, and `sqlite3` 3.x bundles native binary loading itself via `dart:ffi`. **Yes — `sqlite3_flutter_libs` is unnecessary now; don't add it.**
 3. **Does a maintained Dart tus client exist?** No. `tus_client` (1.0.2, last published 2021-08-19, doesn't even support Dart 3) and `tus_client_dart` (2.5.0, last published 2023-06-22, over 3 years stale) are both abandoned. **Falls to the plan's own fallback: write ~150 lines in `fd_data` in Phase 1.**
 
+### Build-toolchain findings (found wiring S1, not caught by pub.dev alone)
+
+Two of the reviewed packages resolve and `flutter analyze` clean, but fail at the Gradle build step against this project's toolchain (AGP 8.11.1, Kotlin 2.2.20, Gradle 8.14):
+
+- **`permission_handler_android-14.1.0`**: its `build.gradle.kts` fails to compile (`Unresolved reference: compilerOptions`, deprecated `srcDirs` usage) — a bug in that package version's own build script, not a project misconfiguration. Removed from `fd_spikes/pubspec.yaml` for now since S1 doesn't need it (the `camera` plugin requests its own Android runtime permission). Needs revisiting before whichever spike (S6, most likely) actually exercises a permission_handler-gated flow — try a newer/older `permission_handler_android` pin then.
+- **`flutter_local_notifications`**: needs core library desugaring, which `flutter create`'s default `android/app/build.gradle.kts` doesn't enable. Fixed by adding `isCoreLibraryDesugaringEnabled = true` and a `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` dependency — a one-time, standard fix, now applied.
+
 ## Spike results
 
 | Spike | Rig | Phone | Measured | Criterion (plan §11) | Pass? | Notes |
 |---|---|---|---|---|---|---|
+| S1 — live capture coaching | emulator (fd_lowend_2gb, API 30 arm64) | — | 27.0 analysed fps; p95 analysis 0.14 ms; PSS 142 MB one-shot sample; camera stream → `LumaPlane` → `FrameQuality.measure` → live UI confirmed wired end to end | ≥5 fps, UI ≥50 fps, PSS ≤350 MB, 10 min stable, no GPU artefacts | — (emulator; functional only, amendment-02) | Numbers are informational, not the real signal — host CPU/GPU, not the target Unisoc/PowerVR silicon. Real pass/fail still needs the day-1 phones. UI fps (performance overlay) and the 10-min stability run weren't captured this pass. |
