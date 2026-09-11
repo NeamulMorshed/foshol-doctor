@@ -33,6 +33,14 @@ def _load(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def _load_optional(path: Path, where: str) -> tuple[Any, str | None]:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None, f"{where}: missing file"
+    return yaml.safe_load(text), None
+
+
 def _schema_errors(kind: str, doc: Any, where: str) -> list[str]:
     schema = json.loads((SCHEMA_DIR / f"{kind}.schema.json").read_text(encoding="utf-8"))
     errors = []
@@ -66,7 +74,7 @@ def _check_treatments(pack: dict, treatments: dict, flavor: str) -> list[str]:
         where = f"treatments/{name}.yaml"
         if treatment["problem_id"] not in pack["problem_ids"]:
             errors.append(f"{where}: problem_id {treatment['problem_id']} is not in pack.yaml")
-        if flavor == "prod" and treatment["reviewed_by"].startswith("fixture"):
+        if flavor == "prod" and "fixture" in treatment["reviewed_by"].lower():
             errors.append(
                 f"{where}: reviewed_by {treatment['reviewed_by']!r} is not an agronomist sign-off"
             )
@@ -85,10 +93,30 @@ def _check_treatments(pack: dict, treatments: dict, flavor: str) -> list[str]:
 
 def _check_strings_and_audio(pack_dir: Path, pack: dict, keys: set[str], flavor: str) -> list[str]:
     errors = []
-    audio_lock = _load(pack_dir / "audio.lock") or {}
+    audio_lock, error = _load_optional(pack_dir / "audio.lock", "audio.lock")
+    if error:
+        errors.append(error)
+        audio_lock = {}
+    elif not isinstance(audio_lock, dict):
+        errors.append("audio.lock: must be a mapping of language to audio entries")
+        audio_lock = {}
+
     for lang in pack["languages"]:
-        strings = _load(pack_dir / "strings" / f"{lang}.yaml") or {}
-        audio = audio_lock.get(lang) or {}
+        where = f"strings/{lang}.yaml"
+        strings, error = _load_optional(pack_dir / "strings" / f"{lang}.yaml", where)
+        if error:
+            errors.append(error)
+            strings = {}
+        elif not isinstance(strings, dict):
+            errors.append(f"{where}: must be a mapping of key to text")
+            strings = {}
+
+        audio = audio_lock.get(lang)
+        if audio is not None and not isinstance(audio, dict):
+            errors.append(f"audio.lock: {lang} must be a mapping of key to audio entry")
+            audio = None
+        audio = audio or {}
+
         for key in sorted(keys | set(strings)):
             if key not in strings:
                 errors.append(f"strings/{lang}.yaml: missing text for {key}")
