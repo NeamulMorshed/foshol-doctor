@@ -46,7 +46,7 @@ class Accepted(BaseModel):
 
 class Rejected(BaseModel):
     event_id: UUID
-    reason: Literal["conflict", "seq_conflict", "forbidden", "invalid"]
+    reason: Literal["conflict", "seq_conflict", "forbidden", "profile_claimed", "invalid"]
     retryable: bool
 
 

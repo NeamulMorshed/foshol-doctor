@@ -10,7 +10,7 @@ from fasol_api.shared.messaging.events import IntegrationEvent
 
 EVENT_ACCEPTED = "cases.event_accepted"
 
-RejectReason = Literal["conflict", "seq_conflict", "forbidden", "invalid"]
+RejectReason = Literal["conflict", "seq_conflict", "forbidden", "profile_claimed", "invalid"]
 
 
 @dataclass(frozen=True)
@@ -73,8 +73,14 @@ async def _ingest_one(
     allowed: set[ProfileId],
     result: IngestResult,
 ) -> None:
-    if not event.pushed_by(principal) or event.profile_id not in allowed:
+    if not event.pushed_by(principal):
         result.rejected.append(RejectedEvent(event.event_id, "forbidden"))
+        return
+
+    if event.profile_id not in allowed:
+        # Another device claimed this profile first. That's transient: Phase 2 handover
+        # moves the claim, so the device keeps the event and pushes it again later.
+        result.rejected.append(RejectedEvent(event.event_id, "profile_claimed", retryable=True))
         return
 
     if not event.is_well_formed():

@@ -456,6 +456,7 @@
               "conflict",
               "seq_conflict",
               "forbidden",
+              "profile_claimed",
               "invalid"
             ],
             "title": "Reason",

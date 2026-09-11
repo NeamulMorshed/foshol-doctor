@@ -27,9 +27,15 @@ final class InMemoryCaseEventStore
         PulledEventStore,
         MediaQueue,
         SyncBacklog {
+  // `now` lets a test move time past a deferred event's retry time.
+  InMemoryCaseEventStore({DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
   final _events = <CaseEvent>[];
   final _serverSeqs = <EventId, int>{};
   final _deadLettered = <RejectedEvent>[];
+  final _retryAfter = <EventId, DateTime>{};
   var _deviceSeq = 0;
 
   List<CaseEvent> get all => List.unmodifiable(_events);
@@ -113,9 +119,13 @@ final class InMemoryCaseEventStore
   @override
   Future<List<CaseEvent>> pending({required int limit}) async {
     final dead = {for (final r in _deadLettered) r.eventId};
+    final now = _now();
     return [
       for (final e in _events)
-        if (!_serverSeqs.containsKey(e.eventId) && !dead.contains(e.eventId)) e,
+        if (!_serverSeqs.containsKey(e.eventId) &&
+            !dead.contains(e.eventId) &&
+            !(_retryAfter[e.eventId]?.isAfter(now) ?? false))
+          e,
     ].take(limit).toList();
   }
 
@@ -129,6 +139,14 @@ final class InMemoryCaseEventStore
   @override
   Future<void> deadLetter(List<RejectedEvent> rejected) async {
     _deadLettered.addAll(rejected);
+  }
+
+  @override
+  Future<void> defer(List<RejectedEvent> rejected, Duration delay) async {
+    final until = _now().add(delay);
+    for (final r in rejected) {
+      _retryAfter[r.eventId] = until;
+    }
   }
 
   final _raw = <int, PulledEvent>{};
