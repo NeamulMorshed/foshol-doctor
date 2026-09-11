@@ -66,4 +66,18 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('a zero step is rejected instead of looping forever', () {
+    expect(
+      () => FrameQuality.measure(plane(64, 48, (_, _) => 128), step: 0),
+      throwsArgumentError,
+    );
+  });
+
+  test('a negative step is rejected instead of indexing out of range', () {
+    expect(
+      () => FrameQuality.measure(plane(64, 48, (_, _) => 128), step: -1),
+      throwsArgumentError,
+    );
+  });
 }
