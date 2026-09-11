@@ -45,4 +45,15 @@ void main() {
     );
     expect(enrolment.codes, isEmpty);
   });
+
+  test(
+    'an error the port does not document becomes ConnectUnavailable, not a crash',
+    () async {
+      final outcome = await ConnectDevice(
+        enrolment: FakeDeviceEnrolment(crash: Exception('keystore gone')),
+      )('ABC123');
+
+      expect(outcome, isA<ConnectUnavailable>());
+    },
+  );
 }

@@ -37,6 +37,11 @@ final class ConnectDevice {
       return ConnectRefused(refused.reason);
     } on SyncFailure catch (failure) {
       return ConnectUnavailable(failure.message);
+    } catch (error) {
+      // Anything the port doesn't document — a Keystore failure, a malformed
+      // response — is not a refusal either: treat it as unavailable rather than
+      // crash the connect flow (Task 11 review finding 2).
+      return ConnectUnavailable('$error');
     }
   }
 }

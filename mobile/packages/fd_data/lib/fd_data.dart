@@ -11,6 +11,7 @@ export 'src/db/drift_case_event_store.dart';
 export 'src/db/device_identity.dart';
 export 'src/db/drift_profile_store.dart';
 export 'src/db/fasol_database.dart';
+export 'src/db/sync_lease.dart';
 export 'src/ids/uuid_ids.dart';
 export 'src/media/tus_client.dart';
 export 'src/sync/pull_client.dart';

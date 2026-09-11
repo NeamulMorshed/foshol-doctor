@@ -269,19 +269,33 @@ final class FakeDeviceEnrolment implements DeviceEnrolment {
     this.enrolled = false,
     this.refuse,
     this.offline = false,
+    this.crash,
+    this.isEnrolledError,
   });
 
   bool enrolled;
   final String? refuse;
   final bool offline;
+
+  // Something neither EnrolmentRefused nor SyncFailure — a Keystore failure, say
+  // (Task 11 review finding 2).
+  final Object? crash;
+
+  // Set to make isEnrolled() throw, as a sealed secret it can't open would.
+  final Object? isEnrolledError;
+
   final codes = <String>[];
 
   @override
-  Future<bool> isEnrolled() async => enrolled;
+  Future<bool> isEnrolled() async {
+    if (isEnrolledError case final error?) throw error;
+    return enrolled;
+  }
 
   @override
   Future<void> enrol(String code) async {
     codes.add(code);
+    if (crash case final error?) throw error;
     if (offline) throw const SyncFailure('offline');
     if (refuse case final reason?) throw EnrolmentRefused(reason);
     enrolled = true;

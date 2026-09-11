@@ -39,7 +39,21 @@ final class DeviceEnrolmentService implements DeviceEnrolment {
       );
     } on EnrolmentRejected catch (rejected) {
       throw EnrolmentRefused(rejected.reason);
+    } on SyncFailure {
+      rethrow;
+    } catch (error) {
+      // A Keystore failure signing the request, or a malformed 200 body: none of
+      // these are documented by the client, but they're not a refusal either
+      // (Task 11 review finding 2). Adapters translate their own exceptions into
+      // SyncFailure so none crosses into the application layer.
+      throw SyncFailure('enrolment failed: $error');
     }
-    await store.write(tokens);
+    try {
+      await store.write(tokens);
+    } on SyncFailure {
+      rethrow;
+    } catch (error) {
+      throw SyncFailure('enrolment failed: $error');
+    }
   }
 }

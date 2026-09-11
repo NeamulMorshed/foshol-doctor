@@ -87,6 +87,13 @@ final class FasolDatabase extends GeneratedDatabase {
     ) STRICT
     ''',
     'CREATE INDEX fields_profile_id ON fields (profile_id)',
+    '''
+    CREATE TABLE sync_lease (
+      id         INTEGER PRIMARY KEY CHECK (id = 1),
+      holder     TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
+    ) STRICT
+    ''',
   ];
 
   @override

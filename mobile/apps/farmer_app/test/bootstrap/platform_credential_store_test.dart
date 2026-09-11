@@ -43,4 +43,34 @@ void main() {
     await store.clear();
     expect(await store.read(), isNull);
   });
+
+  test(
+    'an unopenable secret reads as absent, and is deleted (Task 11 review finding 2)',
+    () async {
+      final secrets = <String, Uint8List>{
+        'device_tokens': Uint8List.fromList([1, 2, 3]),
+      };
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel(FdPlatform.channelName),
+            (call) async {
+              final args = (call.arguments as Map).cast<String, Object?>();
+              return switch (call.method) {
+                'readSecret' => throw PlatformException(
+                  code: 'keystore_key_gone',
+                ),
+                'writeSecret' =>
+                  secrets[args['name']! as String] =
+                      args['bytes']! as Uint8List,
+                'deleteSecret' => secrets.remove(args['name']),
+                _ => null,
+              };
+            },
+          );
+      final store = PlatformCredentialStore(FdPlatform());
+
+      expect(await store.read(), isNull);
+      expect(secrets.containsKey('device_tokens'), isFalse);
+    },
+  );
 }

@@ -15,11 +15,34 @@ final class PlatformCredentialStore implements CredentialStore {
 
   @override
   Future<DeviceTokens?> read() async {
-    final bytes = await _platform.readSecret(_name);
+    final Uint8List? bytes;
+    try {
+      bytes = await _platform.readSecret(_name);
+    } catch (_) {
+      // The sealed secret survived but can no longer be opened — its Keystore key
+      // is gone, say. Treat it as absent so staff can re-enrol (Task 11 review
+      // finding 2), instead of leaving Me stuck loading and sync throwing forever.
+      await _deleteQuietly();
+      return null;
+    }
     if (bytes == null) return null;
-    return DeviceTokens.fromJson(
-      jsonDecode(utf8.decode(bytes)) as Map<String, Object?>,
-    );
+    try {
+      return DeviceTokens.fromJson(
+        jsonDecode(utf8.decode(bytes)) as Map<String, Object?>,
+      );
+    } catch (_) {
+      await _deleteQuietly();
+      return null;
+    }
+  }
+
+  Future<void> _deleteQuietly() async {
+    try {
+      await _platform.deleteSecret(_name);
+    } catch (_) {
+      // Best effort: read() already reports "absent" either way, so staff can
+      // still retry enrolling even if the delete itself fails.
+    }
   }
 
   @override

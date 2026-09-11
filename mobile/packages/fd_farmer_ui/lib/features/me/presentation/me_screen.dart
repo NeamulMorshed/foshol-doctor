@@ -26,9 +26,20 @@ class _MeScreenState extends ConsumerState<MeScreen> {
   void initState() {
     super.initState();
     _code = TextEditingController(text: ref.read(enrolmentCodeProvider));
-    ref.read(deviceEnrolmentProvider).isEnrolled().then((enrolled) {
-      if (mounted) setState(() => _enrolled = enrolled);
-    });
+    ref
+        .read(deviceEnrolmentProvider)
+        .isEnrolled()
+        .then(
+          (enrolled) {
+            if (mounted) setState(() => _enrolled = enrolled);
+          },
+          // A sealed secret this device can't open (Task 11 review finding 2) is
+          // not enrolled either: show the connect form rather than stick on the
+          // blank loading screen forever.
+          onError: (_) {
+            if (mounted) setState(() => _enrolled = false);
+          },
+        );
   }
 
   Future<void> _connect() async {
@@ -36,18 +47,23 @@ class _MeScreenState extends ConsumerState<MeScreen> {
       _connecting = true;
       _failed = false;
     });
-    final outcome = await ref.read(connectDeviceProvider)(_code.text);
-    if (!mounted) return;
-    setState(() {
-      _connecting = false;
-      _enrolled = outcome is Connected;
-      _failed = outcome is! Connected;
-    });
-    if (outcome is Connected) {
-      ref.read(syncTriggerProvider).syncSoon();
-    } else {
-      final scope = SpokenScope.of(context);
-      scope.voice.say(scope.line(UiKeys.meConnectFailed));
+    try {
+      final outcome = await ref.read(connectDeviceProvider)(_code.text);
+      if (!mounted) return;
+      setState(() {
+        _enrolled = outcome is Connected;
+        _failed = outcome is! Connected;
+      });
+      if (outcome is Connected) {
+        ref.read(syncTriggerProvider).syncSoon();
+      } else {
+        final scope = SpokenScope.of(context);
+        scope.voice.say(scope.line(UiKeys.meConnectFailed));
+      }
+    } finally {
+      // ConnectDevice turns everything it knows about into a ConnectOutcome, but
+      // the button must never stay stuck on "connecting" (Task 11 review finding 2).
+      if (mounted) setState(() => _connecting = false);
     }
   }
 

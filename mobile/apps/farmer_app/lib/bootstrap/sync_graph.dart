@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_data/fd_data.dart';
@@ -14,7 +15,14 @@ import 'platform_device_key.dart';
 // same database file as the app; WAL and busy_timeout keep either side from failing on
 // the other's short locks (plan §3.2, spike S4).
 final class SyncGraph {
-  SyncGraph._(this._db, this._credentials, this._http, this._syncNow);
+  SyncGraph._(
+    this._db,
+    this._credentials,
+    this._http,
+    this._syncNow,
+    this._lease,
+    this._leaseHolder,
+  );
 
   static Future<SyncGraph> open(FdPlatform platform) async {
     final db = FasolDatabase.file(
@@ -63,6 +71,11 @@ final class SyncGraph {
           store: store,
         ),
       ),
+      SyncLease(db),
+      // Distinguishes this run from a concurrent one on the same file; no cross-process
+      // uniqueness guarantee needed, just enough entropy that two engines racing to open
+      // WorkManager's periodic and one-off tasks never collide (Task 11 review finding 1).
+      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 31)}',
     );
   }
 
@@ -70,10 +83,24 @@ final class SyncGraph {
   final CredentialStore _credentials;
   final http.Client _http;
   final SyncNow _syncNow;
+  final SyncLease _lease;
+  final String _leaseHolder;
 
-  // One pass, once the device is enrolled. Before that, events wait (plan §4.3).
-  Future<SyncReport?> run() async =>
-      await _credentials.read() == null ? null : _syncNow();
+  // One pass, once the device is enrolled and no other pass already holds the lease.
+  // WorkManager can run the periodic and one-off tasks concurrently, each in its own
+  // engine and its own AuthSession; without this, a losing pass's reused refresh token
+  // would revoke the whole family and unenrol the device (Task 11 review finding 1).
+  // Before enrolment, events wait (plan §4.3); a sealed secret this run can't open is
+  // absent, not a crash (PlatformCredentialStore, finding 2).
+  Future<SyncReport?> run() async {
+    if (await _credentials.read() == null) return null;
+    if (!await _lease.acquire(_leaseHolder)) return null;
+    try {
+      return await _syncNow();
+    } finally {
+      await _lease.release(_leaseHolder);
+    }
+  }
 
   Future<void> close() async {
     _http.close();
