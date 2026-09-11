@@ -18,4 +18,5 @@ export 'src/sync/ports/pulled_event_store.dart';
 export 'src/sync/ports/sync_gateway.dart';
 export 'src/sync/use_cases/apply_pulled_events.dart';
 export 'src/sync/use_cases/push_pending_events.dart';
+export 'src/sync/use_cases/sync_now.dart';
 export 'src/sync/use_cases/upload_pending_media.dart';

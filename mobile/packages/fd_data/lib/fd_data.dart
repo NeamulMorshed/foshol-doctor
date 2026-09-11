@@ -1,5 +1,10 @@
 library;
 
+export 'src/auth/auth_session.dart';
+export 'src/auth/authenticated_client.dart';
+export 'src/auth/credential_store.dart';
+export 'src/auth/device_key.dart';
+export 'src/auth/enrolment_client.dart';
 export 'src/db/drift_case_event_store.dart';
 export 'src/db/fasol_database.dart';
 export 'src/media/tus_client.dart';
