@@ -6,4 +6,6 @@ export 'src/app/fasol_app.dart';
 export 'src/app/providers.dart';
 export 'src/app/router.dart';
 export 'src/app/ui_keys.dart';
+export 'src/platform/capture_camera.dart';
 export 'src/platform/dialer.dart';
+export 'src/platform/evidence_photos.dart';

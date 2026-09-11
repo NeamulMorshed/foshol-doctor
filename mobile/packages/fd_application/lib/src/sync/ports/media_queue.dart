@@ -25,4 +25,8 @@ abstract interface class MediaQueue {
 
   // The file is gone, so it can never upload; it leaves the queue instead of blocking it.
   Future<void> markMissing(EventId evidenceId);
+
+  // Deletes the files of photos the server already has, and returns how many (flows §15:
+  // storage full, "offer to clear synced images"). Their rows stay, as the record.
+  Future<int> purgeUploadedFiles();
 }

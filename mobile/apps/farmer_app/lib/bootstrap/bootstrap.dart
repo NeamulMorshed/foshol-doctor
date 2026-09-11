@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fd_content/fd_content.dart';
 import 'package:fd_data/fd_data.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:fd_inference/fd_inference.dart';
 import 'package:fd_platform/fd_platform.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,8 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'asset_pack_source.dart';
 import 'config.dart';
+import 'file_evidence_photos.dart';
 import 'pack_voice.dart';
 import 'platform_dialer.dart';
+import 'plugin_capture_camera.dart';
 
 // The composition root: the only place that knows which adapter backs which port
 // (amendment-01 rev 2 §3.1). Later tasks add their bindings here.
@@ -23,6 +26,7 @@ Future<Widget> bootstrap() async {
     File('${await platform.filesDir()}/fasol.sqlite'),
   );
   final profiles = DriftProfileStore(db);
+  final store = DriftCaseEventStore(db);
   final shelf = await PackShelf.open([
     AssetPackSource(rootBundle, 'assets/packs/baseline'),
   ], appVersion: AppConfig.appVersion);
@@ -43,6 +47,11 @@ Future<Widget> bootstrap() async {
       profileStoreProvider.overrideWithValue(profiles),
       idGeneratorProvider.overrideWithValue(UuidV7Ids()),
       initialProfileProvider.overrideWithValue(await profiles.activeProfile()),
+      mediaQueueProvider.overrideWithValue(store),
+      captureCameraProvider.overrideWithValue(PluginCaptureCamera()),
+      evidencePhotosProvider.overrideWithValue(FileEvidencePhotos(platform)),
+      frameQualityCheckProvider.overrideWithValue(const LaplacianFrameCheck()),
+      clockProvider.overrideWithValue(const SystemClock()),
     ],
     child: const FasolApp(),
   );

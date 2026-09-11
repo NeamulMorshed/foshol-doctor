@@ -3,7 +3,9 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../platform/capture_camera.dart';
 import '../platform/dialer.dart';
+import '../platform/evidence_photos.dart';
 
 // Every port and device service a screen needs. farmer_app's bootstrap binds them
 // (amendment-01 rev 2 §3.1); tests override them with fakes.
@@ -48,4 +50,26 @@ final completeFirstRunProvider = Provider(
     profiles: ref.watch(profileStoreProvider),
     ids: ref.watch(idGeneratorProvider),
   ),
+);
+
+final mediaQueueProvider = Provider<MediaQueue>(
+  (ref) => _unbound('MediaQueue'),
+);
+
+final captureCameraProvider = Provider<CaptureCamera>(
+  (ref) => _unbound('CaptureCamera'),
+);
+
+final evidencePhotosProvider = Provider<EvidencePhotos>(
+  (ref) => _unbound('EvidencePhotos'),
+);
+
+final frameQualityCheckProvider = Provider<FrameQualityCheck>(
+  (ref) => _unbound('FrameQualityCheck'),
+);
+
+final clockProvider = Provider<Clock>((ref) => _unbound('Clock'));
+
+final freeUpSpaceProvider = Provider(
+  (ref) => FreeUpSpace(queue: ref.watch(mediaQueueProvider)),
 );

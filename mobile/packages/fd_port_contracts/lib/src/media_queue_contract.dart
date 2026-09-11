@@ -74,5 +74,18 @@ void mediaQueueContract(
         [waiting],
       );
     });
+
+    test('uploaded files are purged once; waiting ones stay queued', () async {
+      final uploaded = await photo('/files/1.jpg');
+      final waiting = await photo('/files/2.jpg');
+      await s.media.markUploaded(uploaded);
+
+      expect(await s.media.purgeUploadedFiles(), 1);
+      expect(await s.media.purgeUploadedFiles(), 0);
+      expect(
+        [for (final m in await s.media.pendingMedia(limit: 10)) m.evidenceId],
+        [waiting],
+      );
+    });
   });
 }

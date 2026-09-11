@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/capture/presentation/captured_photo.dart';
+import '../../features/capture/presentation/capture_screen.dart';
+import '../../features/capture/presentation/quality_screen.dart';
 import '../../features/coming_soon/presentation/coming_soon_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
@@ -16,6 +19,8 @@ abstract final class Routes {
   static const help = '/help';
   static const me = '/me';
   static const capture = '/capture';
+  static const quality = '/capture/quality';
+  static const diagnose = '/diagnose';
   static const firstRun = '/first-run';
 }
 
@@ -66,10 +71,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Task 8 replaces this with guided capture.
+      GoRoute(path: Routes.capture, builder: (_, _) => const CaptureScreen()),
       GoRoute(
-        path: Routes.capture,
-        builder: (_, _) => const ComingSoonScreen(titleKey: UiKeys.navDiagnose),
+        path: Routes.quality,
+        builder: (_, state) =>
+            QualityScreen(photo: state.extra! as CapturedPhoto),
+      ),
+      // Task 9 replaces this with the diagnose screen.
+      GoRoute(
+        path: Routes.diagnose,
+        builder: (_, _) =>
+            const ComingSoonScreen(titleKey: UiKeys.diagnoseLooking),
       ),
     ],
   );

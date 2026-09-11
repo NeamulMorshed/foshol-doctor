@@ -82,6 +82,18 @@ final class InMemoryCaseEventStore
   Future<void> markMissing(EventId evidenceId) async =>
       _setState(evidenceId, 'missing');
 
+  @override
+  Future<int> purgeUploadedFiles() async {
+    final uploaded = [
+      for (final MapEntry(key: id, value: m) in _media.entries)
+        if (m.state == 'uploaded') id,
+    ];
+    for (final id in uploaded) {
+      _setState(id, 'purged');
+    }
+    return uploaded.length;
+  }
+
   void _setState(EventId evidenceId, String state) {
     final m = _media[evidenceId]!;
     _media[evidenceId] = (path: m.path, uploadUrl: m.uploadUrl, state: state);

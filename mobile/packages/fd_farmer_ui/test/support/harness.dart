@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +28,79 @@ final class FakeDialer implements Dialer {
 
   @override
   Future<void> dial(String number) async => dialled.add(number);
+}
+
+final class FakeCaptureCamera implements CaptureCamera {
+  FakeCaptureCamera({this.startsWith = CameraStart.started});
+
+  final CameraStart startsWith;
+  void Function(LumaFrame frame)? _onFrame;
+  var starts = 0;
+  var stops = 0;
+  var pictures = 0;
+
+  @override
+  Future<CameraStart> start(void Function(LumaFrame frame) onFrame) async {
+    starts++;
+    _onFrame = onFrame;
+    return startsWith;
+  }
+
+  @override
+  Widget preview() => const SizedBox(key: Key('fake-preview'));
+
+  @override
+  Future<String> takePicture() async => '/cache/raw-${++pictures}.jpg';
+
+  @override
+  Future<void> stop() async => stops++;
+
+  // Sends one frame to the screen; FakeFrameCheck decides what's wrong with it.
+  void frame() => _onFrame?.call(
+    LumaFrame(bytes: Uint8List(16), width: 4, height: 4, rowStride: 4),
+  );
+}
+
+final class FakeEvidencePhotos implements EvidencePhotos {
+  FakeEvidencePhotos({this.free = 1 << 30});
+
+  int free;
+  final kept = <String>[];
+  final discarded = <String>[];
+
+  @override
+  Future<int> freeBytes() async => free;
+
+  @override
+  Future<String> keep(String rawPath) async {
+    final path = '/files/evidence/${kept.length + 1}.jpg';
+    kept.add(path);
+    return path;
+  }
+
+  @override
+  Future<void> discard(String path) async => discarded.add(path);
+}
+
+final class FakeFrameCheck implements FrameQualityCheck {
+  List<QualityProblem> next = const [];
+
+  @override
+  List<QualityProblem> problems({
+    required Uint8List luma,
+    required int width,
+    required int height,
+    required int rowStride,
+  }) => next;
+}
+
+final class MutableClock implements Clock {
+  DateTime time = DateTime.utc(2026, 9, 28, 8);
+
+  @override
+  DateTime now() => time;
+
+  void pass(Duration d) => time = time.add(d);
 }
 
 const testPackKeys = [
@@ -81,6 +157,11 @@ Future<void> pumpApp(
   bool firstRun = false,
   InMemoryProfileStore? profiles,
   SequentialIds? ids,
+  InMemoryCaseEventStore? store,
+  FakeCaptureCamera? camera,
+  FakeEvidencePhotos? photos,
+  FakeFrameCheck? frameCheck,
+  MutableClock? clock,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -93,6 +174,15 @@ Future<void> pumpApp(
         ),
         idGeneratorProvider.overrideWithValue(ids ?? SequentialIds()),
         initialProfileProvider.overrideWithValue(firstRun ? null : testProfile),
+        mediaQueueProvider.overrideWithValue(store ?? InMemoryCaseEventStore()),
+        captureCameraProvider.overrideWithValue(camera ?? FakeCaptureCamera()),
+        evidencePhotosProvider.overrideWithValue(
+          photos ?? FakeEvidencePhotos(),
+        ),
+        frameQualityCheckProvider.overrideWithValue(
+          frameCheck ?? FakeFrameCheck(),
+        ),
+        clockProvider.overrideWithValue(clock ?? MutableClock()),
       ],
       child: const FasolApp(),
     ),

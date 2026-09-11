@@ -63,7 +63,7 @@ final class FasolDatabase extends GeneratedDatabase {
       path        TEXT NOT NULL,
       upload_url  TEXT,
       state       TEXT NOT NULL DEFAULT 'pending'
-                  CHECK (state IN ('pending', 'uploaded', 'missing')),
+                  CHECK (state IN ('pending', 'uploaded', 'missing', 'purged')),
       enqueued_at INTEGER NOT NULL
     ) STRICT
     ''',

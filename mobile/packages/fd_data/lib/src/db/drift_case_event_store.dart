@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:fd_application/fd_application.dart';
@@ -248,6 +249,21 @@ final class DriftCaseEventStore
   @override
   Future<void> markMissing(EventId evidenceId) =>
       _setMediaState(evidenceId, 'missing');
+
+  @override
+  Future<int> purgeUploadedFiles() async {
+    final rows = await _db
+        .customSelect(
+          "SELECT evidence_id, path FROM media_uploads WHERE state = 'uploaded'",
+        )
+        .get();
+    for (final row in rows) {
+      final file = File(row.read<String>('path'));
+      if (await file.exists()) await file.delete();
+      await _setMediaState(EventId(row.read<String>('evidence_id')), 'purged');
+    }
+    return rows.length;
+  }
 
   Future<void> _setMediaState(EventId evidenceId, String state) =>
       _db.customStatement(

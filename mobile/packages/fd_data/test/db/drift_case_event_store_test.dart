@@ -34,6 +34,22 @@ void main() {
     return (store: store, media: store);
   }, dispose: () => mediaDb.close());
 
+  test('purging deletes an uploaded photo from disk', () async {
+    final dir = await Directory.systemTemp.createTemp('fd_purge');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/leaf.jpg')..writeAsBytesSync([1, 2, 3]);
+    final db = FasolDatabase.memory();
+    addTearDown(db.close);
+    final store = DriftCaseEventStore(db);
+    final [event] = await store.append([
+      contractDraft(contractCaseA, leaf, mediaPath: file.path),
+    ]);
+    await store.markUploaded(event.eventId);
+
+    expect(await store.purgeUploadedFiles(), 1);
+    expect(file.existsSync(), isFalse);
+  });
+
   test('a failed append queues no media', () async {
     final db = FasolDatabase.memory();
     final store = DriftCaseEventStore(db);

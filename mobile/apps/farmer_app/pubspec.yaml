@@ -13,6 +13,8 @@ dependencies:
     sdk: flutter
   flutter_riverpod: 3.3.2
   just_audio: 0.10.6
+  camera: 0.12.0+2
+  flutter_image_compress: 2.5.1
   fd_application:
     path: ../../packages/fd_application
   fd_content:
@@ -23,6 +25,8 @@ dependencies:
     path: ../../packages/fd_domain
   fd_farmer_ui:
     path: ../../packages/fd_farmer_ui
+  fd_inference:
+    path: ../../packages/fd_inference
   fd_platform:
     path: ../../packages/fd_platform
   fd_ui_kit:
