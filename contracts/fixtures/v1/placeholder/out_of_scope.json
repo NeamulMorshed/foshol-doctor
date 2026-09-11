@@ -1,0 +1,9 @@
+{
+  "model_version": "placeholder-0.1.0",
+  "script": [
+    {
+      "scores": { "not_rice_leaf": 0.7, "bacterial_leaf_blight": 0.1, "brown_spot": 0.1, "tungro": 0.05, "healthy": 0.05 },
+      "observed_signs": []
+    }
+  ]
+}

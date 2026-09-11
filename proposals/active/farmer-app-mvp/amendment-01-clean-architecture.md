@@ -94,7 +94,8 @@ Only real IO or replaceable boundaries get a port. Pure domain services (`Decisi
 |---|---|---|
 | `CaseEventStore`: read a case's events; `append(drafts)` assigns `device_seq` and writes the events and their outbox rows in **one transaction** | `fd_data` (drift); in-memory fake from Task 6b | Task 6b (fake), Phase 1 (drift) |
 | `AgronomyRules`: `activeVersion` for a new case; `forVersion(contentVersion)` → domain `CaseRules`, later also `EvidencePolicy` and treatment templates | `fd_content` (translates pack YAML into domain value objects) | Task 6b (port), Phase 1 (adapter) |
-| `ModelRegistry`: `forVersion(modelVersion)` → `DiagnosisModel` + the `Calibration` shipped in the same model pack | `fd_inference` (`PlaceholderModel`), later `fd_inference_litert` | Task 8 |
+| `DiagnosisModel` + `ModelInput`: score one image, raw scores only | `fd_inference` (`PlaceholderModel`), later `fd_inference_litert` | Task 8 |
+| `ModelRegistry`: `forVersion(modelVersion)` → `DiagnosisModel` + the `Calibration` shipped in the same model pack | a model-pack loader in `fd_inference`; a fake in tests | Task 10 (its first caller, `DiagnoseEvidence`) |
 | `SyncGateway`: push a batch, return accepted and rejected | `fd_data` `SyncPushClient` | Task 10 |
 | `Catalogue`: text and audio key lookup — **presentation only**, never read by a use case | `fd_content` | Phase 1 |
 | `CaseQueries` (read side, §3.7) | `fd_data` (drift read-model tables) | Phase 1 |
@@ -300,7 +301,7 @@ Rules that aren't checked get broken. Task 11 adds an `architecture` job to `ci.
 | Task 5 | files land in `cases/{domain,application,infrastructure,api}`, `identity/api/device_context.py` and `shared/domain/ids.py`; add the outbox (§4.3) and use-case tests with fakes next to the Postgres tests | about ½ day more |
 | Task 6 | its interface list is superseded by §3.5 (typed identifiers and `CaseEventType`; `deviceEventTypes` removed) | done in 6b |
 | Task 7 | unchanged: it is already domain code. `EvidenceAdded.evidenceType` and `EvidenceRequested.evidenceType` move from `String` to `EvidenceType` | minutes |
-| Task 8 | declare `DiagnosisModel`, `ModelInput` and the `ModelRegistry` port in `fd_application`; `PlaceholderModel` in `fd_inference` implements `DiagnosisModel` | small |
+| Task 8 | declare `DiagnosisModel` and `ModelInput` in `fd_application`; `PlaceholderModel` in `fd_inference` implements `DiagnosisModel`. `ModelRegistry` moves to Task 10, where it is first called (§7) | small |
 | Task 10 | `SyncPushClient` implements `SyncGateway`; the exit test drives `HandleCaseCommand`, `DiagnoseEvidence` and `PushPendingEvents` with the real adapters (adapters may be dev dependencies of the test) | small |
 | Task 11 | add the `architecture` CI job (`uv run lint-imports`, `fvm dart run tool/check_layers.dart`) | 1–2 hours |
 | Task 12 | add ADR-0010, recording this amendment | minutes |
