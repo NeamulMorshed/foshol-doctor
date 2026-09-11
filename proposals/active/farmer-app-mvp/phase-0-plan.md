@@ -4688,6 +4688,14 @@ The workflows run for the first time when the repo is pushed in Task 13. That ta
 ### Task 12: ADRs 0001–0009
 
 > **Amendment-01 rev 2:** also write `decisions/0010-clean-architecture.md`, recording amendment-01 rev 2: context from §1, decision from §2–§4, consequences from §7–§8.
+>
+> **Status (2026-09-11): Steps 1–2 done on branch `feat/t12-adrs`; not committed (Step 3 waits for the owner).** Differences from the steps below:
+> - **Ten ADRs, not nine.** ADR-0010 records amendment-01 rev 2, together with how it was built in Tasks 6b, 5, 10 and 11.
+> - **Written against what exists.** Where later tasks built something, the ADR says so. Examples: `DecisionPolicy` in Task 7, sync ingest and the outbox in Task 5, the no-GPS test, and the `ci-ok` / `two-approvals` checks in Task 11. Work not done yet says where it lands: the validator in Task 9, the spike results in Task 14, the drift adapter in Phase 1.
+> - **ADR-0003's consequences** add that a stack of dependent PRs merges with rebase or a merge commit, not squash.
+> - **ADR-0002** carries an empty `## Spike results (week 2)` table, one row per spike, for Task 14 to fill in.
+> - **`decisions/README.md`** indexes the ADRs, and `plan.md` §1 links to it. The vault requires an inbound link for every new note.
+> - **Step 2 counts `decisions/0*.md`**, so the README isn't included: 10 files, all with a `Status: accepted` line.
 
 These record the decisions in the approved plan so the team can find them without reading the whole plan. ADR-0002 gets its spike results added in Task 14.
 

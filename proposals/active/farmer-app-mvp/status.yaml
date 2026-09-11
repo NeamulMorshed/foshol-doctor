@@ -49,7 +49,8 @@ phase0_tasks:
   t8_inference: done              # fd_inference 10; DiagnosisModel + ModelInput in fd_application; ModelRegistry moved to T10; cfe7b66 on feat/t8-inference, PR #3 (stacked on PR #2)
   t5_sync_push: done              # backend 86 (29 + 57); layered cases/identity, IngestEvents + UnitOfWork, messaging.outbox (0002) + dispatcher, fasol_worker role; arq deferred to Phase 1; e3d9b35 on feat/t5-sync-push, PR #4 (stacked on PR #3)
   t10_exit_test: done             # PHASE 0 EXIT CRITERION PASSES (2026-09-11); SyncGateway, EventOutbox, ModelRegistry ports; DiagnoseEvidence + PushPendingEvents; fd_application 21, fd_data 3 + 1 integration; 778bec7 on feat/t10-exit-test, PR #5 (stacked on PR #4)
-  t11_ci: done                    # ci.yml (changes, mobile, architecture, backend, e2e, content, tooling, pr-title -> ci-ok) + review-gate.yml (two-approvals); actions pinned by SHA; actionlint + shellcheck clean; gate test 5/5; branch feat/t11-ci (stacked on PR #5); NOT committed
+  t11_ci: done                    # ci.yml (changes, mobile, architecture, backend, e2e, content, tooling, pr-title -> ci-ok) + review-gate.yml (two-approvals); actions pinned by SHA; actionlint + shellcheck clean; gate test 5/5; 86a6628 on feat/t11-ci, PR #6: first real CI run all green (ci-ok; e2e ran the Phase 0 exit test on a clean runner)
+  t12_adrs: done                  # decisions/0001-0010 + README index; ADR-0002 spike table empty for T14; branch feat/t12-adrs (stacked on PR #6); NOT committed
 local_env_note: "Homebrew postgresql@16 stopped to free :5432 for Docker; restore with `brew services start postgresql@16`"
 amendments:
   amendment-01-clean-architecture:     # this folder
@@ -58,4 +59,4 @@ amendments:
     approved_on: 2026-09-10            # owner, in conversation: "do all of these one by one" (recommended defaults accepted)
     follow_ups: [plan-md-rev-3, task-6b, adr-0010-in-t12, codeowners-rows-in-t13]
     t6b_clean_architecture: done
-next: "PRs #1-#5 await review. T11 (CI) done on feat/t11-ci, awaiting the owner's commit decision; its PR is the first real CI run. Remaining Phase 0: T9 (content tooling), T12 (ADRs), T13 (org, owner-run), T14 (phone spikes). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
+next: "PRs #1-#6 await review (CI green on #6). T12 (ADRs) done on feat/t12-adrs, awaiting the owner's commit decision. Remaining Phase 0: T9 (content tooling), T13 (org, owner-run), T14 (phone spikes). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
