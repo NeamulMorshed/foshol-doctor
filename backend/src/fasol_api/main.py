@@ -1,9 +1,9 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 
 import sentry_sdk
 from fastapi import FastAPI
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from fasol_api.cases.api.sync_router import router as sync_router
 from fasol_api.cases.application.ingest_events import IngestEvents
@@ -22,6 +22,17 @@ from fasol_api.identity.infrastructure.signatures import EcdsaP256Signatures
 from fasol_api.identity.infrastructure.sql_identity import SqlEnrolmentRedemption, SqlTokenLookup
 from fasol_api.identity.infrastructure.unit_of_work import SqlIdentityUnitOfWork
 from fasol_api.shared.infrastructure.settings import Settings, get_settings
+from fasol_api.shared.messaging.events import Subscriber
+
+
+def build_subscribers(
+    session_factory: async_sessionmaker[AsyncSession] | None,
+) -> Mapping[str, Sequence[Subscriber]]:
+    """Integration-event subscribers by topic (amendment-01 rev 2 §4.3).
+
+    The worker runs them; each opens its own org_session through session_factory.
+    """
+    return {}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

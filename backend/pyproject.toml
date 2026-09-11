@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.19.2",
+    "arq==0.28.0",
     "asyncpg>=0.31.0",
     "cryptography==50.0.1",
     "fastapi>=0.141.1",
@@ -85,7 +86,7 @@ name = "shared never imports a module or the composition root"
 type = "forbidden"
 source_modules = ["fasol_api.shared"]
 # Add each new module here when it is created.
-forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.main", "fasol_api.admin_cli"]
+forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.main", "fasol_api.admin_cli", "fasol_api.worker"]
 
 [[tool.importlinter.contracts]]
 name = "Modules are independent; they cross only through the auth dependency and ports wired in main"

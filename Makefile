@@ -1,4 +1,4 @@
-.PHONY: doctor up down roles migrate api enrolment-code
+.PHONY: doctor up down roles migrate api enrolment-code worker
 
 doctor:
 	@./scripts/doctor.sh
@@ -21,3 +21,6 @@ api:
 # Usage: make enrolment-code ORG=<organisation uuid>
 enrolment-code:
 	cd backend && uv run fasol-enrolment-code --organization-id $(ORG)
+
+worker:
+	cd backend && uv run arq fasol_api.worker.WorkerSettings
