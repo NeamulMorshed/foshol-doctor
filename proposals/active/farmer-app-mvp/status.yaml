@@ -32,9 +32,9 @@ open_items:
   repo:
     remote: https://github.com/NeamulMorshed/foshol-doctor   # private, initial commit pushed
     deviation: personal account on free plan; plan D6 needs a GitHub Team org for rulesets on private repos
-    fix: after A15, `gh repo transfer NeamulMorshed/foshol-doctor <org>`
+    fix: "org github.com/foshol-doctor created 2026-09-11, plan is Free; owner upgrades to Team, then `gh repo transfer NeamulMorshed/foshol-doctor foshol-doctor`"
     t1_cleanup: done   # log.md untracked; D8 .gitignore + .gitattributes in T1 commit
-  day1_noncode: [A1, A2, A6, A7, A10, A15]   # owner/BRAC; start not yet confirmed
+  day1_noncode: [A1, A2, A6, A7, A10]   # owner/BRAC; start not yet confirmed. A15 (org) created 2026-09-11, awaiting Team-plan upgrade
 machine_prereqs: done   # make doctor: 10/10 ok (2026-09-10)
   # fvm 4.3.1 + Flutter 3.41.7/Dart 3.11.5; gitleaks 8.30.1; pre-commit 4.6.2; uv Python 3.12.13;
   # Docker 29.5.2 arm64; JAVA_HOME = Android Studio JBR 21; AVD fd_lowend_2gb (pixel_4, API 30 arm64, hw.ramSize=2G)
@@ -65,4 +65,4 @@ amendments:
     status: approved
     approved_on: 2026-09-11            # owner, in conversation: "approved"
     scope: "Task 14 only. S1/S2/S5 may be developed on an Android Studio emulator; every Pass: threshold still requires the real day-1 phones. S3/S4/S6 unaffected."
-next: "PRs #1-#7 and #9 merged to main. PR #8 (T9 content-pack) is open and green on every code check, blocked only on two-approvals (needs a second reviewer since it touches contracts/). Remaining Phase 0: T13 (org/CODEOWNERS/rulesets, owner-run, blocked on A15), T14 (phone spikes — S1/S2/S5 emulator-first per amendment-02, S3/S4/S6 and every Pass: threshold need the real phones). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
+next: "PRs #1-#7, #9 and #10 merged to main. PR #8 (T9 content-pack) is open and green on every code check, blocked only on two-approvals. T13 deferred: org github.com/foshol-doctor exists on Free plan, owner upgrading to Team when ready, then T13 resumes at Step 2. Now on T14 (phone spikes) — S1/S2/S5 emulator-first per amendment-02; S3/S4/S6 and every Pass: threshold need the real phones. T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
