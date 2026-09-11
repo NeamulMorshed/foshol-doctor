@@ -27,4 +27,32 @@ void main() {
       isEmpty,
     );
   });
+
+  test(
+    'a Text literal the formatter wrapped onto its own line is a violation',
+    () {
+      expect(
+        rawStringViolations({
+          'a.dart': "Text(\n  'একটি দীর্ঘ বাংলা বাক্য এখানে থাকবে',\n)",
+        }),
+        hasLength(1),
+      );
+    },
+  );
+
+  test('a wrapped TextSpan(text: ...) literal is a violation', () {
+    expect(
+      rawStringViolations({
+        'a.dart': "TextSpan(\n  text: 'একটি দীর্ঘ বাংলা বাক্য এখানে থাকবে',\n)",
+      }),
+      hasLength(1),
+    );
+  });
+
+  test('a wrapped SpokenText( key is fine', () {
+    expect(
+      rawStringViolations({'a.dart': "SpokenText(\n  'ui.nav.home',\n)"}),
+      isEmpty,
+    );
+  });
 }

@@ -7,12 +7,33 @@ final _patterns = [
   RegExp(r'''\bTextSpan\(\s*text:\s*r?['"]'''),
 ];
 
-List<String> rawStringViolations(Map<String, String> sources) => [
-  for (final MapEntry(key: path, value: source) in sources.entries)
-    for (final (i, line) in source.split('\n').indexed)
-      if (_patterns.any((p) => p.hasMatch(line)))
-        '$path:${i + 1}: ${line.trim()}',
-];
+// Scans the whole source, not line by line: \s already spans newlines, so this
+// also catches a literal the formatter wrapped onto the call's next line.
+List<String> rawStringViolations(Map<String, String> sources) {
+  final violations = <String>[];
+  for (final MapEntry(key: path, value: source) in sources.entries) {
+    final matches = [
+      for (final pattern in _patterns) ...pattern.allMatches(source),
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    for (final match in matches) {
+      violations.add(
+        '$path:${_lineNumber(source, match.start)}: ${_lineAt(source, match.start)}',
+      );
+    }
+  }
+  return violations;
+}
+
+// 1-based line number containing [offset].
+int _lineNumber(String source, int offset) =>
+    '\n'.allMatches(source.substring(0, offset)).length + 1;
+
+// The trimmed source line where the match at [offset] starts.
+String _lineAt(String source, int offset) {
+  final start = source.lastIndexOf('\n', offset) + 1;
+  final end = source.indexOf('\n', offset);
+  return source.substring(start, end == -1 ? source.length : end).trim();
+}
 
 void main() {
   final root = Directory('packages/fd_farmer_ui/lib/features');
