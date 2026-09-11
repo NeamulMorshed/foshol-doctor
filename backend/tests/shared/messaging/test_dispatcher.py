@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import timedelta
 from uuid import uuid4
@@ -7,6 +8,7 @@ from sqlalchemy import text
 
 from fasol_api.shared.domain.ids import OrganizationId
 from fasol_api.shared.infrastructure.db import org_session
+from fasol_api.shared.messaging import dispatcher
 from fasol_api.shared.messaging.dispatcher import dispatch_pending
 from fasol_api.shared.messaging.events import IntegrationEvent
 from fasol_api.shared.messaging.outbox import write_outbox
@@ -92,6 +94,36 @@ async def test_a_failing_message_does_not_hold_up_the_messages_behind_it(
     await dispatch_pending(worker_factory, {topic: [fails_on_the_first]})
 
     assert [m.payload["n"] for m in recorder.messages] == [1]
+
+
+async def test_a_subscriber_that_hangs_is_timed_out_and_counted_as_a_failure(
+    session_factory, worker_factory, topic, monkeypatch
+):
+    monkeypatch.setattr(dispatcher, "MESSAGE_TIMEOUT", timedelta(milliseconds=50))
+    await publish(session_factory, OrganizationId(uuid4()), topic, 2)
+    recorder = Recorder()
+
+    async def hangs_on_the_first(message) -> None:
+        if message.payload["n"] == 0:
+            await asyncio.sleep(3600)
+        await recorder(message)
+
+    # The guard fails the test instead of hanging it if the dispatcher never times out.
+    await asyncio.wait_for(dispatch_pending(worker_factory, {topic: [hangs_on_the_first]}), 5)
+
+    assert [m.payload["n"] for m in recorder.messages] == [1]
+    async with worker_factory() as session:
+        attempts, error = (
+            await session.execute(
+                text(
+                    "SELECT attempts, last_error FROM messaging.outbox "
+                    "WHERE topic = :topic AND payload->>'n' = '0'"
+                ),
+                {"topic": topic},
+            )
+        ).one()
+    assert attempts == 1
+    assert error.startswith("TimeoutError")
 
 
 async def test_a_failure_records_the_attempt_and_the_error(session_factory, worker_factory, topic):

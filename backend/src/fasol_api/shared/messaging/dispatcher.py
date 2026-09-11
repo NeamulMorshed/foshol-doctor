@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
@@ -21,6 +22,9 @@ RETRY_DELAYS = (
     timedelta(minutes=32),
 )
 MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
+# A subscriber that hangs counts as a failure too. Well under arq's 300 s job timeout,
+# so the hang is recorded before the job itself is cancelled.
+MESSAGE_TIMEOUT = timedelta(seconds=60)
 _ERROR_LIMIT = 2000
 
 _NEXT = text(
@@ -55,9 +59,9 @@ async def dispatch_pending(
 
     Runs as the fasol_worker role, which sees every organisation's rows. Delivery is at
     least once, so subscribers are idempotent on OutboxMessage.id. A subscriber that
-    raises doesn't stop the pass: its message records the error and waits out a
-    RETRY_DELAYS step, behind newer messages. The last failure dead-letters it and logs
-    an error; `fasol-outbox-requeue` puts it back.
+    raises, or runs past MESSAGE_TIMEOUT, doesn't stop the pass: its message records
+    the error and waits out a RETRY_DELAYS step, behind newer messages. The last failure
+    dead-letters it and logs an error; `fasol-outbox-requeue` puts it back.
     """
     processed = 0
     while limit is None or processed < limit:
@@ -75,8 +79,9 @@ async def dispatch_pending(
             # row lock: the failure is recorded as the lock is released, and no other pass
             # can take the message in between.
             try:
-                for subscriber in subscribers.get(message.topic, ()):
-                    await subscriber(message)
+                async with asyncio.timeout(MESSAGE_TIMEOUT.total_seconds()):
+                    for subscriber in subscribers.get(message.topic, ()):
+                        await subscriber(message)
             except Exception as error:  # noqa: BLE001 -- every subscriber failure is recorded
                 await _record_failure(session, message, row.attempts + 1, error)
             else:
@@ -88,7 +93,10 @@ async def dispatch_pending(
 async def _record_failure(
     session: AsyncSession, message: OutboxMessage, attempts: int, error: Exception
 ) -> None:
-    detail = f"{type(error).__name__}: {error}"[:_ERROR_LIMIT]
+    # A timeout carries no message of its own, so the class name stands alone.
+    detail = (f"{type(error).__name__}: {error}" if str(error) else type(error).__name__)[
+        :_ERROR_LIMIT
+    ]
     params = {"id": message.id, "attempts": attempts, "error": detail}
     if attempts >= MAX_ATTEMPTS:
         await session.execute(_DEAD_LETTER, params)
