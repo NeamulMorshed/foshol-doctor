@@ -59,4 +59,9 @@ amendments:
     approved_on: 2026-09-10            # owner, in conversation: "do all of these one by one" (recommended defaults accepted)
     follow_ups: [plan-md-rev-3, task-6b, adr-0010-in-t12, codeowners-rows-in-t13]
     t6b_clean_architecture: done
+  amendment-02-emulator-first-spikes:  # this folder
+    revision: 1
+    status: approved
+    approved_on: 2026-09-11            # owner, in conversation: "approved"
+    scope: "Task 14 only. S1/S2/S5 may be developed on an Android Studio emulator; every Pass: threshold still requires the real day-1 phones. S3/S4/S6 unaffected."
 next: "PRs #1-#6 await review (CI green on #6). T12 (ADRs) done on feat/t12-adrs, awaiting the owner's commit decision. Remaining Phase 0: T9 (content tooling), T13 (org, owner-run), T14 (phone spikes). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"

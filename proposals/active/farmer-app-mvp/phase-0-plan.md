@@ -4875,6 +4875,8 @@ If any check never appears, fix the check name in the ruleset: it must match the
 
 ### Task 14: Week-2 spikes S1–S6 on the day-1 phones (go/no-go for Flutter)
 
+> **Amendment-02:** S1, S2 and S5 may be developed and functionally smoke-tested on an Android Studio emulator before the day-1 phones arrive. Every **Pass:** threshold below is still measured on real phones only — the emulator only unblocks writing and debugging the spike code early. S3, S4 and S6 have no emulator option (see amendment-02 §2 for why). `spikes/RESULTS.md` gets a **Rig** column so an emulator functional-check is never read as a pass/fail measurement.
+
 Spike code is **throwaway** (plan §11):
 - It lives in `spikes/fd_spikes/` on a branch named `spike/phase-0` and is never merged.
 - It stays outside the pub workspace and every CI filter.
@@ -4914,9 +4916,11 @@ brew install bundletool ffmpeg
 
 Phones: <model / Android version / RAM> ×3 (from plan §8.4)
 
-| Spike | Phone | Measured | Criterion (plan §11) | Pass? | Notes |
-|---|---|---|---|---|---|
+| Spike | Rig | Phone | Measured | Criterion (plan §11) | Pass? | Notes |
+|---|---|---|---|---|---|---|
 ```
+
+**Rig** is `emulator` or the phone model. Only real-phone rows carry a Pass/Fail verdict (amendment-02); emulator rows for S1/S2/S5 are functional smoke-checks and leave Pass? blank.
 
 - [ ] **Step 2: Dependency review (plan §11)**
 
