@@ -56,7 +56,14 @@ final class TusClient implements MediaGateway {
     if (response.statusCode == 404 || response.statusCode == 410) return null;
     if (response.statusCode != 200)
       throw TusUploadException(response.statusCode, 'HEAD');
-    return int.parse(response.headers['upload-offset']!);
+    final offsetHeader = response.headers['upload-offset'];
+    if (offsetHeader == null) {
+      throw TusUploadException(
+        response.statusCode,
+        'missing Upload-Offset header',
+      );
+    }
+    return int.parse(offsetHeader);
   }
 
   Future<Uri> _create(EventId evidenceId, int length) async {
@@ -71,7 +78,11 @@ final class TusClient implements MediaGateway {
     );
     if (response.statusCode != 201)
       throw TusUploadException(response.statusCode, 'POST');
-    return endpoint.resolve(response.headers['location']!);
+    final location = response.headers['location'];
+    if (location == null) {
+      throw TusUploadException(response.statusCode, 'missing Location header');
+    }
+    return endpoint.resolve(location);
   }
 
   Future<void> _send(File file, Uri url, int offset, int length) async {
@@ -92,7 +103,14 @@ final class TusClient implements MediaGateway {
         if (response.statusCode != 204) {
           throw TusUploadException(response.statusCode, 'PATCH');
         }
-        offset = int.parse(response.headers['upload-offset']!);
+        final offsetHeader = response.headers['upload-offset'];
+        if (offsetHeader == null) {
+          throw TusUploadException(
+            response.statusCode,
+            'missing Upload-Offset header',
+          );
+        }
+        offset = int.parse(offsetHeader);
       }
     } finally {
       await raf.close();

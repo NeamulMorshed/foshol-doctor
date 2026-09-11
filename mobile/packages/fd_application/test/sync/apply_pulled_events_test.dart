@@ -102,6 +102,30 @@ void main() {
     },
   );
 
+  test(
+    'a mixed page stores the readable event and keeps the unreadable one raw',
+    () async {
+      final gateway = FakePullGateway([
+        page([
+          pulled(10),
+          pulled(11, deviceSeq: 2, type: 'crop_photo_graded'),
+        ], next: 11),
+      ]);
+
+      final outcome = await ApplyPulledEvents(gateway: gateway, store: store)();
+
+      expect(
+        outcome,
+        isA<PulledUpToDate>()
+            .having((o) => o.stored, 'stored', 1)
+            .having((o) => o.keptRaw, 'keptRaw', 1),
+      );
+      expect(await store.eventsFor(caseId), hasLength(1));
+      expect([for (final r in await store.rawEvents()) r.serverSeq], [11]);
+      expect(await store.pullCursor(), 11);
+    },
+  );
+
   test('a failed pull reports it and keeps the cursor', () async {
     final gateway = FakePullGateway([])..failure = const SyncFailure('offline');
 

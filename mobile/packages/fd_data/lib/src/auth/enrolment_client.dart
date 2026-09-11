@@ -56,11 +56,15 @@ final class EnrolmentClient {
   }
 
   static String _reason(String body) {
+    Object? decoded;
     try {
-      return (jsonDecode(body) as Map<String, Object?>)['detail'] as String? ??
-          body;
+      decoded = jsonDecode(body);
     } on FormatException {
       return body;
     }
+    if (decoded is Map<String, Object?>) {
+      return decoded['detail'] as String? ?? body;
+    }
+    return body;
   }
 }

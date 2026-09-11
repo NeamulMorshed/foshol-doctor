@@ -7,7 +7,13 @@ from fasol_api.shared.infrastructure.settings import Settings
 
 
 def test_enrolment_fails_closed_until_play_integrity_is_configured():
-    app = create_app(Settings(_env_file=None, env="staging"))
+    app = create_app(
+        Settings(
+            _env_file=None,
+            env="staging",
+            tusd_hook_token="something-real",  # noqa: S106 -- not a secret, a test fixture
+        )
+    )
     with TestClient(app) as client:
         response = client.post(
             "/v1/devices/enrol",

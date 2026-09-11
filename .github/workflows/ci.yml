@@ -115,7 +115,7 @@ jobs:
       - name: create the runtime roles (fasol_app, fasol_worker)
         run: psql "postgresql://fasol_owner:fasol_owner_local@localhost:5432/fasol" -f ../infra/db/init/01-roles.sql
       - name: migrations round-trip
-        run: uv run alembic upgrade head && uv run alembic downgrade -1 && uv run alembic upgrade head
+        run: uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head
       - run: uv run pytest
       - name: contracts/openapi.json is up to date
         run: uv run fasol-openapi > ../contracts/openapi.json && git diff --exit-code ../contracts/openapi.json

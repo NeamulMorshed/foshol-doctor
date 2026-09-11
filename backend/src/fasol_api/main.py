@@ -46,6 +46,12 @@ def build_subscribers(
 def create_app(settings: Settings | None = None) -> FastAPI:
     # Composition root: the only place that knows which adapter backs which port.
     settings = settings or get_settings()
+    # Fail closed: the tusd hook token must be overridden outside local, or the media
+    # hooks endpoint is only protected by a value published in this repo (A7 fix wave).
+    if (
+        settings.env != "local" and settings.tusd_hook_token == "local-hook-token"  # noqa: S105 -- comparing to the fixed local-only sentinel, not a secret
+    ):
+        raise RuntimeError("FASOL_TUSD_HOOK_TOKEN must be set outside the local environment")
     if settings.sentry_dsn:
         sentry_sdk.init(dsn=settings.sentry_dsn, environment=settings.env)
     engine = create_async_engine(settings.database_url)
