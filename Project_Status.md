@@ -4,15 +4,16 @@ started: 2026-09-10
 status: active
 tier: mewking
 stack: flutter
-last_session: 2026-09-11
+last_session: 2026-09-12
 last_wrap: 2026-09-11
 session_count: 0
 plan_approved: true
-current_phase: phase-1a-offline-data-spine
+current_phase: phase-1b-offline-vertical-slice
 repo: https://github.com/NeamulMorshed/foshol-doctor
-next_action: "Phase 1a DONE and merged to main (5016ce3, fast-forward, local merge only — not pushed until now). 14 tasks executed via subagent-driven-development: drift event store + outbox/dead-letter, backend identity (enrolment/rotating tokens/family revocation), device_profiles membership, sync pull with a safe cursor, consent ledger, arq worker, tus/SeaweedFS media uploads, device auth with single-flight refresh. Every task reviewed clean; final whole-branch review (opus) found zero Critical issues, confirmed all safety-critical decisions hold end-to-end; live exit test passed 4x against the real stack. Fix wave applied and re-reviewed clean: tusd hook token now fails closed outside local, mobile/pubspec.lock committed, a mixed-page regression test added, malformed-HTTP-response handling hardened, CI migration check strengthened to a full round-trip. Three Important findings and one plan-level design gap deliberately left for an owner decision (see open_threads). Phase 1b (fd_content runtime, screens, background sync) not started — still blocked on PR #8 merging and the T14 S4 spike result. Details: proposals/active/farmer-app-mvp/status.yaml"
+next_action: "Phase 1a DONE and merged to main (5016ce3, fast-forward, local merge only — not pushed until now). 14 tasks executed via subagent-driven-development: drift event store + outbox/dead-letter, backend identity (enrolment/rotating tokens/family revocation), device_profiles membership, sync pull with a safe cursor, consent ledger, arq worker, tus/SeaweedFS media uploads, device auth with single-flight refresh. Every task reviewed clean; final whole-branch review (opus) found zero Critical issues, confirmed all safety-critical decisions hold end-to-end; live exit test passed 4x against the real stack. Fix wave applied and re-reviewed clean: tusd hook token now fails closed outside local, mobile/pubspec.lock committed, a mixed-page regression test added, malformed-HTTP-response handling hardened, CI migration check strengthened to a full round-trip. Three Important findings and one plan-level design gap deliberately left for an owner decision (see open_threads). 2026-09-12: PR #8 squash-merged (1958d88). proposals/active/farmer-app-mvp/phase-1b-plan.md written — 15 tasks from the fd_content runtime to a signed release build and pack updates, with phone checkpoints on the owner's S23 at T6, T7, T10, T11. Owner approved all decisions P1b-1..P1b-20 on 2026-09-12 (P1b-17 changes plan §3: pack files in Postgres, not S3). NOW: executing Tasks 1-15 via subagent-driven-development on branch feat/phase-1b (ledger: .superpowers/sdd/phase-1b-plan/progress.md). Details: proposals/active/farmer-app-mvp/status.yaml"
 open_threads:
-  - "PR #8 (https://github.com/NeamulMorshed/foshol-doctor/pull/8): T9 content-pack. mobile/backend/content/architecture/e2e/ci-ok all pass. two-approvals fails — needs a second reviewer to approve before merge"
+  - "Phase 1b plan approved 2026-09-12 (all decisions P1b-1..P1b-20); executing via subagent-driven-development on branch feat/phase-1b"
+  - "PR #8 merged 2026-09-12 with 0 approvals (review gate advisory on GitHub Free; SOLO_MODE on). Post-merge review welcome when a second reviewer exists"
   - "T13: org github.com/foshol-doctor created, plan is free — owner upgrades to Team plan when ready, then T13 resumes at Step 2 (teams)"
   - "A0: hook patch committed in mewvault (b027920), kept local — NeamulMorshed has no push access to mewking2099/MewVault"
   - "Repo on personal free account; transfer to foshol-doctor org after its Team-plan upgrade"

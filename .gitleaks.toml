@@ -1,0 +1,10 @@
+# gitleaks config — default rules plus narrow, reviewed allowlists.
+# Loaded automatically from the repo root by `gitleaks git` (pre-commit hook).
+# Every entry here must name the exact false positive it silences and why.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Content-pack fixture location keys (loc.fixture_union_N) next to name_key/nameKey trip generic-api-key; they are copy-string keys, not secrets"
+regexes = ['''^loc\.fixture_union_\d+$''']
