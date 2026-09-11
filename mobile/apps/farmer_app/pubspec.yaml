@@ -42,6 +42,9 @@ dependencies:
   fd_farmer_ui:
     path: ../../packages/fd_farmer_ui
 
+  fd_platform:
+    path: ../../packages/fd_platform
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

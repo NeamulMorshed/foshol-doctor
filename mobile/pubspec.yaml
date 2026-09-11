@@ -14,6 +14,7 @@ workspace:
   - packages/fd_ui_kit
   - packages/fd_farmer_ui
   - packages/fd_port_contracts
+  - packages/fd_platform
 
 # For tool/check_layers.dart (amendment-01 rev 2 §6).
 dev_dependencies:
