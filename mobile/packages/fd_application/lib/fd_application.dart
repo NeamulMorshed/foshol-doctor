@@ -7,6 +7,8 @@ export 'src/content/ports/catalogue.dart';
 export 'src/diagnosis/ports/diagnosis_model.dart';
 export 'src/diagnosis/ports/model_registry.dart';
 export 'src/diagnosis/use_cases/diagnose_evidence.dart';
+export 'src/profiles/ports/profile_store.dart';
+export 'src/profiles/use_cases/complete_first_run.dart';
 export 'src/profiles/use_cases/record_consent.dart';
 export 'src/shared/device_context.dart';
 export 'src/shared/ports/clock.dart';

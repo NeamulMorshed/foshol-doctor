@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:fd_content/fd_content.dart';
+import 'package:fd_data/fd_data.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_platform/fd_platform.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +17,12 @@ import 'platform_dialer.dart';
 // (amendment-01 rev 2 §3.1). Later tasks add their bindings here.
 Future<Widget> bootstrap() async {
   final platform = FdPlatform();
+  // One database for the whole app, in the files dir: Android Go clears the cache
+  // (plan §3.2).
+  final db = FasolDatabase.file(
+    File('${await platform.filesDir()}/fasol.sqlite'),
+  );
+  final profiles = DriftProfileStore(db);
   final shelf = await PackShelf.open([
     AssetPackSource(rootBundle, 'assets/packs/baseline'),
   ], appVersion: AppConfig.appVersion);
@@ -31,6 +40,9 @@ Future<Widget> bootstrap() async {
         ),
       ),
       dialerProvider.overrideWithValue(PlatformDialer(platform)),
+      profileStoreProvider.overrideWithValue(profiles),
+      idGeneratorProvider.overrideWithValue(UuidV7Ids()),
+      initialProfileProvider.overrideWithValue(await profiles.activeProfile()),
     ],
     child: const FasolApp(),
   );

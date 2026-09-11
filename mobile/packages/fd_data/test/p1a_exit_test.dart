@@ -23,12 +23,6 @@ final tus = Uri.parse(
 const pack = 'fixture-rice@0.1.0';
 const _uuid = Uuid();
 
-// Real UUIDv7 ids: event ids are global on the server, so every run needs fresh ones.
-final class UuidIds implements IdGenerator {
-  @override
-  EventId newEventId() => EventId(_uuid.v7());
-}
-
 void main() {
   test(
     'Phase 1a exit: an offline case survives a restart, then syncs through an enrolled device',
@@ -81,7 +75,7 @@ void main() {
         },
       );
       final clock = FixedClock(DateTime.now().toUtc());
-      final ids = UuidIds();
+      final ids = UuidV7Ids();
 
       // 1. Offline: nothing below touches the network.
       var db = FasolDatabase.file(dbFile);

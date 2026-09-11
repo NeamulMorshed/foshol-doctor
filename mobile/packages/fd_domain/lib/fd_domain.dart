@@ -14,4 +14,5 @@ export 'src/events/event_codec.dart';
 export 'src/events/ordering.dart';
 export 'src/evidence/evidence.dart';
 export 'src/ids.dart';
+export 'src/profiles/profile.dart';
 export 'src/treatment/treatment.dart';

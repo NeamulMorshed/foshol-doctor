@@ -67,6 +67,26 @@ final class FasolDatabase extends GeneratedDatabase {
       enqueued_at INTEGER NOT NULL
     ) STRICT
     ''',
+    '''
+    CREATE TABLE profiles (
+      profile_id TEXT PRIMARY KEY,
+      entered_by TEXT NOT NULL CHECK (entered_by IN ('farmer', 'helper')),
+      language   TEXT NOT NULL,
+      union_id   TEXT NOT NULL,
+      crop_id    TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    ) STRICT
+    ''',
+    '''
+    CREATE TABLE fields (
+      field_id   TEXT PRIMARY KEY,
+      profile_id TEXT NOT NULL REFERENCES profiles (profile_id),
+      crop_id    TEXT NOT NULL,
+      union_id   TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    ) STRICT
+    ''',
+    'CREATE INDEX fields_profile_id ON fields (profile_id)',
   ];
 
   @override

@@ -4,6 +4,7 @@ import '../cases/ports/case_event_store.dart';
 import '../content/ports/agronomy_rules.dart';
 import '../content/ports/catalogue.dart';
 import '../diagnosis/ports/model_registry.dart';
+import '../profiles/ports/profile_store.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
 import '../sync/ports/event_outbox.dart';
@@ -196,8 +197,45 @@ final class FixedClock implements Clock {
 final class SequentialIds implements IdGenerator {
   var _next = 0;
 
+  String _uuid() =>
+      '01920000-0000-7000-8000-${(++_next).toString().padLeft(12, '0')}';
+
   @override
-  EventId newEventId() => EventId(
-    '01920000-0000-7000-8000-${(++_next).toString().padLeft(12, '0')}',
-  );
+  EventId newEventId() => EventId(_uuid());
+
+  @override
+  CaseId newCaseId() => CaseId(_uuid());
+
+  @override
+  ProfileId newProfileId() => ProfileId(_uuid());
+
+  @override
+  FieldId newFieldId() => FieldId(_uuid());
+}
+
+final class InMemoryProfileStore implements ProfileStore {
+  final _profiles = <ProfileId, FarmerProfile>{};
+  final _fields = <FieldRecord>[];
+  ProfileId? _active;
+
+  @override
+  Future<FarmerProfile?> activeProfile() async =>
+      _active == null ? null : _profiles[_active];
+
+  @override
+  Future<void> saveActive(FarmerProfile profile) async {
+    _profiles[profile.id] = profile;
+    _active = profile.id;
+  }
+
+  @override
+  Future<FieldRecord?> firstField(ProfileId profileId) async {
+    for (final field in _fields) {
+      if (field.profileId == profileId) return field;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> saveField(FieldRecord field) async => _fields.add(field);
 }

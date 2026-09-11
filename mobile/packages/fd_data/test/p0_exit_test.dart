@@ -13,11 +13,6 @@ import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 import 'package:uuid/uuid.dart';
 
-final class _UuidV7Ids implements IdGenerator {
-  @override
-  EventId newEventId() => EventId(const Uuid().v7());
-}
-
 final class _SystemClock implements Clock {
   @override
   DateTime now() => DateTime.now().toUtc();
@@ -73,7 +68,7 @@ void main() {
           ),
         },
       );
-      final ids = _UuidV7Ids();
+      final ids = UuidV7Ids();
       final clock = _SystemClock();
       final client = SyncPushClient(
         baseUrl: baseUrl,

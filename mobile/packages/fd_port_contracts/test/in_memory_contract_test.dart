@@ -16,4 +16,9 @@ void main() {
     final store = InMemoryCaseEventStore();
     return (store: store, media: store);
   });
+
+  profileStoreContract(
+    'InMemoryProfileStore',
+    () async => InMemoryProfileStore(),
+  );
 }

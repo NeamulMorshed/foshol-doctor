@@ -1,4 +1,5 @@
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,3 +18,34 @@ final activeCopyProvider = Provider<PackCopy>((ref) => _unbound('PackCopy'));
 final voiceProvider = Provider<Voice>((ref) => _unbound('Voice'));
 
 final dialerProvider = Provider<Dialer>((ref) => _unbound('Dialer'));
+
+final profileStoreProvider = Provider<ProfileStore>(
+  (ref) => _unbound('ProfileStore'),
+);
+
+final idGeneratorProvider = Provider<IdGenerator>(
+  (ref) => _unbound('IdGenerator'),
+);
+
+// The profile stored on the device at launch; null means first run.
+final initialProfileProvider = Provider<FarmerProfile?>(
+  (ref) => _unbound('the stored profile'),
+);
+
+final activeProfileProvider = NotifierProvider<ActiveProfile, FarmerProfile?>(
+  ActiveProfile.new,
+);
+
+class ActiveProfile extends Notifier<FarmerProfile?> {
+  @override
+  FarmerProfile? build() => ref.watch(initialProfileProvider);
+
+  void set(FarmerProfile profile) => state = profile;
+}
+
+final completeFirstRunProvider = Provider(
+  (ref) => CompleteFirstRun(
+    profiles: ref.watch(profileStoreProvider),
+    ids: ref.watch(idGeneratorProvider),
+  ),
+);

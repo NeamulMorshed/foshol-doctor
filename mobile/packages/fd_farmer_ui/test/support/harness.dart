@@ -1,4 +1,6 @@
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_application/testing.dart';
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,11 +65,22 @@ PackCopy testCopy({
   problems: problems,
 );
 
+const testProfile = FarmerProfile(
+  id: ProfileId('01920000-0000-7000-8000-0000000000f1'),
+  enteredBy: ProfileRole.farmer,
+  language: 'bn',
+  unionId: 'fixture-union-1',
+  cropId: 'rice',
+);
+
 Future<void> pumpApp(
   WidgetTester tester, {
   FakeVoice? voice,
   FakeDialer? dialer,
   PackCopy? copy,
+  bool firstRun = false,
+  InMemoryProfileStore? profiles,
+  SequentialIds? ids,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -75,6 +88,11 @@ Future<void> pumpApp(
         activeCopyProvider.overrideWithValue(copy ?? testCopy()),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         dialerProvider.overrideWithValue(dialer ?? FakeDialer()),
+        profileStoreProvider.overrideWithValue(
+          profiles ?? InMemoryProfileStore(),
+        ),
+        idGeneratorProvider.overrideWithValue(ids ?? SequentialIds()),
+        initialProfileProvider.overrideWithValue(firstRun ? null : testProfile),
       ],
       child: const FasolApp(),
     ),

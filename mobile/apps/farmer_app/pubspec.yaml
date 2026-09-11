@@ -17,6 +17,8 @@ dependencies:
     path: ../../packages/fd_application
   fd_content:
     path: ../../packages/fd_content
+  fd_data:
+    path: ../../packages/fd_data
   fd_domain:
     path: ../../packages/fd_domain
   fd_farmer_ui:

@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/coming_soon/presentation/coming_soon_screen.dart';
+import '../../features/first_run/presentation/first_run_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
+import 'providers.dart';
 import 'ui_keys.dart';
 
 abstract final class Routes {
@@ -13,12 +16,23 @@ abstract final class Routes {
   static const help = '/help';
   static const me = '/me';
   static const capture = '/capture';
+  static const firstRun = '/first-run';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // Re-run the redirect when first run finishes.
+  final refresh = ValueNotifier(0);
+  ref.listen(activeProfileProvider, (_, _) => refresh.value++);
   final router = GoRouter(
     initialLocation: Routes.home,
+    refreshListenable: refresh,
+    redirect: (_, state) {
+      final inFirstRun = state.matchedLocation == Routes.firstRun;
+      final hasProfile = ref.read(activeProfileProvider) != null;
+      return !hasProfile && !inFirstRun ? Routes.firstRun : null;
+    },
     routes: [
+      GoRoute(path: Routes.firstRun, builder: (_, _) => const FirstRunScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -59,6 +73,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });
