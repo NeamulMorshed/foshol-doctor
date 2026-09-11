@@ -36,6 +36,13 @@ decisions:
   git_hosting: github-team-org
   vault_hook: patch-after-owner-reviews-diff
   vault_files_in_repo: docs-in-noise-out
+  solo_mode: |
+    2026-09-11: owner working solo, no second reviewer available. review-gate.yml's
+    two_approvals.sh now reads a SOLO_MODE repo variable (set true on
+    NeamulMorshed/foshol-doctor); when true, sensitive-path PRs (plan §5.3) need
+    1 approval instead of 2. Non-sensitive paths were already 1. Tests updated
+    (test_two_approvals.sh, 7/7). Revert (unset/false the repo variable) once a
+    second reviewer joins.
 verification:
   status: complete
   reviewers: [requirements-traceability, flutter-offline, backend-privacy-ml, env-git-delivery]

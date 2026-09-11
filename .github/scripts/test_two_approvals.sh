@@ -16,8 +16,8 @@ chmod +x "$bin/gh"
 
 fail=0
 check() {
-  local name=$1 files=$2 reviews=$3 want=$4 got
-  if FAKE_FILES=$files FAKE_REVIEWS=$reviews PATH="$bin:$PATH" "$here/two_approvals.sh" o/r 1 >/dev/null; then got=0; else got=1; fi
+  local name=$1 files=$2 reviews=$3 want=$4 solo=${5:-} got
+  if FAKE_FILES=$files FAKE_REVIEWS=$reviews SOLO_MODE=$solo PATH="$bin:$PATH" "$here/two_approvals.sh" o/r 1 >/dev/null; then got=0; else got=1; fi
   if [ "$got" = "$want" ]; then echo "ok    $name"; else echo "FAIL  $name (exit $got, want $want)"; fail=1; fi
 }
 
@@ -33,4 +33,6 @@ check "contract PR fails with one approval"         "$contract" "$one"        1
 check "contract PR passes with two people"          "$contract" "$two"        0
 check "the same person twice counts once"           "$contract" "$same_twice" 1
 check "a later change request withdraws approval"   "$contract" "$withdrawn"  1
+check "solo mode: contract PR passes with one"      "$contract" "$one"        0 true
+check "solo mode off: contract PR still needs two"  "$contract" "$one"        1 false
 exit $fail
