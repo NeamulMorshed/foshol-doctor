@@ -36,20 +36,20 @@ def token(device, kind="access", family=None, expires_at=LATER) -> IssuedToken:
 
 async def test_a_code_redeems_to_its_organisation_until_its_uses_run_out(session_factory):
     org = OrganizationId(uuid4())
-    await add_code(session_factory, org, "CODE-A", max_uses=2)
+    code = uuid4().hex
+    await add_code(session_factory, org, code, max_uses=2)
     redeem = SqlEnrolmentRedemption(session_factory).redeem
 
-    assert [await redeem(sha256_hex("CODE-A")) for _ in range(3)] == [org, org, None]
+    assert [await redeem(sha256_hex(code)) for _ in range(3)] == [org, org, None]
 
 
 async def test_expired_and_unknown_codes_redeem_to_nothing(session_factory):
     org = OrganizationId(uuid4())
-    await add_code(
-        session_factory, org, "CODE-B", expires_at=datetime.now(UTC) - timedelta(seconds=1)
-    )
+    code = uuid4().hex
+    await add_code(session_factory, org, code, expires_at=datetime.now(UTC) - timedelta(seconds=1))
     redeem = SqlEnrolmentRedemption(session_factory).redeem
 
-    assert await redeem(sha256_hex("CODE-B")) is None
+    assert await redeem(sha256_hex(code)) is None
     assert await redeem(sha256_hex("NO-SUCH-CODE")) is None
 
 
