@@ -5,12 +5,27 @@ plan: plan.md
 plan_revision: 3   # rev 3 = rev 2 + amendment-01 rev 2 (clean architecture), 2026-09-10
 plan_approved: true
 approved_on: 2026-09-10
-current_phase: phase-0-foundations
+current_phase: phase-1a-offline-data-spine   # done; phase-1b not yet started (blocked on PR #8 merging + T14 S4 result)
 phase_plans:
   phase-0:
     file: phase-0-plan.md
     status: written   # 14 tasks; T10 is the exit test; T13 and the push are owner-run
     written_on: 2026-09-10
+  phase-1a:
+    file: phase-1a-plan.md
+    status: done   # 14 tasks executed via subagent-driven-development; every task + final whole-branch review clean; merged to main 2026-09-11 (5016ce3, fast-forward)
+    written_on: 2026-09-11
+    completed_on: 2026-09-11
+    note: "Phase 1 split in two. 1a (offline data spine: drift store, enrolment, pull, consent, tus media) needed none of PR #8, T13, T14 — done. 1b (fd_content runtime, screens, background sync) is written after PR #8 merges, from the S4 result"
+    exit_test: "p1a_exit_test.dart passed live 4x total (implementer + reviewer x3 with fresh keys/codes) against a real uvicorn/Postgres/Redis/SeaweedFS/tusd stack: offline case -> app restart -> real ECDSA enrolment -> sync (4 events, 1 photo) -> refresh -> idempotent re-push, all duplicate"
+    tests: "backend 208 passed/2 skipped; mobile 182+ across 5 fd_* packages; migrations 0001-0007 full downgrade-base/upgrade-head round-trip clean; ruff/lint-imports/dart analyze/check_layers all clean"
+    final_review_findings:
+      fixed_in_wave: "tusd_hook_token now fails closed outside local (was using its published default as the hook auth secret); mobile/pubspec.lock committed; added a mixed-page (readable+unreadable) regression test for ApplyPulledEvents; TusClient/EnrolmentClient convert malformed HTTP responses into SyncFailure instead of throwing uncaught; CI migration check promoted to a full downgrade-base round-trip"
+      deferred_needs_owner_decision:
+        - "media pre-create hook doesn't verify the authenticated device owns the evidence_id it's uploading against (low blast radius: tusd's S3 keys aren't guessable, confirmed by live probe)"
+        - "consent.withdrawn 'publish exactly once per profile' has a race under concurrent arq worker passes (no subscriber exists yet in Phase 1a, so no observable harm today)"
+        - "server-side integration-event outbox has no dead-letter table — a single malformed message would stall the whole dispatcher forever (device side already has one; server side doesn't)"
+        - "PLAN-LEVEL, not a bug: a 'forbidden' ingest rejection is permanent and un-retryable, but the 'profile owned by another device' cause is actually transient (resolves once Phase 2 handover exists) — today a lost/reinstalled phone permanently loses events for a profile it can't re-claim, with no requeue path. Needs a product decision (new retryable rejection reason = wire-contract change) before Phase 2 handover ships."
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch

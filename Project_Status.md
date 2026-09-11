@@ -5,12 +5,12 @@ status: active
 tier: mewking
 stack: flutter
 last_session: 2026-09-11
-last_wrap: null
+last_wrap: 2026-09-11
 session_count: 0
 plan_approved: true
-current_phase: phase-0-foundations
+current_phase: phase-1a-offline-data-spine
 repo: https://github.com/NeamulMorshed/foshol-doctor
-next_action: "PRs #1-#7, #9 and #10 merged to main. PR #8 (T9 content-pack) is open, all code checks green, blocked only on the two-approvals gate. T13 is deferred: the org (github.com/foshol-doctor) exists but is on the Free plan — branch protection rulesets need Team, owner is upgrading billing when ready. T14 in progress on branch spike/phase-0 (never merged except RESULTS.md/ADR-0002): Steps 1-2 done (scaffold, dependency review — flags a Flutter-3.44 version ceiling on 5 packages and two Gradle build-toolchain bugs), S1 and S5 pass functionally on the fd_lowend_2gb emulator per amendment-02. S2 blocked — needs a stand-in .tflite model and 20 test photos, neither available here. S3/S4/S6 and every real Pass: threshold still need the day-1 phones. Details: proposals/active/farmer-app-mvp/status.yaml"
+next_action: "Phase 1a DONE and merged to main (5016ce3, fast-forward, local merge only — not pushed until now). 14 tasks executed via subagent-driven-development: drift event store + outbox/dead-letter, backend identity (enrolment/rotating tokens/family revocation), device_profiles membership, sync pull with a safe cursor, consent ledger, arq worker, tus/SeaweedFS media uploads, device auth with single-flight refresh. Every task reviewed clean; final whole-branch review (opus) found zero Critical issues, confirmed all safety-critical decisions hold end-to-end; live exit test passed 4x against the real stack. Fix wave applied and re-reviewed clean: tusd hook token now fails closed outside local, mobile/pubspec.lock committed, a mixed-page regression test added, malformed-HTTP-response handling hardened, CI migration check strengthened to a full round-trip. Three Important findings and one plan-level design gap deliberately left for an owner decision (see open_threads). Phase 1b (fd_content runtime, screens, background sync) not started — still blocked on PR #8 merging and the T14 S4 spike result. Details: proposals/active/farmer-app-mvp/status.yaml"
 open_threads:
   - "PR #8 (https://github.com/NeamulMorshed/foshol-doctor/pull/8): T9 content-pack. mobile/backend/content/architecture/e2e/ci-ok all pass. two-approvals fails — needs a second reviewer to approve before merge"
   - "T13: org github.com/foshol-doctor created, plan is free — owner upgrades to Team plan when ready, then T13 resumes at Step 2 (teams)"
@@ -18,6 +18,10 @@ open_threads:
   - "Repo on personal free account; transfer to foshol-doctor org after its Team-plan upgrade"
   - "Day-1 non-code items A1, A2, A6, A7, A10 — start not yet confirmed"
   - "T14: S2 (LiteRT inference) needs a stand-in .tflite model and 20 test photos — provide these to unblock, or wait for the ML engineer's model pack"
+  - "Phase 1a final review — owner decision needed: media pre-create hook doesn't verify the authenticated device owns the evidence_id it's uploading (low blast radius today, tusd S3 keys aren't guessable)"
+  - "Phase 1a final review — owner decision needed: consent.withdrawn 'publish exactly once' has a race under concurrent arq worker passes (no subscriber built yet, so no observable harm in Phase 1a)"
+  - "Phase 1a final review — owner decision needed: server-side outbox has no dead-letter table; a single malformed message would stall the dispatcher forever. Reviewer's top recommendation for next phase's reliability work"
+  - "Phase 1a final review — PLAN-LEVEL gap, owner decision needed: a 'forbidden' sync rejection is permanent, but the 'profile owned by another device' cause is actually transient once Phase 2 handover exists. A lost/reinstalled phone today permanently loses events for a profile it can't re-claim. Fix is a wire-contract change (new retryable rejection reason) — needs sign-off before Phase 2 handover ships"
 blockers: []
 ---
 
