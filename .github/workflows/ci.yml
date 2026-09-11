@@ -55,12 +55,17 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze packages apps tool test
-      - name: unit tests (pure Dart packages, integration excluded)
+      - name: package tests (flutter test for Flutter packages, dart test for the rest; integration excluded)
         run: |
           for p in packages/*; do
             find "$p/test" -name '*_test.dart' 2>/dev/null | grep -q . || continue
-            (cd "$p" && dart test -x integration) || exit 1
+            if grep -q 'sdk: flutter' "$p/pubspec.yaml"; then
+              (cd "$p" && flutter test) || exit 1
+            else
+              (cd "$p" && dart test -x integration) || exit 1
+            fi
           done
+      - run: dart run tool/check_raw_strings.dart
       - run: flutter test
         working-directory: mobile/apps/farmer_app
 
@@ -87,7 +92,7 @@ jobs:
         run: |
           flutter pub get
           dart run tool/check_layers.dart
-          dart test test/check_layers_test.dart
+          dart test test
 
   backend:
     needs: changes

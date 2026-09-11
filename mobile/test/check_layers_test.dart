@@ -150,6 +150,18 @@ void main() {
     },
   );
 
+  test('a screen package depending on fd_platform is a violation', () {
+    expect(
+      checkLayers([
+        pkg(
+          'fd_farmer_ui',
+          deps: {'fd_application', 'fd_domain', 'fd_ui_kit', 'fd_platform'},
+        ),
+      ]),
+      ['fd_farmer_ui depends on adapter fd_platform'],
+    );
+  });
+
   test('the real workspace passes', () {
     expect(checkLayers(loadWorkspace(Directory.current)), isEmpty);
   });

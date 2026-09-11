@@ -1,0 +1,93 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import 'spoken_scope.dart';
+import 'spoken_text.dart';
+import 'voice.dart';
+
+// Every screen is one of these: its lines play in order on entry, a repeat button is
+// always visible, and a line that couldn't sound shows the marker (flows §15).
+class SpokenScreen extends StatefulWidget {
+  const SpokenScreen({super.key, required this.lines, required this.body});
+
+  static const soundUnavailableKey = 'ui.common.sound_unavailable';
+
+  // Keys, spoken in order.
+  final List<String> lines;
+  final Widget body;
+
+  @override
+  State<SpokenScreen> createState() => _SpokenScreenState();
+}
+
+class _SpokenScreenState extends State<SpokenScreen> {
+  Voice? _voice;
+  var _silent = false;
+
+  // Bumped to cancel a sequence in flight (repeat, new lines, or leaving the screen).
+  var _run = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _speak());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _voice = SpokenScope.of(context).voice;
+  }
+
+  @override
+  void didUpdateWidget(SpokenScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.lines, widget.lines)) _speak();
+  }
+
+  Future<void> _speak() async {
+    if (!mounted) return;
+    final scope = SpokenScope.of(context);
+    final run = ++_run;
+    await scope.voice.stop();
+    var silent = false;
+    for (final key in widget.lines) {
+      if (!mounted || run != _run) return;
+      if (!await scope.voice.say(scope.line(key))) silent = true;
+    }
+    if (mounted && run == _run) setState(() => _silent = silent);
+  }
+
+  @override
+  void dispose() {
+    _run++;
+    _voice?.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      actions: [
+        if (_silent)
+          const Row(
+            key: Key('sound-unavailable'),
+            children: [
+              Icon(Icons.volume_off),
+              SizedBox(width: 4),
+              SpokenText(SpokenScreen.soundUnavailableKey),
+            ],
+          ),
+        IconButton(
+          key: const Key('repeat'),
+          iconSize: 32,
+          icon: const Icon(Icons.replay),
+          onPressed: _speak,
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Padding(padding: const EdgeInsets.all(16), child: widget.body),
+    ),
+  );
+}

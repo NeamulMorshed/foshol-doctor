@@ -10,6 +10,7 @@ const adapters = {
   'fd_content',
   'fd_inference',
   'fd_inference_litert',
+  'fd_platform',
 };
 const presentation = {'fd_farmer_ui', 'fd_ui_kit'};
 const apps = {'farmer_app'};
