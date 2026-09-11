@@ -6,10 +6,13 @@ import '../diagnosis/ports/model_registry.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
 import '../sync/ports/event_outbox.dart';
+import '../sync/ports/pull_gateway.dart';
+import '../sync/ports/pulled_event_store.dart';
 import '../sync/ports/sync_gateway.dart';
 
 // The event store and its sync outbox in one, as the drift adapter will be (plan §3.2).
-final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
+final class InMemoryCaseEventStore
+    implements CaseEventStore, EventOutbox, PulledEventStore {
   final _events = <CaseEvent>[];
   final _serverSeqs = <EventId, int>{};
   final _deadLettered = <RejectedEvent>[];
@@ -22,10 +25,17 @@ final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
   int? serverSeqOf(EventId eventId) => _serverSeqs[eventId];
 
   @override
-  Future<List<CaseEvent>> eventsFor(CaseId caseId) async => orderForProjection([
-    for (final e in _events)
-      if (e.caseId == caseId) e,
-  ], (e) => EventOrderKey(eventId: e.eventId, deviceSeq: e.deviceSeq));
+  Future<List<CaseEvent>> eventsFor(CaseId caseId) async => orderForProjection(
+    [
+      for (final e in _events)
+        if (e.caseId == caseId) e,
+    ],
+    (e) => EventOrderKey(
+      eventId: e.eventId,
+      deviceSeq: e.deviceSeq,
+      serverSeq: _serverSeqs[e.eventId],
+    ),
+  );
 
   @override
   Future<List<CaseEvent>> append(List<EventDraft> drafts) async {
@@ -55,6 +65,45 @@ final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
   @override
   Future<void> deadLetter(List<RejectedEvent> rejected) async {
     _deadLettered.addAll(rejected);
+  }
+
+  final _raw = <int, PulledEvent>{};
+  var _pullCursor = 0;
+
+  @override
+  Future<int> pullCursor() async => _pullCursor;
+
+  @override
+  Future<void> applyPage({
+    required List<(CaseEvent, int)> events,
+    required List<PulledEvent> raw,
+    required int nextCursor,
+  }) async {
+    _storePulled(events);
+    for (final r in raw) {
+      _raw[r.serverSeq] = r;
+    }
+    _pullCursor = nextCursor;
+  }
+
+  @override
+  Future<List<PulledEvent>> rawEvents() async => [
+    for (final seq in _raw.keys.toList()..sort()) _raw[seq]!,
+  ];
+
+  @override
+  Future<void> promoteRaw(List<(CaseEvent, int)> events) async {
+    _storePulled(events);
+    for (final (_, seq) in events) {
+      _raw.remove(seq);
+    }
+  }
+
+  void _storePulled(List<(CaseEvent, int)> events) {
+    for (final (event, serverSeq) in events) {
+      if (!_events.any((e) => e.eventId == event.eventId)) _events.add(event);
+      _serverSeqs[event.eventId] = serverSeq;
+    }
   }
 }
 

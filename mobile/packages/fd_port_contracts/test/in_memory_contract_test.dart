@@ -6,4 +6,9 @@ void main() {
     final store = InMemoryCaseEventStore();
     return (store: store, outbox: store);
   });
+
+  pulledEventStoreContract('InMemoryCaseEventStore', () async {
+    final store = InMemoryCaseEventStore();
+    return (store: store, outbox: store, pulled: store);
+  });
 }

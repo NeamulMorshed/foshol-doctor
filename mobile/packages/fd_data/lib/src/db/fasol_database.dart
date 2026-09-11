@@ -51,6 +51,12 @@ final class FasolDatabase extends GeneratedDatabase {
       recorded_at INTEGER NOT NULL
     ) STRICT
     ''',
+    '''
+    CREATE TABLE pulled_raw (
+      server_seq INTEGER PRIMARY KEY,
+      json       TEXT NOT NULL
+    ) STRICT
+    ''',
   ];
 
   @override

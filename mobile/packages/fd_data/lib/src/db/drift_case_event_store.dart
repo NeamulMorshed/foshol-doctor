@@ -9,7 +9,8 @@ import 'fasol_database.dart';
 // CaseEventStore and its sync outbox in one database, so an event and its outbox row
 // commit together (plan §3.2). Rows keep the contract envelope as JSON; the columns
 // beside it exist only for lookups and ordering.
-final class DriftCaseEventStore implements CaseEventStore, EventOutbox {
+final class DriftCaseEventStore
+    implements CaseEventStore, EventOutbox, PulledEventStore {
   DriftCaseEventStore(this._db, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
@@ -118,6 +119,82 @@ final class DriftCaseEventStore implements CaseEventStore, EventOutbox {
       ]);
     }
   });
+
+  @override
+  Future<int> pullCursor() async {
+    final row = await _db
+        .customSelect("SELECT value FROM meta WHERE key = 'pull_cursor'")
+        .getSingleOrNull();
+    return row == null ? 0 : int.parse(row.read<String>('value'));
+  }
+
+  @override
+  Future<void> applyPage({
+    required List<(CaseEvent, int)> events,
+    required List<PulledEvent> raw,
+    required int nextCursor,
+  }) => _db.transaction(() async {
+    await _storePulled(events);
+    for (final r in raw) {
+      await _db.customStatement(
+        'INSERT OR REPLACE INTO pulled_raw (server_seq, json) VALUES (?, ?)',
+        [r.serverSeq, jsonEncode(r.json)],
+      );
+    }
+    await _db.customStatement(
+      "INSERT INTO meta (key, value) VALUES ('pull_cursor', ?) "
+      'ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+      ['$nextCursor'],
+    );
+  });
+
+  @override
+  Future<List<PulledEvent>> rawEvents() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT server_seq, json FROM pulled_raw ORDER BY server_seq',
+        )
+        .get();
+    return [
+      for (final row in rows)
+        PulledEvent(
+          serverSeq: row.read<int>('server_seq'),
+          json: jsonDecode(row.read<String>('json')) as Map<String, Object?>,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> promoteRaw(List<(CaseEvent, int)> events) =>
+      _db.transaction(() async {
+        await _storePulled(events);
+        for (final (_, serverSeq) in events) {
+          await _db.customStatement(
+            'DELETE FROM pulled_raw WHERE server_seq = ?',
+            [serverSeq],
+          );
+        }
+      });
+
+  // Stores the clean envelope; server_seq and received_at live beside it.
+  Future<void> _storePulled(List<(CaseEvent, int)> events) async {
+    for (final (event, serverSeq) in events) {
+      await _db.customStatement(
+        'INSERT INTO case_events '
+        '(event_id, case_id, device_id, device_seq, server_seq, envelope) '
+        'VALUES (?, ?, ?, ?, ?, ?) '
+        'ON CONFLICT (event_id) DO UPDATE SET server_seq = excluded.server_seq',
+        [
+          event.eventId,
+          event.caseId,
+          event.deviceId,
+          event.deviceSeq,
+          serverSeq,
+          jsonEncode(event.toEnvelopeJson()),
+        ],
+      );
+    }
+  }
 
   Future<int> _lastDeviceSeq() async {
     final row = await _db

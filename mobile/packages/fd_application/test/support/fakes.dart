@@ -40,3 +40,19 @@ PushResult acceptAll(List<CaseEvent> events) => PushResult(
   ],
   rejected: const [],
 );
+
+// Serves the given pages in order and remembers each requested cursor.
+final class FakePullGateway implements PullGateway {
+  FakePullGateway(this.pages);
+
+  final List<PullPage> pages;
+  final cursors = <int>[];
+  Object? failure;
+
+  @override
+  Future<PullPage> pull({required int cursor, required int limit}) async {
+    cursors.add(cursor);
+    if (failure case final error?) throw error;
+    return pages.removeAt(0);
+  }
+}

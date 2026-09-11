@@ -10,5 +10,8 @@ export 'src/shared/device_context.dart';
 export 'src/shared/ports/clock.dart';
 export 'src/shared/ports/id_generator.dart';
 export 'src/sync/ports/event_outbox.dart';
+export 'src/sync/ports/pull_gateway.dart';
+export 'src/sync/ports/pulled_event_store.dart';
 export 'src/sync/ports/sync_gateway.dart';
+export 'src/sync/use_cases/apply_pulled_events.dart';
 export 'src/sync/use_cases/push_pending_events.dart';

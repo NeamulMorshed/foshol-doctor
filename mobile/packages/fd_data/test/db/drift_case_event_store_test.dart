@@ -18,6 +18,14 @@ void main() {
     return (store: store, outbox: store);
   }, dispose: () => memoryDb.close());
 
+  late FasolDatabase pulledDb;
+
+  pulledEventStoreContract('DriftCaseEventStore', () async {
+    pulledDb = FasolDatabase.memory();
+    final store = DriftCaseEventStore(pulledDb);
+    return (store: store, outbox: store, pulled: store);
+  }, dispose: () => pulledDb.close());
+
   group('on a file', () {
     late Directory dir;
     late File file;
