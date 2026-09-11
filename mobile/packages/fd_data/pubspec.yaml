@@ -13,6 +13,7 @@ dev_dependencies:
   fd_port_contracts:
     path: ../fd_port_contracts
   lints: ^6.0.0
+  pointycastle: 4.0.0
   test: ^1.25.6
   uuid: ^4.6.0
 dependencies:
