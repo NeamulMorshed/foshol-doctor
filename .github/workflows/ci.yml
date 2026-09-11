@@ -115,7 +115,7 @@ jobs:
       - name: create the runtime roles (fasol_app, fasol_worker)
         run: psql "postgresql://fasol_owner:fasol_owner_local@localhost:5432/fasol" -f ../infra/db/init/01-roles.sql
       - name: migrations round-trip
-        run: uv run alembic upgrade head && uv run alembic downgrade -1 && uv run alembic upgrade head
+        run: uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head
       - run: uv run pytest
       - name: contracts/openapi.json is up to date
         run: uv run fasol-openapi > ../contracts/openapi.json && git diff --exit-code ../contracts/openapi.json
@@ -148,6 +148,23 @@ jobs:
           uv run alembic upgrade head
           nohup uv run uvicorn fasol_api.main:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
           curl -sf --retry 30 --retry-connrefused --retry-delay 1 http://localhost:8000/healthz
+      - name: start SeaweedFS and tusd, and issue an enrolment code
+        working-directory: backend
+        env:
+          ORG: 01920000-0000-7000-8000-0000000000a1
+        run: |
+          docker run -d --name s3 --network host chrislusf/seaweedfs:4.46 \
+            server -s3 -dir=/data -ip.bind=0.0.0.0
+          curl -sf --retry 30 --retry-connrefused --retry-delay 1 -X PUT http://localhost:8333/fasol-media > /dev/null
+          docker run -d --name tusd --network host \
+            -e AWS_ACCESS_KEY_ID="fasol-local" -e AWS_SECRET_ACCESS_KEY="fasol-local" -e AWS_REGION="us-east-1" \
+            tusproject/tusd:v2.10.0 -port=1080 -base-path=/v1/media/ -max-size=5242880 \
+            -s3-bucket=fasol-media -s3-endpoint=http://localhost:8333 \
+            "-hooks-http=http://localhost:8000/v1/media/hooks?token=local-hook-token" \
+            -hooks-enabled-events=pre-create,post-finish -hooks-http-forward-headers=Authorization
+          curl -s --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:1080/v1/media/
+          echo "FASOL_ORG_ID=$ORG" >> "$GITHUB_ENV"
+          echo "FASOL_ENROLMENT_CODE=$(uv run fasol-enrolment-code --organization-id "$ORG" --max-uses 5)" >> "$GITHUB_ENV"
       - id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -155,14 +172,16 @@ jobs:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           channel: stable
           cache: true
-      - name: Phase 0 exit test
+      - name: Phase 0 and Phase 1a exit tests
         working-directory: mobile/packages/fd_data
         run: |
           flutter pub get
           dart test -t integration
-      - name: backend log
+      - name: backend and tusd logs
         if: failure()
-        run: cat "$RUNNER_TEMP/api.log"
+        run: |
+          cat "$RUNNER_TEMP/api.log"
+          docker logs tusd
 
   content:
     needs: changes

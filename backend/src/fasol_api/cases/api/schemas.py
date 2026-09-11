@@ -1,7 +1,8 @@
+from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_serializer
 
 DeviceEventType = Literal[
     "case_opened", "context_answered", "evidence_added", "quality_check_failed",
@@ -52,3 +53,28 @@ class Rejected(BaseModel):
 class PushResponse(BaseModel):
     accepted: list[Accepted] = Field(default_factory=list)
     rejected: list[Rejected] = Field(default_factory=list)
+
+
+def _millis(value: datetime) -> str:
+    return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+class PulledEvent(EventEnvelope):
+    server_seq: int = Field(ge=1)
+    received_at: AwareDatetime
+
+    # Contract timestamps: RFC 3339 UTC with milliseconds.
+    @field_serializer("device_time", "received_at")
+    def _times(self, value: datetime) -> str:
+        return _millis(value)
+
+
+class PullResponse(BaseModel):
+    events: list[PulledEvent]
+    next_cursor: int = Field(ge=0)
+    has_more: bool
+    server_time: AwareDatetime
+
+    @field_serializer("server_time")
+    def _time(self, value: datetime) -> str:
+        return _millis(value)

@@ -47,3 +47,44 @@ async def test_schema_has_no_location_columns(owner_engine):
         )
     forbidden = {"lat", "latitude", "lon", "lng", "longitude", "gps", "boundary", "tenure"}
     assert not forbidden & set(columns)
+
+
+@pytest.mark.parametrize("table", ["enrolment_codes", "devices", "tokens", "device_profiles"])
+async def test_identity_tables_force_row_level_security(owner_engine, table):
+    async with owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid = to_regclass(:name)"
+                ),
+                {"name": f"identity.{table}"},
+            )
+        ).one()
+    assert tuple(row) == (True, True)
+
+
+async def test_the_consent_ledger_forces_row_level_security(owner_engine):
+    async with owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid = 'consent.ledger'::regclass"
+                )
+            )
+        ).one()
+    assert tuple(row) == (True, True)
+
+
+async def test_media_objects_force_row_level_security(owner_engine):
+    async with owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid = 'media.objects'::regclass"
+                )
+            )
+        ).one()
+    assert tuple(row) == (True, True)

@@ -13,9 +13,21 @@ from fasol_api.shared.messaging.events import IntegrationEvent
 pytestmark = pytest.mark.integration
 
 
+class _AlwaysProfiles:
+    """ProfileAccess stub: these tests exercise SqlUnitOfWork, not profile membership."""
+
+    async def claim_or_verify(self, principal, profile_id):
+        return True
+
+    async def profiles_of(self, principal):
+        return []
+
+
 @pytest.fixture
 def ingest(session_factory) -> IngestEvents:
-    return IngestEvents(uow_factory=lambda org: SqlUnitOfWork(session_factory, org))
+    return IngestEvents(
+        uow_factory=lambda org: SqlUnitOfWork(session_factory, org), profiles=_AlwaysProfiles()
+    )
 
 
 async def outbox_rows(worker_factory, org):
@@ -100,3 +112,19 @@ async def test_a_failed_unit_of_work_keeps_neither_events_nor_outbox_rows(
             raise RuntimeError("boom")
     assert await case_event_count(session_factory, principal.organization_id) == 0
     assert await outbox_rows(worker_factory, principal.organization_id) == []
+
+
+async def test_the_ingest_lock_blocks_a_second_writer_in_the_same_organisation(
+    session_factory, principal
+):
+    org = str(principal.organization_id)
+    async with SqlUnitOfWork(session_factory, principal.organization_id) as uow:
+        await uow.lock_organisation()
+        async with session_factory() as other, other.begin():
+            acquired = (
+                await other.execute(
+                    text("SELECT pg_try_advisory_xact_lock(hashtextextended(:org, 0))"),
+                    {"org": org},
+                )
+            ).scalar_one()
+    assert acquired is False

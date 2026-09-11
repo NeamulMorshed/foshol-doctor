@@ -1,0 +1,18 @@
+name: fd_port_contracts
+description: Contract test suites for fd_application ports (amendment-01 rev 2 §5). Test-only; never a runtime dependency.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  fd_application:
+    path: ../fd_application
+  fd_domain:
+    path: ../fd_domain
+  test: ^1.25.6
+
+dev_dependencies:
+  lints: ^6.0.0

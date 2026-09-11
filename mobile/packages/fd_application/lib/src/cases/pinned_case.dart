@@ -48,6 +48,7 @@ final class PinnedCase {
     required DeviceContext device,
     required DateTime deviceTime,
     required CasePayload payload,
+    String? mediaPath,
   }) => EventDraft(
     eventId: eventId,
     caseId: caseId,
@@ -58,5 +59,6 @@ final class PinnedCase {
     contentVersion: contentVersion,
     modelVersion: modelVersion,
     payload: payload,
+    mediaPath: mediaPath,
   );
 }

@@ -10,6 +10,8 @@ SCHEMAS = {
     "events": CONTRACTS / "events/v1/event-envelope.schema.json",
     "inference": CONTRACTS / "inference/v1/inference-result.schema.json",
     "push-response": CONTRACTS / "sync/v1/push-response.schema.json",
+    "pull-response": CONTRACTS / "sync/v1/pull-response.schema.json",
+    "token-response": CONTRACTS / "identity/v1/token-response.schema.json",
 }
 
 
@@ -33,6 +35,11 @@ def test_every_schema_has_valid_and_invalid_fixtures():
 
 def test_push_request_schema_is_well_formed():
     _validator(CONTRACTS / "sync/v1/push-request.schema.json")
+
+
+@pytest.mark.parametrize("name", ["enrol-request", "refresh-request"])
+def test_identity_request_schemas_are_well_formed(name):
+    _validator(CONTRACTS / f"identity/v1/{name}.schema.json")
 
 
 @pytest.mark.parametrize(("kind", "path"), _cases("valid"), ids=lambda v: getattr(v, "name", v))

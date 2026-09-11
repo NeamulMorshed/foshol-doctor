@@ -2,15 +2,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
-from fasol_api.cases.application.ports import UnitOfWork, UnitOfWorkFactory
+from fasol_api.cases.application.ports import ProfileAccess, UnitOfWork, UnitOfWorkFactory
 from fasol_api.cases.domain.events import CaseEventRecord
-from fasol_api.shared.domain.ids import EventId
+from fasol_api.shared.domain.ids import EventId, ProfileId
 from fasol_api.shared.domain.principal import DeviceContext
 from fasol_api.shared.messaging.events import IntegrationEvent
 
 EVENT_ACCEPTED = "cases.event_accepted"
 
-RejectReason = Literal["conflict", "seq_conflict", "forbidden"]
+RejectReason = Literal["conflict", "seq_conflict", "forbidden", "invalid"]
 
 
 @dataclass(frozen=True)
@@ -36,24 +36,49 @@ class IngestResult:
 class IngestEvents:
     """Idempotent ingest of device-authored case events (plan §4.3)."""
 
-    def __init__(self, uow_factory: UnitOfWorkFactory) -> None:
+    def __init__(self, uow_factory: UnitOfWorkFactory, profiles: ProfileAccess) -> None:
         self._uow_factory = uow_factory
+        self._profiles = profiles
 
     async def __call__(
         self, principal: DeviceContext, events: Sequence[CaseEventRecord]
     ) -> IngestResult:
         result = IngestResult()
+        allowed = await self._allowed_profiles(principal, events)
         async with self._uow_factory(principal.organization_id) as uow:
+            await uow.lock_organisation()
             for event in events:
-                await _ingest_one(uow, principal, event, result)
+                await _ingest_one(uow, principal, event, allowed, result)
         return result
+
+    async def _allowed_profiles(
+        self, principal: DeviceContext, events: Sequence[CaseEventRecord]
+    ) -> set[ProfileId]:
+        # Claims commit in identity's own transaction; a claim that outlives a failed
+        # ingest is harmless, because the same device retries the same profile.
+        checked: set[ProfileId] = set()
+        allowed: set[ProfileId] = set()
+        for event in events:
+            if event.pushed_by(principal) and event.profile_id not in checked:
+                checked.add(event.profile_id)
+                if await self._profiles.claim_or_verify(principal, event.profile_id):
+                    allowed.add(event.profile_id)
+        return allowed
 
 
 async def _ingest_one(
-    uow: UnitOfWork, principal: DeviceContext, event: CaseEventRecord, result: IngestResult
+    uow: UnitOfWork,
+    principal: DeviceContext,
+    event: CaseEventRecord,
+    allowed: set[ProfileId],
+    result: IngestResult,
 ) -> None:
-    if not event.pushed_by(principal):
+    if not event.pushed_by(principal) or event.profile_id not in allowed:
         result.rejected.append(RejectedEvent(event.event_id, "forbidden"))
+        return
+
+    if not event.is_well_formed():
+        result.rejected.append(RejectedEvent(event.event_id, "invalid"))
         return
 
     server_seq = await uow.case_events.insert(event)

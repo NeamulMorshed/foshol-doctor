@@ -3032,7 +3032,7 @@ git commit -m "feat(domain): DecisionPolicy owns abstain, out-of-scope and confi
 
 ### Task 8: `fd_inference` — model interface, scripted placeholder, frame-quality math
 
-> **Amendment-01 rev 2:** declare `DiagnosisModel`, `ModelInput` and a `ModelRegistry` port in `fd_application` (`lib/src/diagnosis/ports/`). `ModelRegistry.forVersion(modelVersion)` returns the model together with the `Calibration` from the same model pack. `fd_inference` depends on `fd_application`, and `PlaceholderModel` implements `DiagnosisModel`. The placeholder fixtures and the frame-quality math are unchanged. Run `fvm dart run tool/check_layers.dart` from `mobile/` before committing.
+> **Amendment-01 rev 2:** declare `DiagnosisModel`, `ModelInput` and a `ModelRegistry` port in `fd_application` (`lib/src/diagnosis/ports/`) — **but see the status note below: `ModelRegistry` itself was deferred to Task 10, not declared here.** `ModelRegistry.forVersion(modelVersion)` returns the model together with the `Calibration` from the same model pack. `fd_inference` depends on `fd_application`, and `PlaceholderModel` implements `DiagnosisModel`. The placeholder fixtures and the frame-quality math are unchanged. Run `fvm dart run tool/check_layers.dart` from `mobile/` before committing.
 >
 > **Status (2026-09-10): Steps 1–10 done and verified on branch `feat/t8-inference`; not committed (Step 11 waits for the owner).** Differences from the steps below:
 > - **Where the interface lives.** `ModelInput` and `DiagnosisModel` are in `fd_application/lib/src/diagnosis/ports/diagnosis_model.dart`, not in `fd_inference/lib/src/diagnosis_model.dart`. `fd_inference` does not re-export them, so `placeholder_model_test.dart` also imports `package:fd_application/fd_application.dart`.
@@ -3046,7 +3046,7 @@ git commit -m "feat(domain): DecisionPolicy owns abstain, out-of-scope and confi
 **Files:**
 - Create in `mobile/packages/fd_inference/lib/`:
   - `fd_inference.dart`
-  - `src/diagnosis_model.dart`
+  - `src/diagnosis_model.dart` — **as built:** `fd_application/lib/src/diagnosis/ports/diagnosis_model.dart` instead; see the status note above.
   - `src/placeholder_model.dart`
   - `src/quality/frame_quality.dart`
 - Create in `contracts/fixtures/v1/placeholder/`:
@@ -3060,11 +3060,11 @@ git commit -m "feat(domain): DecisionPolicy owns abstain, out-of-scope and confi
 **Interfaces:**
 - Consumes (Task 7): `EvidenceType`, `ModelScores`, `ScoredEvidence`, `Calibration`, `DecisionPolicy`, `ConfidenceBand`, `AbstainReason`, `InferenceResult`.
 - Produces (exported from `package:fd_inference/fd_inference.dart`):
-  - `ModelInput`:
-    - constructor `const ModelInput({required String imagePath, required String cropId, required EvidenceType evidenceType, String? growthStageId})`.
-  - `DiagnosisModel`, an `abstract interface class`:
-    - `String get modelVersion`
-    - `Future<ModelScores> score(ModelInput input)`
+  - `ModelInput` and `DiagnosisModel` — **as built:** exported from `package:fd_application/fd_application.dart` instead (`fd_application/lib/src/diagnosis/ports/diagnosis_model.dart`); `fd_inference` does not re-export them. See the status note above.
+    - `ModelInput` constructor: `const ModelInput({required String imagePath, required String cropId, required EvidenceType evidenceType, String? growthStageId})`.
+    - `DiagnosisModel`, an `abstract interface class`:
+      - `String get modelVersion`
+      - `Future<ModelScores> score(ModelInput input)`
   - `PlaceholderModel`, a `final class` that implements `DiagnosisModel`:
     - constructor `PlaceholderModel({required String modelVersion, required List<ModelScores> script})`;
     - factory `PlaceholderModel.fromJson(Map<String, Object?>)`.
@@ -4887,6 +4887,8 @@ If any check never appears, fix the check name in the ruleset: it must match the
 
 ### Task 14: Week-2 spikes S1–S6 on the day-1 phones (go/no-go for Flutter)
 
+> **Amendment-02:** S1, S2 and S5 may be developed and functionally smoke-tested on an Android Studio emulator before the day-1 phones arrive. Every **Pass:** threshold below is still measured on real phones only — the emulator only unblocks writing and debugging the spike code early. S3, S4 and S6 have no emulator option (see amendment-02 §2 for why). `spikes/RESULTS.md` gets a **Rig** column so an emulator functional-check is never read as a pass/fail measurement.
+
 Spike code is **throwaway** (plan §11):
 - It lives in `spikes/fd_spikes/` on a branch named `spike/phase-0` and is never merged.
 - It stays outside the pub workspace and every CI filter.
@@ -4926,9 +4928,11 @@ brew install bundletool ffmpeg
 
 Phones: <model / Android version / RAM> ×3 (from plan §8.4)
 
-| Spike | Phone | Measured | Criterion (plan §11) | Pass? | Notes |
-|---|---|---|---|---|---|
+| Spike | Rig | Phone | Measured | Criterion (plan §11) | Pass? | Notes |
+|---|---|---|---|---|---|---|
 ```
+
+**Rig** is `emulator` or the phone model. Only real-phone rows carry a Pass/Fail verdict (amendment-02); emulator rows for S1/S2/S5 are functional smoke-checks and leave Pass? blank.
 
 - [ ] **Step 2: Dependency review (plan §11)**
 

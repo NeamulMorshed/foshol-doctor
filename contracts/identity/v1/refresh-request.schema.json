@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:identity:v1:refresh-request",
+  "title": "POST /v1/auth/refresh request, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["refresh_token", "signature"],
+  "properties": {
+    "refresh_token": { "type": "string", "minLength": 20, "maxLength": 200 },
+    "signature": {
+      "type": "string", "contentEncoding": "base64", "minLength": 1,
+      "description": "SHA256withECDSA over the UTF-8 refresh token by the device key, DER, base64."
+    }
+  }
+}

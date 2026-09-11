@@ -1,7 +1,11 @@
+from datetime import UTC, datetime
+
 import pytest
 
 from fasol_api.cases.application.ingest_events import IngestEvents
-from fasol_api.cases.application.ports import StoredEvent
+from fasol_api.cases.application.ports import PulledRecord, StoredEvent
+
+RECEIVED_AT = datetime(2026, 9, 28, 8, tzinfo=UTC)
 
 
 class InMemoryCaseEventRepository:
@@ -26,6 +30,19 @@ class InMemoryCaseEventRepository:
             return None
         return StoredEvent(payload_sha256=row[0].payload_sha256, server_seq=row[1])
 
+    async def page(self, *, after, profile_ids, exclude_device, limit):
+        rows = sorted(
+            (
+                (seq, event)
+                for event, seq in self.rows.values()
+                if seq > after
+                and event.profile_id in profile_ids
+                and event.device_id != exclude_device
+            ),
+            key=lambda row: row[0],
+        )
+        return [PulledRecord(event, seq, RECEIVED_AT) for seq, event in rows[:limit]]
+
 
 class InMemoryUnitOfWork:
     """Also its own factory: calling it records the organisation it was opened for."""
@@ -34,6 +51,7 @@ class InMemoryUnitOfWork:
         self.case_events = InMemoryCaseEventRepository()
         self.published = []
         self.opened_for = []
+        self.locks = 0
         self._pending = []
 
     def __call__(self, organization_id):
@@ -51,12 +69,33 @@ class InMemoryUnitOfWork:
     async def publish(self, event):
         self._pending.append(event)
 
+    async def lock_organisation(self):
+        self.locks += 1
+
 
 @pytest.fixture
 def uow() -> InMemoryUnitOfWork:
     return InMemoryUnitOfWork()
 
 
+class FakeProfiles:
+    """ProfileAccess: the first device to push a profile owns it."""
+
+    def __init__(self) -> None:
+        self.owners = {}
+
+    async def claim_or_verify(self, principal, profile_id):
+        return self.owners.setdefault(profile_id, principal.device_id) == principal.device_id
+
+    async def profiles_of(self, principal):
+        return [p for p, owner in self.owners.items() if owner == principal.device_id]
+
+
 @pytest.fixture
-def ingest(uow) -> IngestEvents:
-    return IngestEvents(uow_factory=uow)
+def profiles() -> FakeProfiles:
+    return FakeProfiles()
+
+
+@pytest.fixture
+def ingest(uow, profiles) -> IngestEvents:
+    return IngestEvents(uow_factory=uow, profiles=profiles)

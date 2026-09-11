@@ -6,10 +6,14 @@ import '../diagnosis/ports/model_registry.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
 import '../sync/ports/event_outbox.dart';
+import '../sync/ports/media_queue.dart';
+import '../sync/ports/pull_gateway.dart';
+import '../sync/ports/pulled_event_store.dart';
 import '../sync/ports/sync_gateway.dart';
 
 // The event store and its sync outbox in one, as the drift adapter will be (plan §3.2).
-final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
+final class InMemoryCaseEventStore
+    implements CaseEventStore, EventOutbox, PulledEventStore, MediaQueue {
   final _events = <CaseEvent>[];
   final _serverSeqs = <EventId, int>{};
   final _deadLettered = <RejectedEvent>[];
@@ -22,10 +26,17 @@ final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
   int? serverSeqOf(EventId eventId) => _serverSeqs[eventId];
 
   @override
-  Future<List<CaseEvent>> eventsFor(CaseId caseId) async => orderForProjection([
-    for (final e in _events)
-      if (e.caseId == caseId) e,
-  ], (e) => EventOrderKey(eventId: e.eventId, deviceSeq: e.deviceSeq));
+  Future<List<CaseEvent>> eventsFor(CaseId caseId) async => orderForProjection(
+    [
+      for (final e in _events)
+        if (e.caseId == caseId) e,
+    ],
+    (e) => EventOrderKey(
+      eventId: e.eventId,
+      deviceSeq: e.deviceSeq,
+      serverSeq: _serverSeqs[e.eventId],
+    ),
+  );
 
   @override
   Future<List<CaseEvent>> append(List<EventDraft> drafts) async {
@@ -33,7 +44,45 @@ final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
       for (final draft in drafts) draft.toEvent(deviceSeq: ++_deviceSeq),
     ];
     _events.addAll(events);
+    for (final (i, draft) in drafts.indexed) {
+      if (draft.mediaPath case final path?) {
+        _media[events[i].eventId] = (
+          path: path,
+          uploadUrl: null,
+          state: 'pending',
+        );
+      }
+    }
     return events;
+  }
+
+  // Insertion order is queue order.
+  final _media = <EventId, ({String path, Uri? uploadUrl, String state})>{};
+
+  @override
+  Future<List<PendingMedia>> pendingMedia({required int limit}) async => [
+    for (final MapEntry(key: id, value: m) in _media.entries)
+      if (m.state == 'pending')
+        PendingMedia(evidenceId: id, path: m.path, uploadUrl: m.uploadUrl),
+  ].take(limit).toList();
+
+  @override
+  Future<void> rememberUploadUrl(EventId evidenceId, Uri uploadUrl) async {
+    final m = _media[evidenceId]!;
+    _media[evidenceId] = (path: m.path, uploadUrl: uploadUrl, state: m.state);
+  }
+
+  @override
+  Future<void> markUploaded(EventId evidenceId) async =>
+      _setState(evidenceId, 'uploaded');
+
+  @override
+  Future<void> markMissing(EventId evidenceId) async =>
+      _setState(evidenceId, 'missing');
+
+  void _setState(EventId evidenceId, String state) {
+    final m = _media[evidenceId]!;
+    _media[evidenceId] = (path: m.path, uploadUrl: m.uploadUrl, state: state);
   }
 
   @override
@@ -55,6 +104,45 @@ final class InMemoryCaseEventStore implements CaseEventStore, EventOutbox {
   @override
   Future<void> deadLetter(List<RejectedEvent> rejected) async {
     _deadLettered.addAll(rejected);
+  }
+
+  final _raw = <int, PulledEvent>{};
+  var _pullCursor = 0;
+
+  @override
+  Future<int> pullCursor() async => _pullCursor;
+
+  @override
+  Future<void> applyPage({
+    required List<(CaseEvent, int)> events,
+    required List<PulledEvent> raw,
+    required int nextCursor,
+  }) async {
+    _storePulled(events);
+    for (final r in raw) {
+      _raw[r.serverSeq] = r;
+    }
+    _pullCursor = nextCursor;
+  }
+
+  @override
+  Future<List<PulledEvent>> rawEvents() async => [
+    for (final seq in _raw.keys.toList()..sort()) _raw[seq]!,
+  ];
+
+  @override
+  Future<void> promoteRaw(List<(CaseEvent, int)> events) async {
+    _storePulled(events);
+    for (final (_, seq) in events) {
+      _raw.remove(seq);
+    }
+  }
+
+  void _storePulled(List<(CaseEvent, int)> events) {
+    for (final (event, serverSeq) in events) {
+      if (!_events.any((e) => e.eventId == event.eventId)) _events.add(event);
+      _serverSeqs[event.eventId] = serverSeq;
+    }
   }
 }
 

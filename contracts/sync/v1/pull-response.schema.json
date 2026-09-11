@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:sync:v1:pull-response",
+  "title": "GET /v1/sync/pull response, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["events", "next_cursor", "has_more", "server_time"],
+  "properties": {
+    "events": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "description": "A device-authored envelope (events/v1/event-envelope.schema.json) plus server_seq and received_at, in server_seq order.",
+        "required": ["event_id", "type", "server_seq", "received_at"],
+        "properties": {
+          "server_seq": { "type": "integer", "minimum": 1 },
+          "received_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "next_cursor": {
+      "type": "integer", "minimum": 0,
+      "description": "Pass back as ?cursor=. Equal to the request cursor when there is nothing new."
+    },
+    "has_more": { "type": "boolean" },
+    "server_time": {
+      "type": "string", "format": "date-time",
+      "description": "For clock-offset correction on the device (plan §4.3)."
+    }
+  }
+}

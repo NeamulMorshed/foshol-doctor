@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:identity:v1:token-response",
+  "title": "POST /v1/devices/enrol and POST /v1/auth/refresh response, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organization_id", "access_token", "access_expires_at", "refresh_token", "refresh_expires_at"
+  ],
+  "properties": {
+    "organization_id": { "type": "string", "format": "uuid" },
+    "access_token": { "type": "string", "minLength": 43 },
+    "access_expires_at": { "type": "string", "format": "date-time" },
+    "refresh_token": { "type": "string", "minLength": 43 },
+    "refresh_expires_at": { "type": "string", "format": "date-time" }
+  }
+}

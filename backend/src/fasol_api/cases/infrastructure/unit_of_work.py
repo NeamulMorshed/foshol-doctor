@@ -1,6 +1,7 @@
 from contextlib import AsyncExitStack
 from typing import Self
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fasol_api.cases.infrastructure.sql_case_event_repository import SqlCaseEventRepository
@@ -35,3 +36,9 @@ class SqlUnitOfWork:
 
     async def publish(self, event: IntegrationEvent) -> None:
         await write_outbox(self._session, event)
+
+    async def lock_organisation(self) -> None:
+        await self._session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:org, 0))"),
+            {"org": str(self._organization_id)},
+        )

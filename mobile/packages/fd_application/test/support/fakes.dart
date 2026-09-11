@@ -40,3 +40,45 @@ PushResult acceptAll(List<CaseEvent> events) => PushResult(
   ],
   rejected: const [],
 );
+
+// Serves the given pages in order and remembers each requested cursor.
+final class FakePullGateway implements PullGateway {
+  FakePullGateway(this.pages);
+
+  final List<PullPage> pages;
+  final cursors = <int>[];
+  Object? failure;
+
+  @override
+  Future<PullPage> pull({required int cursor, required int limit}) async {
+    cursors.add(cursor);
+    if (failure case final error?) throw error;
+    return pages.removeAt(0);
+  }
+}
+
+// Creates an upload URL for new media, remembers what it uploaded, and can fail.
+final class FakeMediaGateway implements MediaGateway {
+  FakeMediaGateway({this.failAfter, this.missing = const {}});
+
+  // Throws SyncFailure (after creating the upload) once this many have uploaded.
+  final int? failAfter;
+  final Set<EventId> missing;
+  final uploaded = <EventId>[];
+
+  @override
+  Future<void> upload(
+    PendingMedia media, {
+    required Future<void> Function(Uri uploadUrl) onCreated,
+  }) async {
+    if (missing.contains(media.evidenceId))
+      throw MediaFileMissing(media.evidenceId);
+    if (media.uploadUrl == null) {
+      await onCreated(
+        Uri.parse('http://tus.test/v1/media/${media.evidenceId}'),
+      );
+    }
+    if (uploaded.length == failAfter) throw const SyncFailure('offline');
+    uploaded.add(media.evidenceId);
+  }
+}

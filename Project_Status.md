@@ -4,25 +4,24 @@ started: 2026-09-10
 status: active
 tier: mewking
 stack: flutter
-last_session: 2026-09-10
-last_wrap: null
+last_session: 2026-09-11
+last_wrap: 2026-09-11
 session_count: 0
 plan_approved: true
-current_phase: phase-0-foundations
+current_phase: phase-1a-offline-data-spine
 repo: https://github.com/NeamulMorshed/foshol-doctor
-next_action: "Phase 0 exit test (T10) passes, also in CI. T1-T12 done; PRs #1-#7 await review; T9 (content tooling) awaits the owner's commit decision. Remaining: T13 (owner), T14 (phones). Details: proposals/active/farmer-app-mvp/status.yaml"
+next_action: "Phase 1a DONE and merged to main (5016ce3, fast-forward, local merge only — not pushed until now). 14 tasks executed via subagent-driven-development: drift event store + outbox/dead-letter, backend identity (enrolment/rotating tokens/family revocation), device_profiles membership, sync pull with a safe cursor, consent ledger, arq worker, tus/SeaweedFS media uploads, device auth with single-flight refresh. Every task reviewed clean; final whole-branch review (opus) found zero Critical issues, confirmed all safety-critical decisions hold end-to-end; live exit test passed 4x against the real stack. Fix wave applied and re-reviewed clean: tusd hook token now fails closed outside local, mobile/pubspec.lock committed, a mixed-page regression test added, malformed-HTTP-response handling hardened, CI migration check strengthened to a full round-trip. Three Important findings and one plan-level design gap deliberately left for an owner decision (see open_threads). Phase 1b (fd_content runtime, screens, background sync) not started — still blocked on PR #8 merging and the T14 S4 spike result. Details: proposals/active/farmer-app-mvp/status.yaml"
 open_threads:
-  - "PR #1 (https://github.com/NeamulMorshed/foshol-doctor/pull/1): T1-T6b, open. Merge with rebase or a merge commit, not squash"
-  - "PR #2 (https://github.com/NeamulMorshed/foshol-doctor/pull/2): T7 DecisionPolicy, stacked on PR #1. Retarget to main after #1 merges"
-  - "PR #3 (https://github.com/NeamulMorshed/foshol-doctor/pull/3): T8 fd_inference, stacked on PR #2"
-  - "PR #4 (https://github.com/NeamulMorshed/foshol-doctor/pull/4): T5 sync push + outbox, stacked on PR #3. Run `make migrate` (now runs `make roles` first) before the backend tests"
-  - "PR #5 (https://github.com/NeamulMorshed/foshol-doctor/pull/5): T10 Phase 0 exit test, stacked on PR #4. Running it locally needs the backend: make up && make migrate && make api"
-  - "PR #6 (https://github.com/NeamulMorshed/foshol-doctor/pull/6): T11 CI, stacked on PR #5. First real CI run all green, including the Phase 0 exit test on a clean runner"
-  - "PR #7 (https://github.com/NeamulMorshed/foshol-doctor/pull/7): T12 ADRs 0001-0010, stacked on PR #6. ci-ok green"
-  - "Task 9 (content-pack schema v1 + fasol-content validate) done on branch feat/t9-content-pack (stacked on PR #7); not committed. Its PR touches contracts/, so two-approvals stays red until a second person approves"
+  - "PR #8 (https://github.com/NeamulMorshed/foshol-doctor/pull/8): T9 content-pack. mobile/backend/content/architecture/e2e/ci-ok all pass. two-approvals fails — needs a second reviewer to approve before merge"
+  - "T13: org github.com/foshol-doctor created, plan is free — owner upgrades to Team plan when ready, then T13 resumes at Step 2 (teams)"
   - "A0: hook patch committed in mewvault (b027920), kept local — NeamulMorshed has no push access to mewking2099/MewVault"
-  - "Repo on personal free account; transfer to GitHub Team org after A15 (plan D6)"
-  - "Day-1 non-code items A1, A2, A6, A7, A10, A15 — start not yet confirmed"
+  - "Repo on personal free account; transfer to foshol-doctor org after its Team-plan upgrade"
+  - "Day-1 non-code items A1, A2, A6, A7, A10 — start not yet confirmed"
+  - "T14: S2 (LiteRT inference) needs a stand-in .tflite model and 20 test photos — provide these to unblock, or wait for the ML engineer's model pack"
+  - "Phase 1a final review — owner decision needed: media pre-create hook doesn't verify the authenticated device owns the evidence_id it's uploading (low blast radius today, tusd S3 keys aren't guessable)"
+  - "Phase 1a final review — owner decision needed: consent.withdrawn 'publish exactly once' has a race under concurrent arq worker passes (no subscriber built yet, so no observable harm in Phase 1a)"
+  - "Phase 1a final review — owner decision needed: server-side outbox has no dead-letter table; a single malformed message would stall the dispatcher forever. Reviewer's top recommendation for next phase's reliability work"
+  - "Phase 1a final review — PLAN-LEVEL gap, owner decision needed: a 'forbidden' sync rejection is permanent, but the 'profile owned by another device' cause is actually transient once Phase 2 handover exists. A lost/reinstalled phone today permanently loses events for a profile it can't re-claim. Fix is a wire-contract change (new retryable rejection reason) — needs sign-off before Phase 2 handover ships"
 blockers: []
 ---
 

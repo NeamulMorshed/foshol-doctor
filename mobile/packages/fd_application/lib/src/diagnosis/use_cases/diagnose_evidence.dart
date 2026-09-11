@@ -110,6 +110,7 @@ final class DiagnoseEvidence {
       device: device,
       deviceTime: clock.now(),
       payload: payload,
+      mediaPath: payload is EvidenceAdded ? imagePath : null,
     );
 
     if (!caseRules.modelEligible.contains(evidenceType)) {

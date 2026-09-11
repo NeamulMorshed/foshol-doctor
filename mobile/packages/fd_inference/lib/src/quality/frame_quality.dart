@@ -39,6 +39,9 @@ final class FrameQuality {
   final double glareFraction;
 
   static FrameQuality measure(LumaPlane plane, {int step = 2}) {
+    if (step <= 0) {
+      throw ArgumentError.value(step, 'step', 'must be > 0');
+    }
     var lapCount = 0;
     var lapSum = 0.0;
     var lapSumSq = 0.0;
