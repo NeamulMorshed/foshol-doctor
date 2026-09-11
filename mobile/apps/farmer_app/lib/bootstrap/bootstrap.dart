@@ -64,6 +64,7 @@ Future<Widget> bootstrap() async {
       agronomyRulesProvider.overrideWithValue(PackAgronomyRules(shelf)),
       modelRegistryProvider.overrideWithValue(models),
       deviceContextProvider.overrideWithValue(device),
+      showTestModelMarkerProvider.overrideWithValue(AppConfig.showsTestModel),
     ],
     child: const FasolApp(),
   );

@@ -10,6 +10,7 @@ import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/result/presentation/result_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import 'providers.dart';
 import 'ui_keys.dart';
@@ -84,12 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             DiagnoseScreen(photo: state.extra! as CapturedPhoto),
       ),
-      // Task 10 replaces this with the result screen.
-      GoRoute(
-        path: Routes.result,
-        builder: (_, _) =>
-            const ComingSoonScreen(titleKey: UiKeys.resultLikely),
-      ),
+      GoRoute(path: Routes.result, builder: (_, _) => const ResultScreen()),
     ],
   );
   ref.onDispose(() {

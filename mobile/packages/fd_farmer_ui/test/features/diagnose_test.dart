@@ -24,6 +24,9 @@ void main() {
         CaseEventType.caseOpened,
         CaseEventType.evidenceAdded,
         CaseEventType.inferenceRecorded,
+        // The result screen presents the diagnosis on entry (Task 10).
+        CaseEventType.diagnosisPresented,
+        CaseEventType.treatmentIssued,
       ],
     );
   });

@@ -5,6 +5,7 @@ import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -244,14 +245,18 @@ Future<void> pumpApp(
   MutableClock? clock,
   AgronomyRules? rules,
   ModelRegistry? models,
+  bool showTestModel = false,
 }) async {
+  final packCopy = copy ?? testCopy();
   final profileStore = profiles ?? InMemoryProfileStore();
   if (!firstRun) await profileStore.saveActive(testProfile);
   final events = store ?? InMemoryCaseEventStore();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        activeCopyProvider.overrideWithValue(copy ?? testCopy()),
+        activeCopyProvider.overrideWithValue(packCopy),
+        catalogueProvider.overrideWithValue(FakeCatalogue(packCopy)),
+        showTestModelMarkerProvider.overrideWithValue(showTestModel),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         dialerProvider.overrideWithValue(dialer ?? FakeDialer()),
         profileStoreProvider.overrideWithValue(profileStore),
@@ -302,3 +307,46 @@ String location(WidgetTester tester) {
 }
 
 String bn(String key) => 'bn:$key';
+
+// The fixture pack's BLB and brown-spot copy, as the result screen reads it.
+PackCopy resultCopy() => testCopy(
+  extraKeys: const [
+    'problem.blb.name',
+    'problem.blb.sign.margin',
+    'problem.blb.ruled_out.brown_spot',
+    'problem.brown_spot.name',
+    'problem.brown_spot.sign.rings',
+    'treatment.blb.step.drain',
+    'treatment.blb.step.remove',
+    'treatment.blb.step.copper',
+    'treatment.blb.do_not.urea',
+    'treatment.blb.safety.gloves',
+    'treatment.blb.act_within',
+  ],
+  problems: {
+    'bacterial_leaf_blight': ProblemCopy(
+      problemId: 'bacterial_leaf_blight',
+      nameKey: 'problem.blb.name',
+      typicalSignsKeys: const ['problem.blb.sign.margin'],
+      lookAlikes: const [
+        LookAlike(
+          problemId: 'brown_spot',
+          whyKey: 'problem.blb.ruled_out.brown_spot',
+        ),
+      ],
+    ),
+    'brown_spot': ProblemCopy(
+      problemId: 'brown_spot',
+      nameKey: 'problem.brown_spot.name',
+      typicalSignsKeys: const ['problem.brown_spot.sign.rings'],
+      lookAlikes: const [],
+    ),
+  },
+);
+
+// Lays out the whole result list, so every section is on screen for finders.
+void tallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 5000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}

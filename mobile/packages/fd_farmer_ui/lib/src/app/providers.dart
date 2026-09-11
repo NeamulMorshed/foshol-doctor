@@ -116,3 +116,13 @@ final diagnosePhotoProvider = Provider(
     ),
   ),
 );
+
+final presentResultProvider = Provider(
+  (ref) => PresentResult(
+    cases: ref.watch(handleCaseCommandProvider),
+    store: ref.watch(caseEventStoreProvider),
+  ),
+);
+
+// dev and staging mark every result as coming from a test model (P1b-13).
+final showTestModelMarkerProvider = Provider<bool>((ref) => false);
