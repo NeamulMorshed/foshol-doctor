@@ -57,6 +57,24 @@ def uow() -> InMemoryUnitOfWork:
     return InMemoryUnitOfWork()
 
 
+class FakeProfiles:
+    """ProfileAccess: the first device to push a profile owns it."""
+
+    def __init__(self) -> None:
+        self.owners = {}
+
+    async def claim_or_verify(self, principal, profile_id):
+        return self.owners.setdefault(profile_id, principal.device_id) == principal.device_id
+
+    async def profiles_of(self, principal):
+        return [p for p, owner in self.owners.items() if owner == principal.device_id]
+
+
 @pytest.fixture
-def ingest(uow) -> IngestEvents:
-    return IngestEvents(uow_factory=uow)
+def profiles() -> FakeProfiles:
+    return FakeProfiles()
+
+
+@pytest.fixture
+def ingest(uow, profiles) -> IngestEvents:
+    return IngestEvents(uow_factory=uow, profiles=profiles)

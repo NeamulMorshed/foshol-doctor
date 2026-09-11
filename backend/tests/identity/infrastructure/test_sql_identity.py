@@ -8,7 +8,7 @@ from fasol_api.identity.domain.device import Device, IssuedToken
 from fasol_api.identity.domain.tokens import sha256_hex
 from fasol_api.identity.infrastructure.sql_identity import SqlEnrolmentRedemption, SqlTokenLookup
 from fasol_api.identity.infrastructure.unit_of_work import SqlIdentityUnitOfWork
-from fasol_api.shared.domain.ids import DeviceId, OrganizationId
+from fasol_api.shared.domain.ids import DeviceId, OrganizationId, ProfileId
 
 pytestmark = pytest.mark.integration
 
@@ -99,3 +99,16 @@ async def test_the_app_role_sees_no_identity_rows_without_an_organisation(sessio
     async with session_factory() as session:
         count = (await session.execute(text("SELECT count(*) FROM identity.devices"))).scalar_one()
     assert count == 0
+
+
+async def test_a_profile_is_claimed_once_and_listed_for_its_owner(session_factory):
+    org = OrganizationId(uuid4())
+    first, second = DeviceId(uuid4()), DeviceId(uuid4())
+    profile = ProfileId(uuid4())
+
+    async with SqlIdentityUnitOfWork(session_factory, org) as uow:
+        assert await uow.profiles.claim(profile, first) == first
+        assert await uow.profiles.claim(profile, second) == first
+        assert await uow.profiles.of_device(first) == [profile]
+    async with SqlIdentityUnitOfWork(session_factory, OrganizationId(uuid4())) as uow:
+        assert await uow.profiles.claim(profile, second) is None

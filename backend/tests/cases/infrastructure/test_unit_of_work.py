@@ -13,9 +13,21 @@ from fasol_api.shared.messaging.events import IntegrationEvent
 pytestmark = pytest.mark.integration
 
 
+class _AlwaysProfiles:
+    """ProfileAccess stub: these tests exercise SqlUnitOfWork, not profile membership."""
+
+    async def claim_or_verify(self, principal, profile_id):
+        return True
+
+    async def profiles_of(self, principal):
+        return []
+
+
 @pytest.fixture
 def ingest(session_factory) -> IngestEvents:
-    return IngestEvents(uow_factory=lambda org: SqlUnitOfWork(session_factory, org))
+    return IngestEvents(
+        uow_factory=lambda org: SqlUnitOfWork(session_factory, org), profiles=_AlwaysProfiles()
+    )
 
 
 async def outbox_rows(worker_factory, org):

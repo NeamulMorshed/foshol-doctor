@@ -86,3 +86,10 @@ type = "forbidden"
 source_modules = ["fasol_api.shared"]
 # Add each new module here when it is created.
 forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.main", "fasol_api.admin_cli"]
+
+[[tool.importlinter.contracts]]
+name = "Modules are independent; they cross only through the auth dependency and ports wired in main"
+type = "independence"
+# Add each new module here when it is created.
+modules = ["fasol_api.cases", "fasol_api.identity"]
+ignore_imports = ["fasol_api.cases.api.sync_router -> fasol_api.identity.api.device_context"]

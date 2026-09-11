@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from fasol_api.identity.infrastructure.sql_identity import (
     SqlDeviceRepository,
     SqlEnrolmentCodeRepository,
+    SqlProfileRepository,
     SqlTokenRepository,
 )
 from fasol_api.shared.domain.ids import OrganizationId
@@ -29,6 +30,7 @@ class SqlIdentityUnitOfWork:
         self.devices = SqlDeviceRepository(session)
         self.tokens = SqlTokenRepository(session)
         self.enrolment_codes = SqlEnrolmentCodeRepository(session, self._organization_id)
+        self.profiles = SqlProfileRepository(session, self._organization_id)
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:

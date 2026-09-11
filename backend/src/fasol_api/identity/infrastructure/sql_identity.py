@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from fasol_api.identity.application.ports import ResolvedToken
 from fasol_api.identity.domain.device import Device, IssuedToken
 from fasol_api.identity.domain.tokens import TokenKind
-from fasol_api.shared.domain.ids import DeviceId, OrganizationId
+from fasol_api.shared.domain.ids import DeviceId, OrganizationId, ProfileId
 
 
 class SqlEnrolmentRedemption:
@@ -143,3 +143,39 @@ class SqlEnrolmentCodeRepository:
                 "max_uses": max_uses,
             },
         )
+
+
+class SqlProfileRepository:
+    def __init__(self, session: AsyncSession, organization_id: OrganizationId) -> None:
+        self._session = session
+        self._organization_id = organization_id
+
+    async def claim(self, profile_id: ProfileId, device_id: DeviceId) -> DeviceId | None:
+        # The unique index sees every organisation's rows, RLS hides them from the SELECT:
+        # a profile owned elsewhere is neither claimed nor returned.
+        await self._session.execute(
+            text(
+                "INSERT INTO identity.device_profiles (profile_id, organization_id, device_id) "
+                "VALUES (:profile, :org, :device) ON CONFLICT (profile_id) DO NOTHING"
+            ),
+            {"profile": profile_id, "org": self._organization_id, "device": device_id},
+        )
+        owner = (
+            await self._session.execute(
+                text("SELECT device_id FROM identity.device_profiles WHERE profile_id = :profile"),
+                {"profile": profile_id},
+            )
+        ).scalar_one_or_none()
+        return None if owner is None else DeviceId(owner)
+
+    async def of_device(self, device_id: DeviceId) -> list[ProfileId]:
+        rows = (
+            await self._session.execute(
+                text(
+                    "SELECT profile_id FROM identity.device_profiles "
+                    "WHERE device_id = :device ORDER BY claimed_at, profile_id"
+                ),
+                {"device": device_id},
+            )
+        ).scalars()
+        return [ProfileId(row) for row in rows]

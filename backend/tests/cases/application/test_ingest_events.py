@@ -85,3 +85,23 @@ async def test_the_unit_of_work_opens_for_the_pushing_organisation(
 ):
     await ingest(principal, [make_record(1)])
     assert uow.opened_for == [principal.organization_id]
+
+
+async def test_pushing_a_new_profile_claims_it_for_the_device(
+    ingest, profiles, principal, make_record
+):
+    event = make_record(1)
+    await ingest(principal, [event])
+    assert profiles.owners[event.profile_id] == principal.device_id
+
+
+async def test_a_profile_owned_by_another_device_is_forbidden(
+    ingest, profiles, uow, principal, make_record
+):
+    event = make_record(1)
+    profiles.owners[event.profile_id] = DeviceId(uuid4())
+
+    result = await ingest(principal, [event])
+
+    assert [(r.reason, r.retryable) for r in result.rejected] == [("forbidden", False)]
+    assert uow.case_events.rows == {}

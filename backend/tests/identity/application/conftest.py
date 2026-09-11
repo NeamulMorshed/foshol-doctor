@@ -42,6 +42,7 @@ class InMemoryIdentity:
         self.devices = {}
         self.tokens = {}
         self.codes_added = []
+        self.profiles = {}
 
     def __call__(self, organization_id):
         return _UnitOfWork(self, organization_id)
@@ -107,11 +108,28 @@ class _Codes:
         self._world.codes_added.append((self._org, code_sha256, expires_at, max_uses))
 
 
+class _Profiles:
+    def __init__(self, world, organization_id) -> None:
+        self._world, self._org = world, organization_id
+
+    async def claim(self, profile_id, device_id):
+        org, owner = self._world.profiles.setdefault(profile_id, (self._org, device_id))
+        return owner if org == self._org else None
+
+    async def of_device(self, device_id):
+        return [
+            profile
+            for profile, (org, owner) in self._world.profiles.items()
+            if org == self._org and owner == device_id
+        ]
+
+
 class _UnitOfWork:
     def __init__(self, world, organization_id) -> None:
         self.devices = _Devices(world, organization_id)
         self.tokens = _Tokens(world)
         self.enrolment_codes = _Codes(world, organization_id)
+        self.profiles = _Profiles(world, organization_id)
 
     async def __aenter__(self):
         return self

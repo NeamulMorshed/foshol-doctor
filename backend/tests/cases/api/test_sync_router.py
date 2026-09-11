@@ -15,8 +15,14 @@ EVENT = json.loads((CONTRACTS / "fixtures/v1/events/valid/case_opened.json").rea
 RESPONSE_SCHEMA = json.loads((CONTRACTS / "sync/v1/push-response.schema.json").read_text())
 
 
-def _event_for(device, org) -> dict:
-    return EVENT | {"event_id": str(uuid4()), "device_id": str(device), "organization_id": str(org)}
+def _event_for(device, org, profile=None) -> dict:
+    # A fresh profile by default: a profile belongs to the first device that pushes it.
+    return EVENT | {
+        "event_id": str(uuid4()),
+        "profile_id": str(profile or uuid4()),
+        "device_id": str(device),
+        "organization_id": str(org),
+    }
 
 
 def _headers(device, org) -> dict[str, str]:
@@ -51,3 +57,15 @@ def test_push_without_device_headers_is_unauthorised():
     with TestClient(create_app()) as client:
         response = client.post("/v1/sync/push", json={"device_id": str(uuid4()), "events": [EVENT]})
     assert response.status_code == 401
+
+
+def test_a_second_device_cannot_push_for_a_profile_the_first_owns():
+    org, profile, first, second = uuid4(), uuid4(), uuid4(), uuid4()
+    with TestClient(create_app()) as client:
+        for device in (first, second):
+            response = client.post(
+                "/v1/sync/push",
+                json={"device_id": str(device), "events": [_event_for(device, org, profile)]},
+                headers=_headers(device, org),
+            )
+    assert response.json()["rejected"][0]["reason"] == "forbidden"

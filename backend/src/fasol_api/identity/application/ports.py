@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fasol_api.identity.domain.device import Device, IssuedToken
 from fasol_api.identity.domain.tokens import TokenKind
-from fasol_api.shared.domain.ids import DeviceId, OrganizationId
+from fasol_api.shared.domain.ids import DeviceId, OrganizationId, ProfileId
 
 Clock = Callable[[], datetime]
 
@@ -54,12 +54,24 @@ class EnrolmentCodeRepository(Protocol):
     async def add(self, code_sha256: str, expires_at: datetime, max_uses: int) -> None: ...
 
 
+class ProfileRepository(Protocol):
+    async def claim(self, profile_id: ProfileId, device_id: DeviceId) -> DeviceId | None:
+        """Claim an unowned profile for the device and return its owner.
+
+        None when another organisation owns the profile.
+        """
+        ...
+
+    async def of_device(self, device_id: DeviceId) -> list[ProfileId]: ...
+
+
 class IdentityUnitOfWork(Protocol):
     """One transaction for one organisation."""
 
     devices: DeviceRepository
     tokens: TokenRepository
     enrolment_codes: EnrolmentCodeRepository
+    profiles: ProfileRepository
 
     async def __aenter__(self) -> Self: ...
 

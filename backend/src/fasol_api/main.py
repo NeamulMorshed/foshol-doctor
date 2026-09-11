@@ -11,6 +11,7 @@ from fasol_api.cases.infrastructure.unit_of_work import SqlUnitOfWork
 from fasol_api.identity.api.device_router import router as device_router
 from fasol_api.identity.application.authenticate_device import AuthenticateDevice
 from fasol_api.identity.application.enrol_device import EnrolDevice
+from fasol_api.identity.application.profile_memberships import ProfileMemberships
 from fasol_api.identity.application.refresh_tokens import RefreshTokens
 from fasol_api.identity.infrastructure.integrity import (
     LocalIntegrityVerifier,
@@ -37,12 +38,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Fasol Doctor API", version="0.1.0", lifespan=lifespan)
     app.state.session_factory = session_factory
-    app.state.ingest_events = IngestEvents(
-        uow_factory=lambda organization_id: SqlUnitOfWork(session_factory, organization_id)
-    )
 
     def identity_uow(organization_id):
         return SqlIdentityUnitOfWork(session_factory, organization_id)
+
+    # cases reaches identity only through its own ProfileAccess port (amendment-01 rev 2 §4.1).
+    profiles = ProfileMemberships(uow_factory=identity_uow)
+    app.state.ingest_events = IngestEvents(
+        uow_factory=lambda organization_id: SqlUnitOfWork(session_factory, organization_id),
+        profiles=profiles,
+    )
 
     signatures = EcdsaP256Signatures()
     token_lookup = SqlTokenLookup(session_factory)
