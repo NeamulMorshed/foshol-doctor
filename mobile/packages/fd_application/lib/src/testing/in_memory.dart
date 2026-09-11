@@ -6,13 +6,14 @@ import '../diagnosis/ports/model_registry.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
 import '../sync/ports/event_outbox.dart';
+import '../sync/ports/media_queue.dart';
 import '../sync/ports/pull_gateway.dart';
 import '../sync/ports/pulled_event_store.dart';
 import '../sync/ports/sync_gateway.dart';
 
 // The event store and its sync outbox in one, as the drift adapter will be (plan §3.2).
 final class InMemoryCaseEventStore
-    implements CaseEventStore, EventOutbox, PulledEventStore {
+    implements CaseEventStore, EventOutbox, PulledEventStore, MediaQueue {
   final _events = <CaseEvent>[];
   final _serverSeqs = <EventId, int>{};
   final _deadLettered = <RejectedEvent>[];
@@ -43,7 +44,45 @@ final class InMemoryCaseEventStore
       for (final draft in drafts) draft.toEvent(deviceSeq: ++_deviceSeq),
     ];
     _events.addAll(events);
+    for (final (i, draft) in drafts.indexed) {
+      if (draft.mediaPath case final path?) {
+        _media[events[i].eventId] = (
+          path: path,
+          uploadUrl: null,
+          state: 'pending',
+        );
+      }
+    }
     return events;
+  }
+
+  // Insertion order is queue order.
+  final _media = <EventId, ({String path, Uri? uploadUrl, String state})>{};
+
+  @override
+  Future<List<PendingMedia>> pendingMedia({required int limit}) async => [
+    for (final MapEntry(key: id, value: m) in _media.entries)
+      if (m.state == 'pending')
+        PendingMedia(evidenceId: id, path: m.path, uploadUrl: m.uploadUrl),
+  ].take(limit).toList();
+
+  @override
+  Future<void> rememberUploadUrl(EventId evidenceId, Uri uploadUrl) async {
+    final m = _media[evidenceId]!;
+    _media[evidenceId] = (path: m.path, uploadUrl: uploadUrl, state: m.state);
+  }
+
+  @override
+  Future<void> markUploaded(EventId evidenceId) async =>
+      _setState(evidenceId, 'uploaded');
+
+  @override
+  Future<void> markMissing(EventId evidenceId) async =>
+      _setState(evidenceId, 'missing');
+
+  void _setState(EventId evidenceId, String state) {
+    final m = _media[evidenceId]!;
+    _media[evidenceId] = (path: m.path, uploadUrl: m.uploadUrl, state: state);
   }
 
   @override

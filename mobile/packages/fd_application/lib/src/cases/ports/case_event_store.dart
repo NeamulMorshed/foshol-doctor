@@ -12,6 +12,7 @@ final class EventDraft {
     required this.contentVersion,
     required this.payload,
     this.modelVersion,
+    this.mediaPath,
   });
 
   final EventId eventId;
@@ -23,6 +24,10 @@ final class EventDraft {
   final String contentVersion;
   final String? modelVersion;
   final CasePayload payload;
+
+  // A local file this event refers to (the photo of an evidence_added). The store queues
+  // it for upload in the same transaction as the event (decision P1a-9).
+  final String? mediaPath;
 
   // Adapters call this inside the transaction that allocates device_seq.
   CaseEvent toEvent({required int deviceSeq}) => CaseEvent.create(

@@ -11,4 +11,9 @@ void main() {
     final store = InMemoryCaseEventStore();
     return (store: store, outbox: store, pulled: store);
   });
+
+  mediaQueueContract('InMemoryCaseEventStore', () async {
+    final store = InMemoryCaseEventStore();
+    return (store: store, media: store);
+  });
 }

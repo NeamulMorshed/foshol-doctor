@@ -10,7 +10,7 @@ import 'fasol_database.dart';
 // commit together (plan §3.2). Rows keep the contract envelope as JSON; the columns
 // beside it exist only for lookups and ordering.
 final class DriftCaseEventStore
-    implements CaseEventStore, EventOutbox, PulledEventStore {
+    implements CaseEventStore, EventOutbox, PulledEventStore, MediaQueue {
   DriftCaseEventStore(this._db, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
@@ -52,7 +52,7 @@ final class DriftCaseEventStore
     var seq = await _lastDeviceSeq();
     final events = [for (final d in drafts) d.toEvent(deviceSeq: ++seq)];
     final enqueuedAt = _now().millisecondsSinceEpoch;
-    for (final event in events) {
+    for (final (i, event) in events.indexed) {
       await _db.customStatement(
         'INSERT INTO case_events (event_id, case_id, device_id, device_seq, envelope) '
         'VALUES (?, ?, ?, ?, ?)',
@@ -68,6 +68,12 @@ final class DriftCaseEventStore
         'INSERT INTO outbox (event_id, enqueued_at) VALUES (?, ?)',
         [event.eventId, enqueuedAt],
       );
+      if (drafts[i].mediaPath case final path?) {
+        await _db.customStatement(
+          'INSERT INTO media_uploads (evidence_id, path, enqueued_at) VALUES (?, ?, ?)',
+          [event.eventId, path, enqueuedAt],
+        );
+      }
     }
     await _db.customStatement(
       "INSERT INTO meta (key, value) VALUES ('device_seq', ?) "
@@ -205,4 +211,47 @@ final class DriftCaseEventStore
 
   static CaseEvent _decode(String envelope) =>
       CaseEvent.fromJson(jsonDecode(envelope) as Map<String, Object?>);
+
+  @override
+  Future<List<PendingMedia>> pendingMedia({required int limit}) async {
+    final rows = await _db
+        .customSelect(
+          "SELECT evidence_id, path, upload_url FROM media_uploads WHERE state = 'pending' "
+          'ORDER BY rowid LIMIT ?',
+          variables: [Variable.withInt(limit)],
+        )
+        .get();
+    return [
+      for (final row in rows)
+        PendingMedia(
+          evidenceId: EventId(row.read<String>('evidence_id')),
+          path: row.read<String>('path'),
+          uploadUrl: switch (row.readNullable<String>('upload_url')) {
+            final url? => Uri.parse(url),
+            null => null,
+          },
+        ),
+    ];
+  }
+
+  @override
+  Future<void> rememberUploadUrl(EventId evidenceId, Uri uploadUrl) =>
+      _db.customStatement(
+        'UPDATE media_uploads SET upload_url = ? WHERE evidence_id = ?',
+        ['$uploadUrl', evidenceId],
+      );
+
+  @override
+  Future<void> markUploaded(EventId evidenceId) =>
+      _setMediaState(evidenceId, 'uploaded');
+
+  @override
+  Future<void> markMissing(EventId evidenceId) =>
+      _setMediaState(evidenceId, 'missing');
+
+  Future<void> _setMediaState(EventId evidenceId, String state) =>
+      _db.customStatement(
+        'UPDATE media_uploads SET state = ? WHERE evidence_id = ?',
+        [state, evidenceId],
+      );
 }

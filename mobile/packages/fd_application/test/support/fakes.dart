@@ -56,3 +56,29 @@ final class FakePullGateway implements PullGateway {
     return pages.removeAt(0);
   }
 }
+
+// Creates an upload URL for new media, remembers what it uploaded, and can fail.
+final class FakeMediaGateway implements MediaGateway {
+  FakeMediaGateway({this.failAfter, this.missing = const {}});
+
+  // Throws SyncFailure (after creating the upload) once this many have uploaded.
+  final int? failAfter;
+  final Set<EventId> missing;
+  final uploaded = <EventId>[];
+
+  @override
+  Future<void> upload(
+    PendingMedia media, {
+    required Future<void> Function(Uri uploadUrl) onCreated,
+  }) async {
+    if (missing.contains(media.evidenceId))
+      throw MediaFileMissing(media.evidenceId);
+    if (media.uploadUrl == null) {
+      await onCreated(
+        Uri.parse('http://tus.test/v1/media/${media.evidenceId}'),
+      );
+    }
+    if (uploaded.length == failAfter) throw const SyncFailure('offline');
+    uploaded.add(media.evidenceId);
+  }
+}

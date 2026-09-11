@@ -16,7 +16,11 @@ const _leaf = EvidenceAdded(evidenceType: EvidenceType.leafCloseup);
 
 var _nextId = 0;
 
-EventDraft contractDraft(CaseId caseId, CasePayload payload) => EventDraft(
+EventDraft contractDraft(
+  CaseId caseId,
+  CasePayload payload, {
+  String? mediaPath,
+}) => EventDraft(
   eventId: EventId(
     '01920000-0000-7000-8000-${(++_nextId).toString().padLeft(12, '0')}',
   ),
@@ -28,6 +32,7 @@ EventDraft contractDraft(CaseId caseId, CasePayload payload) => EventDraft(
   contentVersion: 'fixture-rice@0.1.0',
   modelVersion: 'placeholder-0.1.0',
   payload: payload,
+  mediaPath: mediaPath,
 );
 
 // Every CaseEventStore + EventOutbox implementation must pass this, the in-memory

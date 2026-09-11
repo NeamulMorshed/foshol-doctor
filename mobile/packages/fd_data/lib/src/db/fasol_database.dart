@@ -57,6 +57,16 @@ final class FasolDatabase extends GeneratedDatabase {
       json       TEXT NOT NULL
     ) STRICT
     ''',
+    '''
+    CREATE TABLE media_uploads (
+      evidence_id TEXT PRIMARY KEY REFERENCES case_events (event_id),
+      path        TEXT NOT NULL,
+      upload_url  TEXT,
+      state       TEXT NOT NULL DEFAULT 'pending'
+                  CHECK (state IN ('pending', 'uploaded', 'missing')),
+      enqueued_at INTEGER NOT NULL
+    ) STRICT
+    ''',
   ];
 
   @override

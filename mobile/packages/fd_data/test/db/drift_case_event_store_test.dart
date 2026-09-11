@@ -26,6 +26,29 @@ void main() {
     return (store: store, outbox: store, pulled: store);
   }, dispose: () => pulledDb.close());
 
+  late FasolDatabase mediaDb;
+
+  mediaQueueContract('DriftCaseEventStore', () async {
+    mediaDb = FasolDatabase.memory();
+    final store = DriftCaseEventStore(mediaDb);
+    return (store: store, media: store);
+  }, dispose: () => mediaDb.close());
+
+  test('a failed append queues no media', () async {
+    final db = FasolDatabase.memory();
+    final store = DriftCaseEventStore(db);
+    final duplicate = contractDraft(
+      contractCaseA,
+      leaf,
+      mediaPath: '/files/1.jpg',
+    );
+
+    await expectLater(store.append([duplicate, duplicate]), throwsA(anything));
+
+    expect(await store.pendingMedia(limit: 10), isEmpty);
+    await db.close();
+  });
+
   group('on a file', () {
     late Directory dir;
     late File file;
