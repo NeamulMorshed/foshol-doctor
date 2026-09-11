@@ -1,9 +1,11 @@
 import 'package:fd_domain/fd_domain.dart';
 
 import '../../content/ports/agronomy_rules.dart';
+import '../../diagnosis/ports/model_registry.dart';
 import '../../shared/device_context.dart';
 import '../../shared/ports/clock.dart';
 import '../../shared/ports/id_generator.dart';
+import '../pinned_case.dart';
 import '../ports/case_event_store.dart';
 
 sealed class CaseOutcome {
@@ -32,6 +34,7 @@ final class HandleCaseCommand {
   const HandleCaseCommand({
     required this.store,
     required this.rules,
+    required this.models,
     required this.clock,
     required this.ids,
     required this.device,
@@ -40,6 +43,7 @@ final class HandleCaseCommand {
 
   final CaseEventStore store;
   final AgronomyRules rules;
+  final ModelRegistry models;
   final Clock clock;
   final IdGenerator ids;
   final DeviceContext device;
@@ -50,30 +54,27 @@ final class HandleCaseCommand {
     required ProfileId profileId,
     required CaseCommand command,
   }) async {
-    final history = await store.eventsFor(caseId);
-    // A case stays on the content pack it opened with (plan §3.2).
-    final contentVersion = history.isEmpty
-        ? rules.activeVersion
-        : history
-              .firstWhere((e) => e.type == CaseEventType.caseOpened)
-              .contentVersion;
-    final caseRules = await rules.forVersion(contentVersion);
-    if (caseRules == null) return ContentPackMissing(contentVersion);
+    final pinned = await PinnedCase.load(
+      store: store,
+      codec: codec,
+      caseId: caseId,
+      activeContentVersion: rules.activeVersion,
+      activeModelVersion: models.activeVersion,
+    );
+    final caseRules = await rules.forVersion(pinned.contentVersion);
+    if (caseRules == null) return ContentPackMissing(pinned.contentVersion);
 
-    final state = CaseDecider.replay(history.map(codec.decode));
-    return switch (CaseDecider.decide(command, state, caseRules)) {
+    return switch (CaseDecider.decide(command, pinned.state, caseRules)) {
       CaseRejected(:final reason) => CaseCommandRejected(reason),
       CaseAccepted(:final events) => CaseUpdated(
         await store.append([
           for (final payload in events)
-            EventDraft(
+            pinned.draft(
               eventId: ids.newEventId(),
               caseId: caseId,
               profileId: profileId,
-              organizationId: device.organizationId,
-              deviceId: device.deviceId,
+              device: device,
               deviceTime: clock.now(),
-              contentVersion: contentVersion,
               payload: payload,
             ),
         ]),

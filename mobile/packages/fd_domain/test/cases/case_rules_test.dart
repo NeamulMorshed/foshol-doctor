@@ -17,4 +17,14 @@ void main() {
   test('a negative cap is an error', () {
     expect(() => CaseRules(maxExtraAsks: -1), throwsArgumentError);
   });
+
+  test('without a pack setting, no evidence type is model-eligible', () {
+    expect(CaseRules().modelEligible, isEmpty);
+  });
+
+  test('carries the evidence types the pack marks model-eligible', () {
+    expect(CaseRules(modelEligible: {EvidenceType.leafCloseup}).modelEligible, {
+      EvidenceType.leafCloseup,
+    });
+  });
 }
