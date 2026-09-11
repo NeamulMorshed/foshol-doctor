@@ -1,11 +1,17 @@
 name: fd_content
-description: Content-pack runtime for Fasol Doctor (created empty in Phase 0; runtime lands in Phase 1).
+description: Content-pack runtime for Fasol Doctor. Built packs to domain rules and presentation copy (plan §3.1).
 version: 0.1.0
 publish_to: none
 resolution: workspace
 
 environment:
   sdk: ^3.11.0
+
+dependencies:
+  fd_application:
+    path: ../fd_application
+  fd_domain:
+    path: ../fd_domain
 
 dev_dependencies:
   lints: ^6.0.0

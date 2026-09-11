@@ -32,7 +32,7 @@ jobs:
           filters: |
             mobile: ['mobile/**', 'contracts/**', '.fvmrc', '.github/workflows/ci.yml']
             backend: ['backend/**', 'contracts/**', 'infra/db/**', '.github/workflows/ci.yml']
-            content: ['content/**', 'contracts/content-pack/**']
+            content: ['content/**', 'contracts/content-pack/**', 'mobile/packages/fd_content/test/fixtures/**']
             tooling: ['.github/**', 'scripts/**']
 
   mobile:
@@ -198,6 +198,10 @@ jobs:
       - run: uv run pytest
       - name: validate every pack (dev flavor)
         run: for p in packs/*/; do uv run fasol-content validate "$p" --flavor dev || exit 1; done
+      - name: the fd_content test fixture matches the fixture pack
+        run: |
+          uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/packages/fd_content/test/fixtures/baseline
+          git diff --exit-code -- ../mobile/packages/fd_content/test/fixtures
 
   tooling:
     needs: changes

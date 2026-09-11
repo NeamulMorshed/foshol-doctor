@@ -3,6 +3,7 @@ library;
 export 'src/cases/ports/case_event_store.dart';
 export 'src/cases/use_cases/handle_case_command.dart';
 export 'src/content/ports/agronomy_rules.dart';
+export 'src/content/ports/catalogue.dart';
 export 'src/diagnosis/ports/diagnosis_model.dart';
 export 'src/diagnosis/ports/model_registry.dart';
 export 'src/diagnosis/use_cases/diagnose_evidence.dart';

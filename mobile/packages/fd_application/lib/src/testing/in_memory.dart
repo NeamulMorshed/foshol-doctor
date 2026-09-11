@@ -2,6 +2,7 @@ import 'package:fd_domain/fd_domain.dart';
 
 import '../cases/ports/case_event_store.dart';
 import '../content/ports/agronomy_rules.dart';
+import '../content/ports/catalogue.dart';
 import '../diagnosis/ports/model_registry.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
@@ -156,6 +157,19 @@ final class FakeAgronomyRules implements AgronomyRules {
   @override
   Future<CaseRules?> forVersion(String contentVersion) async =>
       packs[contentVersion];
+}
+
+final class FakeCatalogue implements Catalogue {
+  FakeCatalogue(this.copy);
+
+  final PackCopy copy;
+
+  @override
+  String get activeVersion => copy.contentVersion;
+
+  @override
+  Future<PackCopy?> forVersion(String contentVersion) async =>
+      contentVersion == copy.contentVersion ? copy : null;
 }
 
 final class InMemoryModelRegistry implements ModelRegistry {
