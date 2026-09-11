@@ -105,3 +105,8 @@ async def test_a_profile_owned_by_another_device_is_forbidden(
 
     assert [(r.reason, r.retryable) for r in result.rejected] == [("forbidden", False)]
     assert uow.case_events.rows == {}
+
+
+async def test_ingest_holds_the_organisation_write_lock(ingest, uow, principal, make_record):
+    await ingest(principal, [make_record(1)])
+    assert uow.locks == 1

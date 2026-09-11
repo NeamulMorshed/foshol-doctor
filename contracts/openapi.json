@@ -195,6 +195,163 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "PullResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/PulledEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "minimum": 0.0,
+            "title": "Next Cursor",
+            "type": "integer"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "events",
+          "next_cursor",
+          "has_more",
+          "server_time"
+        ],
+        "title": "PullResponse",
+        "type": "object"
+      },
+      "PulledEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "content_version": {
+            "pattern": "^[a-z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "title": "Content Version",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_seq": {
+            "minimum": 1.0,
+            "title": "Device Seq",
+            "type": "integer"
+          },
+          "device_time": {
+            "title": "Device Time",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "payload_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Payload Sha256",
+            "type": "string"
+          },
+          "profile_id": {
+            "format": "uuid",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "server_seq": {
+            "minimum": 1.0,
+            "title": "Server Seq",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "case_opened",
+              "context_answered",
+              "evidence_added",
+              "quality_check_failed",
+              "inference_recorded",
+              "evidence_requested",
+              "evidence_skipped",
+              "incidence_recorded",
+              "diagnosis_presented",
+              "treatment_issued",
+              "action_taken",
+              "escalation_raised",
+              "visit_requested",
+              "voice_note_attached",
+              "dispute_raised",
+              "follow_up_scheduled",
+              "outcome_recorded",
+              "case_shared",
+              "case_closed",
+              "consent_granted",
+              "consent_withdrawn"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "case_id",
+          "profile_id",
+          "organization_id",
+          "device_id",
+          "device_seq",
+          "type",
+          "schema_version",
+          "device_time",
+          "content_version",
+          "payload",
+          "payload_sha256",
+          "server_seq",
+          "received_at"
+        ],
+        "title": "PulledEvent",
+        "type": "object"
+      },
       "PushRequest": {
         "additionalProperties": false,
         "properties": {
@@ -476,6 +633,112 @@
         "summary": "Enrol",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/sync/pull": {
+      "get": {
+        "operationId": "pull_v1_sync_pull_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Cursor",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-device-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Device-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-org-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Org-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pull",
+        "tags": [
+          "sync"
         ]
       }
     },

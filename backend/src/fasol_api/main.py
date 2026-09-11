@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from fasol_api.cases.api.sync_router import router as sync_router
 from fasol_api.cases.application.ingest_events import IngestEvents
+from fasol_api.cases.application.pull_events import PullEvents
 from fasol_api.cases.infrastructure.unit_of_work import SqlUnitOfWork
 from fasol_api.identity.api.device_router import router as device_router
 from fasol_api.identity.application.authenticate_device import AuthenticateDevice
@@ -45,6 +46,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # cases reaches identity only through its own ProfileAccess port (amendment-01 rev 2 §4.1).
     profiles = ProfileMemberships(uow_factory=identity_uow)
     app.state.ingest_events = IngestEvents(
+        uow_factory=lambda organization_id: SqlUnitOfWork(session_factory, organization_id),
+        profiles=profiles,
+    )
+    app.state.pull_events = PullEvents(
         uow_factory=lambda organization_id: SqlUnitOfWork(session_factory, organization_id),
         profiles=profiles,
     )

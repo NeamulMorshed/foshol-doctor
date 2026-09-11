@@ -46,6 +46,7 @@ class IngestEvents:
         result = IngestResult()
         allowed = await self._allowed_profiles(principal, events)
         async with self._uow_factory(principal.organization_id) as uow:
+            await uow.lock_organisation()
             for event in events:
                 await _ingest_one(uow, principal, event, allowed, result)
         return result

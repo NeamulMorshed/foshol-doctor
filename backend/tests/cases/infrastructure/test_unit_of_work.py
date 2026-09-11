@@ -112,3 +112,19 @@ async def test_a_failed_unit_of_work_keeps_neither_events_nor_outbox_rows(
             raise RuntimeError("boom")
     assert await case_event_count(session_factory, principal.organization_id) == 0
     assert await outbox_rows(worker_factory, principal.organization_id) == []
+
+
+async def test_the_ingest_lock_blocks_a_second_writer_in_the_same_organisation(
+    session_factory, principal
+):
+    org = str(principal.organization_id)
+    async with SqlUnitOfWork(session_factory, principal.organization_id) as uow:
+        await uow.lock_organisation()
+        async with session_factory() as other, other.begin():
+            acquired = (
+                await other.execute(
+                    text("SELECT pg_try_advisory_xact_lock(hashtextextended(:org, 0))"),
+                    {"org": org},
+                )
+            ).scalar_one()
+    assert acquired is False
