@@ -13,18 +13,27 @@ def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
     pack = _load(pack_dir / "pack.yaml")
     problems = {p.stem: _load(p) for p in sorted((pack_dir / "problems").glob("*.yaml"))}
     treatments = {t.stem: _load(t) for t in sorted((pack_dir / "treatments").glob("*.yaml"))}
+    policy, policy_error = _load_optional(
+        pack_dir / "rules" / "evidence_policy.yaml", "rules/evidence_policy.yaml"
+    )
+    locations, locations_error = _load_optional(pack_dir / "locations.yaml", "locations.yaml")
 
     errors = _schema_errors("pack", pack, "pack.yaml")
     for name, doc in problems.items():
         errors += _schema_errors("problem", doc, f"problems/{name}.yaml")
     for name, doc in treatments.items():
         errors += _schema_errors("treatment", doc, f"treatments/{name}.yaml")
+    errors += [error for error in (policy_error, locations_error) if error]
+    if policy is not None:
+        errors += _schema_errors("evidence-policy", policy, "rules/evidence_policy.yaml")
+    if locations is not None:
+        errors += _schema_errors("locations", locations, "locations.yaml")
     if errors:
         return errors
 
     errors += _check_problems(pack, problems, treatments)
     errors += _check_treatments(pack, treatments, flavor)
-    keys = _referenced_keys(problems, treatments)
+    keys = _referenced_keys(problems, treatments, locations)
     errors += _check_strings_and_audio(pack_dir, pack, keys, flavor)
     return errors
 
@@ -130,7 +139,7 @@ def _check_strings_and_audio(pack_dir: Path, pack: dict, keys: set[str], flavor:
     return errors
 
 
-def _referenced_keys(problems: dict, treatments: dict) -> set[str]:
+def _referenced_keys(problems: dict, treatments: dict, locations: dict) -> set[str]:
     keys: set[str] = set()
     for problem in problems.values():
         keys.add(problem["name_key"])
@@ -140,4 +149,11 @@ def _referenced_keys(problems: dict, treatments: dict) -> set[str]:
         keys.update(step["key"] for step in treatment["steps"])
         keys.update(treatment["do_not_keys"])
         keys.update(treatment.get("safety_keys", []))
+        if "act_within_key" in treatment:
+            keys.add(treatment["act_within_key"])
+    for district in locations["districts"]:
+        keys.add(district["name_key"])
+        for upazila in district["upazilas"]:
+            keys.add(upazila["name_key"])
+            keys.update(union["name_key"] for union in upazila["unions"])
     return keys

@@ -1,0 +1,2 @@
+model_eligible: [leaf_closeup, lesion_margin]
+max_extra_asks: 3

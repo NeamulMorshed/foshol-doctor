@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:content-pack:v1:evidence-policy",
+  "title": "Evidence policy (rules/evidence_policy.yaml), v1",
+  "description": "Confusion pairs and example images join in Phase 2 as an additive change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model_eligible", "max_extra_asks"],
+  "properties": {
+    "model_eligible": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "enum": [
+          "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+          "stem_base", "field_wide", "incidence_plant"
+        ]
+      }
+    },
+    "max_extra_asks": { "type": "integer", "minimum": 0, "maximum": 3 }
+  }
+}

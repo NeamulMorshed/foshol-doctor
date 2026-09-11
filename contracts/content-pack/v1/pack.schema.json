@@ -17,6 +17,7 @@
     "problem_ids": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[a-z_]+$" }
-    }
+    },
+    "call_centre": { "type": "string", "pattern": "^[0-9]{3,15}$" }
   }
 }

@@ -1,4 +1,4 @@
-.PHONY: doctor up down roles migrate api enrolment-code worker buckets
+.PHONY: doctor up down roles migrate api enrolment-code worker buckets pack
 
 doctor:
 	@./scripts/doctor.sh
@@ -28,3 +28,8 @@ enrolment-code:
 
 worker:
 	cd backend && uv run arq fasol_api.worker.WorkerSettings
+
+# The runtime pack the app bundles (phase-1b decision P1b-4). Gitignored: rebuild it after
+# any change under content/packs/.
+pack:
+	cd content && uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/apps/farmer_app/assets/packs/baseline

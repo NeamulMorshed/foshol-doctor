@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:content-pack:v1:locations",
+  "title": "Pilot locations (locations.yaml), v1",
+  "description": "Union-level only (PRD §20). Carried by the pack until the Phase 2 directory module owns it (phase-1b decision P1b-6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["districts"],
+  "properties": {
+    "districts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/district" } }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "union": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name_key"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "name_key": { "$ref": "#/$defs/key" } }
+    },
+    "upazila": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name_key", "unions"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name_key": { "$ref": "#/$defs/key" },
+        "unions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/union" } }
+      }
+    },
+    "district": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name_key", "upazilas"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name_key": { "$ref": "#/$defs/key" },
+        "upazilas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/upazila" } }
+      }
+    }
+  }
+}

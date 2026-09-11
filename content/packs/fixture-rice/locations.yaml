@@ -1,0 +1,12 @@
+# Fixture geography until A1 names the pilot unions (phase-1b decision P1b-6).
+districts:
+  - id: fixture-district
+    name_key: loc.fixture_district
+    upazilas:
+      - id: fixture-upazila
+        name_key: loc.fixture_upazila
+        unions:
+          - id: fixture-union-1
+            name_key: loc.fixture_union_1
+          - id: fixture-union-2
+            name_key: loc.fixture_union_2

@@ -70,3 +70,49 @@ def test_treatment_without_a_do_not_warning_fails(pack):
         e.startswith("treatments/blb_standard.yaml: do_not_keys:")
         for e in validate_pack(pack, "dev")
     )
+
+
+def test_missing_evidence_policy_fails(pack):
+    (pack / "rules" / "evidence_policy.yaml").unlink()
+    assert "rules/evidence_policy.yaml: missing file" in validate_pack(pack, "dev")
+
+
+def test_evidence_policy_cannot_raise_the_farmer_ask_cap(pack):
+    edit(pack / "rules" / "evidence_policy.yaml", lambda d: d.update(max_extra_asks=4))
+    assert any(
+        e.startswith("rules/evidence_policy.yaml: max_extra_asks:")
+        for e in validate_pack(pack, "dev")
+    )
+
+
+def test_evidence_policy_names_real_evidence_types(pack):
+    edit(pack / "rules" / "evidence_policy.yaml", lambda d: d.update(model_eligible=["selfie"]))
+    assert any(
+        e.startswith("rules/evidence_policy.yaml: model_eligible.0:")
+        for e in validate_pack(pack, "dev")
+    )
+
+
+def test_missing_locations_fails(pack):
+    (pack / "locations.yaml").unlink()
+    assert "locations.yaml: missing file" in validate_pack(pack, "dev")
+
+
+def test_location_names_need_text(pack):
+    edit(pack / "strings" / "bn.yaml", lambda d: d.pop("loc.fixture_union_1"))
+    assert "strings/bn.yaml: missing text for loc.fixture_union_1" in validate_pack(pack, "dev")
+
+
+def test_act_within_line_needs_audio(pack):
+    edit(pack / "audio.lock", lambda d: d["bn"].pop("treatment.blb.act_within"))
+    assert "audio.lock: missing bn audio for treatment.blb.act_within" in validate_pack(pack, "dev")
+
+
+def test_call_centre_is_digits_only(pack):
+    edit(pack / "pack.yaml", lambda d: d.update(call_centre="16-123"))
+    assert any(e.startswith("pack.yaml: call_centre:") for e in validate_pack(pack, "dev"))
+
+
+def test_every_ui_string_needs_audio(pack):
+    edit(pack / "audio.lock", lambda d: d["bn"].pop("ui.home.diagnose_now"))
+    assert "audio.lock: missing bn audio for ui.home.diagnose_now" in validate_pack(pack, "dev")
