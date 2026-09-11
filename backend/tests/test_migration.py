@@ -62,3 +62,16 @@ async def test_identity_tables_force_row_level_security(owner_engine, table):
             )
         ).one()
     assert tuple(row) == (True, True)
+
+
+async def test_the_consent_ledger_forces_row_level_security(owner_engine):
+    async with owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid = 'consent.ledger'::regclass"
+                )
+            )
+        ).one()
+    assert tuple(row) == (True, True)

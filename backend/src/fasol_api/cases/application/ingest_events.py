@@ -10,7 +10,7 @@ from fasol_api.shared.messaging.events import IntegrationEvent
 
 EVENT_ACCEPTED = "cases.event_accepted"
 
-RejectReason = Literal["conflict", "seq_conflict", "forbidden"]
+RejectReason = Literal["conflict", "seq_conflict", "forbidden", "invalid"]
 
 
 @dataclass(frozen=True)
@@ -75,6 +75,10 @@ async def _ingest_one(
 ) -> None:
     if not event.pushed_by(principal) or event.profile_id not in allowed:
         result.rejected.append(RejectedEvent(event.event_id, "forbidden"))
+        return
+
+    if not event.is_well_formed():
+        result.rejected.append(RejectedEvent(event.event_id, "invalid"))
         return
 
     server_seq = await uow.case_events.insert(event)

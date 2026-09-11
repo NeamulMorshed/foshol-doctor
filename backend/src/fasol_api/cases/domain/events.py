@@ -30,3 +30,7 @@ class CaseEventRecord:
             self.organization_id == principal.organization_id
             and self.device_id == principal.device_id
         )
+
+    def is_well_formed(self) -> bool:
+        # Consent events form one stream per profile (contracts/README.md).
+        return not self.type.startswith("consent_") or self.case_id == self.profile_id

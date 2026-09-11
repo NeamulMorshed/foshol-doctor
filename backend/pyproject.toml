@@ -62,8 +62,8 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Rich modules: api | infrastructure -> application -> domain"
 type = "layers"
-# Add each rich module (escalation, consent, aggregation) when it is created.
-containers = ["fasol_api.cases", "fasol_api.identity"]
+# Add each rich module (escalation, aggregation) when it is created.
+containers = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent"]
 layers = ["(api) | (infrastructure)", "(application)", "(domain)"]
 
 [[tool.importlinter.contracts]]
@@ -86,11 +86,11 @@ name = "shared never imports a module or the composition root"
 type = "forbidden"
 source_modules = ["fasol_api.shared"]
 # Add each new module here when it is created.
-forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.main", "fasol_api.admin_cli", "fasol_api.worker"]
+forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent", "fasol_api.main", "fasol_api.admin_cli", "fasol_api.worker"]
 
 [[tool.importlinter.contracts]]
 name = "Modules are independent; they cross only through the auth dependency and ports wired in main"
 type = "independence"
 # Add each new module here when it is created.
-modules = ["fasol_api.cases", "fasol_api.identity"]
+modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent"]
 ignore_imports = ["fasol_api.cases.api.sync_router -> fasol_api.identity.api.device_context"]

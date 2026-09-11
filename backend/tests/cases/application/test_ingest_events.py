@@ -110,3 +110,13 @@ async def test_a_profile_owned_by_another_device_is_forbidden(
 async def test_ingest_holds_the_organisation_write_lock(ingest, uow, principal, make_record):
     await ingest(principal, [make_record(1)])
     assert uow.locks == 1
+
+
+async def test_a_consent_event_outside_its_profile_stream_is_invalid(
+    ingest, principal, make_record
+):
+    record = replace(make_record(1), type="consent_withdrawn", payload={})
+
+    result = await ingest(principal, [record])
+
+    assert [(r.reason, r.retryable) for r in result.rejected] == [("invalid", False)]

@@ -6,9 +6,11 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from fasol_api.cases.api.sync_router import router as sync_router
-from fasol_api.cases.application.ingest_events import IngestEvents
+from fasol_api.cases.application.ingest_events import EVENT_ACCEPTED, IngestEvents
 from fasol_api.cases.application.pull_events import PullEvents
 from fasol_api.cases.infrastructure.unit_of_work import SqlUnitOfWork
+from fasol_api.consent.application.record_consent_event import RecordConsentEvent
+from fasol_api.consent.infrastructure.unit_of_work import SqlConsentUnitOfWork
 from fasol_api.identity.api.device_router import router as device_router
 from fasol_api.identity.application.authenticate_device import AuthenticateDevice
 from fasol_api.identity.application.enrol_device import EnrolDevice
@@ -32,7 +34,10 @@ def build_subscribers(
 
     The worker runs them; each opens its own org_session through session_factory.
     """
-    return {}
+    record_consent = RecordConsentEvent(
+        uow_factory=lambda organization_id: SqlConsentUnitOfWork(session_factory, organization_id)
+    )
+    return {EVENT_ACCEPTED: [record_consent]}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
