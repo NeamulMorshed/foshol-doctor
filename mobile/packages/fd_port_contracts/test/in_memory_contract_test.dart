@@ -1,0 +1,9 @@
+import 'package:fd_application/testing.dart';
+import 'package:fd_port_contracts/fd_port_contracts.dart';
+
+void main() {
+  caseEventStoreContract('InMemoryCaseEventStore', () async {
+    final store = InMemoryCaseEventStore();
+    return (store: store, outbox: store);
+  });
+}

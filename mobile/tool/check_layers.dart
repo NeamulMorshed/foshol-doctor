@@ -13,6 +13,8 @@ const adapters = {
 };
 const presentation = {'fd_farmer_ui', 'fd_ui_kit'};
 const apps = {'farmer_app'};
+// Contract suites depend on package:test; nothing may ship them (amendment-01 rev 2 §5).
+const testOnly = {'fd_port_contracts'};
 const forbiddenInPure = [
   'dart:io',
   'dart:isolate',
@@ -61,6 +63,9 @@ List<String> checkLayers(Iterable<PackageSpec> packages) {
     }
     if (p.name == 'fd_ui_kit' && p.dependencies.contains('fd_application')) {
       violations.add('fd_ui_kit depends on fd_application');
+    }
+    for (final dep in p.dependencies.intersection(testOnly)) {
+      violations.add('${p.name} depends on test-only $dep');
     }
     for (final dep in p.dependencies.intersection(apps)) {
       violations.add('${p.name} depends on app $dep');

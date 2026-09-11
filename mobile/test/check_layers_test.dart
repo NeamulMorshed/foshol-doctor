@@ -20,10 +20,11 @@ PackageSpec pkg(
 final intended = [
   pkg('fd_domain', deps: {'crypto'}, devDeps: {'lints', 'test'}),
   pkg('fd_application', deps: {'fd_domain'}, devDeps: {'lints', 'test'}),
+  pkg('fd_port_contracts', deps: {'fd_application', 'fd_domain', 'test'}),
   pkg(
     'fd_data',
     deps: {'fd_domain', 'fd_application', 'http'},
-    devDeps: {'fd_inference', 'test'},
+    devDeps: {'fd_inference', 'fd_port_contracts', 'test'},
   ),
   pkg('fd_inference', deps: {'fd_domain', 'fd_application'}),
   pkg('fd_content', deps: {'fd_domain', 'fd_application'}),
@@ -133,6 +134,21 @@ void main() {
       contains('fd_content depends on app farmer_app'),
     ]);
   });
+
+  test(
+    'fd_port_contracts is test-only: a runtime dependency is a violation',
+    () {
+      expect(
+        checkLayers([
+          pkg(
+            'fd_data',
+            deps: {'fd_domain', 'fd_application', 'fd_port_contracts'},
+          ),
+        ]),
+        ['fd_data depends on test-only fd_port_contracts'],
+      );
+    },
+  );
 
   test('the real workspace passes', () {
     expect(checkLayers(loadWorkspace(Directory.current)), isEmpty);
