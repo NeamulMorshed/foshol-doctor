@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:consent_granted",
+  "title": "consent_granted payload, v1",
+  "description": "case_id equals profile_id: one consent stream per farmer profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["consent_text_version"],
+  "properties": {
+    "consent_text_version": { "type": "string", "minLength": 1, "maxLength": 64 }
+  }
+}

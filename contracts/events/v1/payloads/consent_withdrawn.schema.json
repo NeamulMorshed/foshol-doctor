@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:consent_withdrawn",
+  "title": "consent_withdrawn payload, v1",
+  "description": "case_id equals profile_id. Final for the profile: a later grant never undoes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "maxProperties": 0
+}
