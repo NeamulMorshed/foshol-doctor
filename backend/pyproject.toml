@@ -17,6 +17,9 @@ dependencies = [
     "uvicorn[standard]>=0.52.4",
 ]
 
+[project.scripts]
+fasol-openapi = "fasol_api.openapi_export:main"
+
 [build-system]
 requires = ["uv_build>=0.11.14,<0.12.0"]
 build-backend = "uv_build"
@@ -56,9 +59,9 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Rich modules: api | infrastructure -> application -> domain"
 type = "layers"
-# Add each rich module (escalation, consent, aggregation, identity) when it is created.
-containers = ["fasol_api.cases"]
-layers = ["(api) | (infrastructure)", "(application)", "domain"]
+# Add each rich module (escalation, consent, aggregation) when it is created.
+containers = ["fasol_api.cases", "fasol_api.identity"]
+layers = ["(api) | (infrastructure)", "(application)", "(domain)"]
 
 [[tool.importlinter.contracts]]
 name = "Domain and application layers stay framework-free"
@@ -80,4 +83,4 @@ name = "shared never imports a module or the composition root"
 type = "forbidden"
 source_modules = ["fasol_api.shared"]
 # Add each new module here when it is created.
-forbidden_modules = ["fasol_api.cases", "fasol_api.main"]
+forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.main"]

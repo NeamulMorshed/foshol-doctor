@@ -245,6 +245,7 @@ Built in **Task 5**, because Task 5 creates the ingest transaction that writes t
 - **Table** `messaging.outbox`: `id bigint identity`, `organization_id uuid`, `topic text`, `payload jsonb`, `occurred_at timestamptz`, `dispatched_at timestamptz null`. Forced RLS on `organization_id`, the same as `cases.case_events`.
 - **Write.** A use case records integration events through a `UnitOfWork` port. The SQL adapter inserts them in the **same transaction** as the change that caused them. No event is published for a rolled-back change, and none is lost for a committed one.
 - **Dispatch.** An arq job reads undispatched rows in `id` order, calls the subscribers registered in `main.py`, and marks each row dispatched. It runs as a separate `fasol_worker` role with its own RLS policy on `messaging.outbox` only. Each subscriber opens its own `org_session` for the row's organisation.
+  - *As built in Task 5:* the dispatcher is the plain function `dispatch_pending` in `shared/messaging/dispatcher.py`, which handles one transaction per row. The arq job that calls it is added in Phase 1, together with the worker process.
 - **Delivery is at least once.** Subscribers are idempotent, keyed by the outbox `id`.
 - **Payload privacy.** Payloads carry identifiers and versions only, never farmer personal data, voice or images.
 - **Phase 0 scope.** Task 5 ships the table, the port, the SQL adapter and the dispatcher with a test subscriber. The first real subscribers arrive with escalation and consent (Phases 1–2).
@@ -272,7 +273,7 @@ Rules that aren't checked get broken. Task 11 adds an `architecture` job to `ci.
   - a *forbidden* contract so no `domain` or `application` layer imports FastAPI, SQLAlchemy or pydantic;
   - a *forbidden* contract so `shared` never imports a module;
   - a *layers* contract over every simple module (`api` → `service` → `repository`), added with the first simple module;
-  - an *independence* contract between modules, with `application` public APIs and `shared.messaging` as the only allowed crossings, added with the second module.
+  - an *independence* contract between modules, added with the second module. The allowed crossings are `application` public APIs, `shared.messaging`, and `identity.api.device_context`. That last one is the auth dependency every router uses; since Task 5, `cases.api` imports it.
 - **Dart.** Package dependencies already make most violations compile errors (§3.8). `mobile/tool/check_layers.dart`, added in Task 6b, checks what pubspec can't:
   - `fd_domain` and `fd_application` depend only on the allowlist (plus `fd_domain` for `fd_application`);
   - no file under their `lib/` imports `dart:io`, `dart:isolate`, `dart:ui`, `package:flutter` or an adapter package;

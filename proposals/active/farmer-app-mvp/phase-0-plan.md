@@ -1288,6 +1288,22 @@ git commit -m "feat(contracts): freeze v1 event envelope, inference result and s
 > - **Checks.** `uv run lint-imports` must stay green. Add `fasol_api.identity` to the rich-module `containers` and to the `shared` forbidden list in `pyproject.toml`.
 >
 > The interface names below keep their meaning. Update their module paths when executing.
+>
+> **Status (2026-09-10): Steps 1–21 done and verified on branch `feat/t5-sync-push`; not committed (Step 22 waits for the owner).** How the amended layout came out:
+> - **`DeviceContext`** lives in `shared/domain/principal.py`, not in `identity`. The cases use case receives it, and an application layer must not import another module's `api`. `identity/api/device_context.py` holds the FastAPI dependency, and `cases/api/sync_router.py` imports it. That is the one crossing from `cases` into `identity`.
+> - **Ingest.** `ingest` is now `IngestEvents` in `cases/application/ingest_events.py`. It sits behind the `UnitOfWork` and `CaseEventRepository` ports in `cases/application/ports.py`. `SqlUnitOfWork` and `SqlCaseEventRepository` hold Step 11's SQL. The schemas and router live in `cases/api/`, and `main.py` wires the use case.
+> - **Outbox.** Migration `0002_outbox.py` adds `messaging.outbox` with forced row-level security:
+>   - `fasol_app` may only insert rows for its own organisation, and can't read the table;
+>   - `fasol_worker` reads every row and marks it dispatched.
+>
+>   Each newly accepted event writes one `cases.event_accepted` row in the same transaction, carrying identifiers, type and `server_seq` only. `dispatch_pending` in `shared/messaging/dispatcher.py` delivers rows in id order, one transaction per row, at least once.
+> - **`arq` isn't added yet.** The arq job that calls `dispatch_pending` arrives with the worker process in Phase 1.
+> - **Roles.** `infra/db/init/01-roles.sql` is now idempotent and adds `fasol_worker`. `make migrate` runs the new `make roles` first, so an existing local database gets the role without a reset.
+> - **Results.**
+>   - 86 backend tests pass: 29 from before and 57 new. The new ones include use-case tests against in-memory fakes, outbox and dispatcher integration tests, and the plan's service and router tests run through the real adapters.
+>   - `ruff` is clean, and `lint-imports` keeps all 3 contracts with `identity` added.
+>   - The Alembic round trip works: downgrade one step, then upgrade.
+>   - `contracts/openapi.json` is generated.
 
 **Files:**
 - Create:

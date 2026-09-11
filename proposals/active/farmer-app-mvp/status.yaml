@@ -46,7 +46,8 @@ phase0_tasks:
   t6_dart_workspace_events: done  # fd_domain 13 tests + Python ordering 2; dart format applied (3.11 tall style)
   t6b_clean_architecture: done    # amendment-01 rev 2; fd_domain 48, fd_application 5, check_layers 11, backend 29; lint-imports 3/3 kept; flutter analyze clean; branch feat/t6b-clean-architecture pushed, PR #1 (also carries T1-T6)
   t7_decision_policy: done        # fd_domain 66 (48 + 18); EvidenceType retypes payloads and commands; 1f249c2 on feat/t7-decision-policy, PR #2 (stacked on PR #1)
-  t8_inference: done              # fd_inference 10; DiagnosisModel + ModelInput in fd_application; ModelRegistry moved to T10; branch feat/t8-inference (stacked on PR #2); NOT committed
+  t8_inference: done              # fd_inference 10; DiagnosisModel + ModelInput in fd_application; ModelRegistry moved to T10; cfe7b66 on feat/t8-inference, PR #3 (stacked on PR #2)
+  t5_sync_push: done              # backend 86 (29 + 57); layered cases/identity, IngestEvents + UnitOfWork, messaging.outbox (0002) + dispatcher, fasol_worker role; arq deferred to Phase 1; branch feat/t5-sync-push (stacked on PR #3); NOT committed
 local_env_note: "Homebrew postgresql@16 stopped to free :5432 for Docker; restore with `brew services start postgresql@16`"
 amendments:
   amendment-01-clean-architecture:     # this folder
@@ -55,4 +56,4 @@ amendments:
     approved_on: 2026-09-10            # owner, in conversation: "do all of these one by one" (recommended defaults accepted)
     follow_ups: [plan-md-rev-3, task-6b, adr-0010-in-t12, codeowners-rows-in-t13]
     t6b_clean_architecture: done
-next: "PR #1 (T1-T6b) and PR #2 (T7) await review. T8 done on feat/t8-inference, awaiting the owner's commit decision. Then T5 (backend track) or T9 (content tooling); T10 needs T5 and T8. T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
+next: "PRs #1 (T1-T6b), #2 (T7) and #3 (T8) await review. T5 done on feat/t5-sync-push, awaiting the owner's commit decision. Then T9 (content tooling) or T10 (Phase 0 exit test; T5 and T8 are done). T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
