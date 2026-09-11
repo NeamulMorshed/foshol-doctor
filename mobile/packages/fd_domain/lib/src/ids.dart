@@ -8,3 +8,5 @@ extension type const ProfileId(String value) implements String {}
 extension type const OrganizationId(String value) implements String {}
 
 extension type const DeviceId(String value) implements String {}
+
+extension type const FieldId(String value) implements String {}

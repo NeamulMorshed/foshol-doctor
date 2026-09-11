@@ -1,4 +1,7 @@
+import '../decision/inference_result.dart';
 import '../evidence/evidence.dart';
+import '../ids.dart';
+import '../treatment/treatment.dart';
 import 'case_event_type.dart';
 
 sealed class CasePayload {
@@ -10,31 +13,50 @@ sealed class CasePayload {
 }
 
 final class CaseOpened extends CasePayload {
-  const CaseOpened({required this.cropId, required this.unionId});
+  const CaseOpened({required this.cropId, required this.unionId, this.fieldId});
 
   factory CaseOpened.fromJson(Map<String, Object?> json) => CaseOpened(
     cropId: _string(json, 'crop_id'),
     unionId: _string(json, 'union_id'),
+    fieldId: switch (json['field_id']) {
+      null => null,
+      final String id => FieldId(id),
+      _ => throw const FormatException(
+        'payload field "field_id" must be a string',
+      ),
+    },
   );
 
   final String cropId;
   final String unionId;
 
+  // The device-local field record (decision P1b-9). Left out of the payload when null,
+  // so Phase 0 and 1a events keep their hashes.
+  final FieldId? fieldId;
+
   @override
   CaseEventType get type => CaseEventType.caseOpened;
 
   @override
-  Map<String, Object?> toJson() => {'crop_id': cropId, 'union_id': unionId};
+  Map<String, Object?> toJson() => {
+    'crop_id': cropId,
+    'union_id': unionId,
+    if (fieldId case final id?) 'field_id': id,
+  };
 
   @override
   bool operator ==(Object other) =>
-      other is CaseOpened && other.cropId == cropId && other.unionId == unionId;
+      other is CaseOpened &&
+      other.cropId == cropId &&
+      other.unionId == unionId &&
+      other.fieldId == fieldId;
 
   @override
-  int get hashCode => Object.hash(cropId, unionId);
+  int get hashCode => Object.hash(cropId, unionId, fieldId);
 
   @override
-  String toString() => 'CaseOpened(cropId: $cropId, unionId: $unionId)';
+  String toString() =>
+      'CaseOpened(cropId: $cropId, unionId: $unionId, fieldId: $fieldId)';
 }
 
 final class EvidenceAdded extends CasePayload {
@@ -173,7 +195,167 @@ final class ConsentWithdrawn extends CasePayload {
   String toString() => 'ConsentWithdrawn()';
 }
 
+// A photo the farmer kept after it failed the quality check (flows §5.2, "use anyway").
+final class QualityCheckFailed extends CasePayload {
+  QualityCheckFailed({
+    required this.evidenceType,
+    required List<QualityProblem> reasons,
+  }) : reasons = List.unmodifiable(reasons) {
+    if (reasons.isEmpty) {
+      throw ArgumentError.value(reasons, 'reasons', 'must not be empty');
+    }
+  }
+
+  factory QualityCheckFailed.fromJson(Map<String, Object?> json) =>
+      QualityCheckFailed(
+        evidenceType: EvidenceType.fromWire(_string(json, 'evidence_type')),
+        reasons: [
+          for (final r in _strings(json, 'reasons')) QualityProblem.fromWire(r),
+        ],
+      );
+
+  final EvidenceType evidenceType;
+  final List<QualityProblem> reasons;
+
+  @override
+  CaseEventType get type => CaseEventType.qualityCheckFailed;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'evidence_type': evidenceType.wire,
+    'reasons': [for (final r in reasons) r.wire],
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is QualityCheckFailed &&
+      other.evidenceType == evidenceType &&
+      _sameList(other.reasons, reasons);
+
+  @override
+  int get hashCode => Object.hash(evidenceType, Object.hashAll(reasons));
+
+  @override
+  String toString() => 'QualityCheckFailed($evidenceType, $reasons)';
+}
+
+// What the farmer was shown.
+final class DiagnosisPresented extends CasePayload {
+  const DiagnosisPresented({required this.problemId, required this.band});
+
+  factory DiagnosisPresented.fromJson(Map<String, Object?> json) =>
+      DiagnosisPresented(
+        problemId: switch (json['problem_id']) {
+          null => null,
+          final String id => id,
+          _ => throw const FormatException(
+            'payload field "problem_id" must be a string or null',
+          ),
+        },
+        band: ConfidenceBand.fromWire(_string(json, 'band')),
+      );
+
+  // Null when the app abstained: the farmer heard "not sure", never a ranked list
+  // (PRD §10.6).
+  final String? problemId;
+  final ConfidenceBand band;
+
+  @override
+  CaseEventType get type => CaseEventType.diagnosisPresented;
+
+  @override
+  Map<String, Object?> toJson() => {'problem_id': problemId, 'band': band.wire};
+
+  @override
+  bool operator ==(Object other) =>
+      other is DiagnosisPresented &&
+      other.problemId == problemId &&
+      other.band == band;
+
+  @override
+  int get hashCode => Object.hash(problemId, band);
+
+  @override
+  String toString() => 'DiagnosisPresented($problemId, ${band.wire})';
+}
+
+final class TreatmentIssued extends CasePayload {
+  const TreatmentIssued(this.treatment);
+
+  factory TreatmentIssued.fromJson(Map<String, Object?> json) =>
+      TreatmentIssued(TreatmentTemplate.fromJson(json));
+
+  final TreatmentTemplate treatment;
+
+  @override
+  CaseEventType get type => CaseEventType.treatmentIssued;
+
+  @override
+  Map<String, Object?> toJson() => treatment.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      other is TreatmentIssued && other.treatment == treatment;
+
+  @override
+  int get hashCode => treatment.hashCode;
+
+  @override
+  String toString() => 'TreatmentIssued($treatment)';
+}
+
+// The farmer tapped "done" on a treatment step (PRD §6 feature 11).
+final class ActionTaken extends CasePayload {
+  const ActionTaken({required this.treatmentId, required this.stepKey});
+
+  factory ActionTaken.fromJson(Map<String, Object?> json) => ActionTaken(
+    treatmentId: _string(json, 'treatment_id'),
+    stepKey: _string(json, 'step_key'),
+  );
+
+  final String treatmentId;
+  final String stepKey;
+
+  @override
+  CaseEventType get type => CaseEventType.actionTaken;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'treatment_id': treatmentId,
+    'step_key': stepKey,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ActionTaken &&
+      other.treatmentId == treatmentId &&
+      other.stepKey == stepKey;
+
+  @override
+  int get hashCode => Object.hash(treatmentId, stepKey);
+
+  @override
+  String toString() => 'ActionTaken($treatmentId, $stepKey)';
+}
+
 String _string(Map<String, Object?> json, String key) => switch (json[key]) {
   final String value => value,
   _ => throw FormatException('payload field "$key" must be a string'),
 };
+
+List<String> _strings(Map<String, Object?> json, String key) =>
+    switch (json[key]) {
+      final List<Object?> list when list.every((e) => e is String) =>
+        list.cast<String>(),
+      _ => throw FormatException(
+        'payload field "$key" must be a list of strings',
+      ),
+    };
+
+bool _sameList<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

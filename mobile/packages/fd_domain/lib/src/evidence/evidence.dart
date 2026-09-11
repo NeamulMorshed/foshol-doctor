@@ -17,6 +17,22 @@ enum EvidenceType {
   );
 }
 
+// Why a kept photo failed the quality check (flows §5.2).
+enum QualityProblem {
+  blurry('blurry'),
+  tooDark('too_dark'),
+  glare('glare');
+
+  const QualityProblem(this.wire);
+
+  final String wire;
+
+  static QualityProblem fromWire(String wire) => values.firstWhere(
+    (problem) => problem.wire == wire,
+    orElse: () => throw FormatException('unknown quality problem: $wire'),
+  );
+}
+
 final class ModelScores {
   const ModelScores({
     required this.modelVersion,

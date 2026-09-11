@@ -7,6 +7,11 @@ enum ConfidenceBand {
   const ConfidenceBand(this.wire);
 
   final String wire;
+
+  static ConfidenceBand fromWire(String wire) => values.firstWhere(
+    (band) => band.wire == wire,
+    orElse: () => throw FormatException('unknown confidence band: $wire'),
+  );
 }
 
 enum AbstainReason {

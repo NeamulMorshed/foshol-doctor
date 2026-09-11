@@ -4,6 +4,24 @@ import 'dart:io';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:test/test.dart';
 
+final blbTreatment = TreatmentTemplate(
+  treatmentId: 'blb_standard',
+  problemId: 'bacterial_leaf_blight',
+  steps: const [
+    TreatmentStep(key: 'treatment.blb.step.drain', kind: StepKind.free),
+    TreatmentStep(key: 'treatment.blb.step.remove', kind: StepKind.free),
+    TreatmentStep(
+      key: 'treatment.blb.step.copper',
+      kind: StepKind.purchase,
+      requiresWorkerConfirmation: true,
+    ),
+  ],
+  doNotKeys: const ['treatment.blb.do_not.urea'],
+  safetyKeys: const ['treatment.blb.safety.gloves'],
+  actWithinKey: 'treatment.blb.act_within',
+  followUpDays: 3,
+);
+
 CaseEvent fixtureEvent(String name) => CaseEvent.fromJson(
   jsonDecode(
         File(
@@ -64,12 +82,12 @@ void main() {
 
   test('a type without a frozen payload schema decodes untyped', () {
     final payload = codec.decode(
-      withPayload(CaseEventType.actionTaken, {'step': 1}),
+      withPayload(CaseEventType.contextAnswered, {'step': 1}),
     );
     expect(
       payload,
       isA<UntypedPayload>()
-          .having((p) => p.type, 'type', CaseEventType.actionTaken)
+          .having((p) => p.type, 'type', CaseEventType.contextAnswered)
           .having((p) => p.fields, 'fields', {'step': 1}),
     );
   });
@@ -157,5 +175,42 @@ void main() {
       const EventCodec().decode(fixture('consent_withdrawn')),
       const ConsentWithdrawn(),
     );
+  });
+
+  test('Phase 1b fixtures decode to typed payloads and keep their hashes', () {
+    final expected = <String, CasePayload>{
+      'case_opened_with_field.json': const CaseOpened(
+        cropId: 'rice',
+        unionId: 'fixture-union-1',
+        fieldId: FieldId('01920000-0000-7000-8000-0000000000e1'),
+      ),
+      'quality_check_failed.json': QualityCheckFailed(
+        evidenceType: EvidenceType.leafCloseup,
+        reasons: const [QualityProblem.blurry],
+      ),
+      'diagnosis_presented.json': const DiagnosisPresented(
+        problemId: 'bacterial_leaf_blight',
+        band: ConfidenceBand.fairlySure,
+      ),
+      'diagnosis_presented_abstain.json': const DiagnosisPresented(
+        problemId: null,
+        band: ConfidenceBand.dontKnow,
+      ),
+      'treatment_issued.json': TreatmentIssued(blbTreatment),
+      'action_taken.json': const ActionTaken(
+        treatmentId: 'blb_standard',
+        stepKey: 'treatment.blb.step.drain',
+      ),
+    };
+    for (final MapEntry(key: name, value: payload) in expected.entries) {
+      final event = fixtureEvent(name);
+      final decoded = codec.decode(event);
+      expect(decoded, payload, reason: name);
+      expect(
+        canonicalSha256(decoded.toJson()),
+        event.payloadSha256,
+        reason: name,
+      );
+    }
   });
 }

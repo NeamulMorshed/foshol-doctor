@@ -48,11 +48,31 @@ void main() {
   });
 
   test('every typed payload names the event type it belongs to', () {
-    const payloads = <CasePayload>[
+    final payloads = <CasePayload>[
       CaseOpened(cropId: 'rice', unionId: 'u1'),
       EvidenceAdded(evidenceType: EvidenceType.leafCloseup),
       EvidenceRequested(evidenceType: EvidenceType.lesionMargin),
       CaseClosed(),
+      const CaseOpened(
+        cropId: 'rice',
+        unionId: 'u1',
+        fieldId: FieldId('01920000-0000-7000-8000-0000000000e1'),
+      ),
+      QualityCheckFailed(
+        evidenceType: EvidenceType.leafCloseup,
+        reasons: const [QualityProblem.glare, QualityProblem.tooDark],
+      ),
+      const DiagnosisPresented(problemId: null, band: ConfidenceBand.dontKnow),
+      TreatmentIssued(
+        TreatmentTemplate(
+          treatmentId: 't1',
+          problemId: 'p',
+          steps: const [TreatmentStep(key: 'a.b', kind: StepKind.free)],
+          doNotKeys: const ['c.d'],
+          followUpDays: 3,
+        ),
+      ),
+      const ActionTaken(treatmentId: 't1', stepKey: 'a.b'),
     ];
     for (final payload in payloads) {
       expect(codec.decode(event(payload.type, payload.toJson())), payload);
