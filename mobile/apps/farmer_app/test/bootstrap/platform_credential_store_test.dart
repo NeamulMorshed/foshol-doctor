@@ -45,7 +45,8 @@ void main() {
   });
 
   test(
-    'an unopenable secret reads as absent, and is deleted (Task 11 review finding 2)',
+    'a secret_unreadable secret reads as absent, and is deleted '
+    '(Task 11 review round 2): the key that sealed it is gone for good',
     () async {
       final secrets = <String, Uint8List>{
         'device_tokens': Uint8List.fromList([1, 2, 3]),
@@ -57,7 +58,7 @@ void main() {
               final args = (call.arguments as Map).cast<String, Object?>();
               return switch (call.method) {
                 'readSecret' => throw PlatformException(
-                  code: 'keystore_key_gone',
+                  code: 'secret_unreadable',
                 ),
                 'writeSecret' =>
                   secrets[args['name']! as String] =
@@ -71,6 +72,35 @@ void main() {
 
       expect(await store.read(), isNull);
       expect(secrets.containsKey('device_tokens'), isFalse);
+    },
+  );
+
+  test(
+    'a passing Keystore error reads as absent, but is NOT deleted '
+    '(Task 11 review round 2): the pass is skipped and tried again later',
+    () async {
+      final secrets = <String, Uint8List>{
+        'device_tokens': Uint8List.fromList([1, 2, 3]),
+      };
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel(FdPlatform.channelName),
+            (call) async {
+              final args = (call.arguments as Map).cast<String, Object?>();
+              return switch (call.method) {
+                'readSecret' => throw PlatformException(code: 'fd_platform'),
+                'writeSecret' =>
+                  secrets[args['name']! as String] =
+                      args['bytes']! as Uint8List,
+                'deleteSecret' => secrets.remove(args['name']),
+                _ => null,
+              };
+            },
+          );
+      final store = PlatformCredentialStore(FdPlatform());
+
+      expect(await store.read(), isNull);
+      expect(secrets.containsKey('device_tokens'), isTrue);
     },
   );
 }

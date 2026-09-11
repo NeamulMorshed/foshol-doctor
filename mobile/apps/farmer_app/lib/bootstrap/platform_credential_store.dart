@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:fd_data/fd_data.dart';
 import 'package:fd_platform/fd_platform.dart';
+import 'package:flutter/services.dart';
 
 // The device's token pair, sealed with a Keystore key (Phase 1a Task 13 left this half
 // for 1b).
@@ -18,11 +18,16 @@ final class PlatformCredentialStore implements CredentialStore {
     final Uint8List? bytes;
     try {
       bytes = await _platform.readSecret(_name);
-    } catch (_) {
-      // The sealed secret survived but can no longer be opened — its Keystore key
-      // is gone, say. Treat it as absent so staff can re-enrol (Task 11 review
-      // finding 2), instead of leaving Me stuck loading and sync throwing forever.
-      await _deleteQuietly();
+    } catch (error) {
+      // fd_platform tells apart "the key that sealed this can no longer open it"
+      // (secret_unreadable — lost, rotated away, or invalidated) from every other
+      // Keystore or I/O error (Task 11 review round 2). Only the former means the
+      // secret is gone for good, so only that one deletes it and reports absent —
+      // staff can then re-enrol. Anything else is transient: report absent too
+      // (this pass is skipped), but leave the sealed file for the next attempt.
+      if (error is PlatformException && error.code == 'secret_unreadable') {
+        await _deleteQuietly();
+      }
       return null;
     }
     if (bytes == null) return null;

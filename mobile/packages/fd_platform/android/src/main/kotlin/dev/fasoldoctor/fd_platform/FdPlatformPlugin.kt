@@ -4,9 +4,18 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.StatFs
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.security.UnrecoverableKeyException
+import javax.crypto.AEADBadTagException
+
+// The key that sealed a secret can no longer open it — lost, rotated away, or the
+// platform invalidated it — as opposed to a passing Keystore or I/O error (Task 11
+// review round 2). Distinct from the plugin's ordinary "fd_platform" error code so
+// PlatformCredentialStore can tell "this secret is gone for good" from "try again".
+private class SecretUnreadableException(cause: Throwable) : Exception(cause)
 
 // All of Fasol Doctor's Android code behind one channel (phase-1b decision P1b-3).
 // GeneratedPluginRegistrant registers it in every engine, WorkManager's included.
@@ -34,7 +43,7 @@ class FdPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 "freeBytes" -> result.success(StatFs(context.filesDir.absolutePath).availableBytes)
                 "devicePublicKey" -> result.success(DeviceKeys.publicKeyDer())
                 "deviceSign" -> result.success(DeviceKeys.sign(call.argument<ByteArray>("message")!!))
-                "readSecret" -> result.success(Secrets.read(context, secretName(call)))
+                "readSecret" -> result.success(readSecret(secretName(call)))
                 "writeSecret" -> {
                     Secrets.write(context, secretName(call), call.argument<ByteArray>("bytes")!!)
                     result.success(null)
@@ -63,9 +72,25 @@ class FdPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 else -> result.notImplemented()
             }
+        } catch (e: SecretUnreadableException) {
+            val cause = e.cause
+            result.error("secret_unreadable", cause?.message ?: cause?.javaClass?.simpleName, null)
         } catch (e: Exception) {
             result.error("fd_platform", e.message ?: e.javaClass.simpleName, null)
         }
+    }
+
+    // The key that sealed this secret can no longer open it — not a passing Keystore or
+    // I/O error — is its own distinct outcome (Task 11 review round 2); everything else
+    // Secrets.read() throws falls through to the plugin's ordinary "fd_platform" error.
+    private fun readSecret(name: String): ByteArray? = try {
+        Secrets.read(context, name)
+    } catch (e: AEADBadTagException) {
+        throw SecretUnreadableException(e)
+    } catch (e: UnrecoverableKeyException) {
+        throw SecretUnreadableException(e)
+    } catch (e: KeyPermanentlyInvalidatedException) {
+        throw SecretUnreadableException(e)
     }
 
     private fun secretName(call: MethodCall): String {
