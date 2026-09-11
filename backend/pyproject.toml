@@ -67,6 +67,13 @@ containers = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent"]
 layers = ["(api) | (infrastructure)", "(application)", "(domain)"]
 
 [[tool.importlinter.contracts]]
+name = "Simple modules: api -> service -> repository"
+type = "layers"
+# Add each simple module (directory, content, notification, share) when it is created.
+containers = ["fasol_api.media"]
+layers = ["api", "service", "repository"]
+
+[[tool.importlinter.contracts]]
 name = "Domain and application layers stay framework-free"
 type = "forbidden"
 source_modules = ["fasol_api.*.domain", "fasol_api.*.application"]
@@ -86,11 +93,11 @@ name = "shared never imports a module or the composition root"
 type = "forbidden"
 source_modules = ["fasol_api.shared"]
 # Add each new module here when it is created.
-forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent", "fasol_api.main", "fasol_api.admin_cli", "fasol_api.worker"]
+forbidden_modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent", "fasol_api.media", "fasol_api.main", "fasol_api.admin_cli", "fasol_api.worker"]
 
 [[tool.importlinter.contracts]]
 name = "Modules are independent; they cross only through the auth dependency and ports wired in main"
 type = "independence"
 # Add each new module here when it is created.
-modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent"]
+modules = ["fasol_api.cases", "fasol_api.identity", "fasol_api.consent", "fasol_api.media"]
 ignore_imports = ["fasol_api.cases.api.sync_router -> fasol_api.identity.api.device_context"]

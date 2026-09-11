@@ -26,5 +26,33 @@ services:
       interval: 5s
       retries: 20
 
+  s3:
+    # MinIO stopped publishing community images after 2025-09-07 (decision P1a-7).
+    image: chrislusf/seaweedfs:4.46
+    command: ["server", "-s3", "-dir=/data", "-ip.bind=0.0.0.0"]
+    ports: ["8333:8333"]
+    volumes:
+      - s3-data:/data
+
+  tusd:
+    image: tusproject/tusd:v2.10.0
+    command:
+      - -port=1080
+      - -base-path=/v1/media/
+      - -max-size=5242880
+      - -s3-bucket=fasol-media
+      - -s3-endpoint=http://s3:8333
+      - -hooks-http=http://host.docker.internal:8000/v1/media/hooks?token=local-hook-token
+      - -hooks-enabled-events=pre-create,post-finish
+      - -hooks-http-forward-headers=Authorization
+    environment:
+      AWS_ACCESS_KEY_ID: "fasol-local"
+      AWS_SECRET_ACCESS_KEY: "fasol-local"
+      AWS_REGION: "us-east-1"
+    ports: ["1080:1080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [s3]
+
 volumes:
   db-data:
+  s3-data:

@@ -75,3 +75,16 @@ async def test_the_consent_ledger_forces_row_level_security(owner_engine):
             )
         ).one()
     assert tuple(row) == (True, True)
+
+
+async def test_media_objects_force_row_level_security(owner_engine):
+    async with owner_engine.connect() as conn:
+        row = (
+            await conn.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid = 'media.objects'::regclass"
+                )
+            )
+        ).one()
+    assert tuple(row) == (True, True)

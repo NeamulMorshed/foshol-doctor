@@ -16,6 +16,8 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://fasol_worker:fasol_worker_local@localhost:5432/fasol"
     )
     redis_url: str = "redis://localhost:6379/0"
+    # tusd calls the media hooks with this in the query string (infra/docker-compose.yml).
+    tusd_hook_token: str = "local-hook-token"  # noqa: S105 -- fixed local-only sentinel, not a secret
     sentry_dsn: str | None = None
 
 

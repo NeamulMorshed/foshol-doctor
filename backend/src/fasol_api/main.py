@@ -23,6 +23,9 @@ from fasol_api.identity.infrastructure.integrity import (
 from fasol_api.identity.infrastructure.signatures import EcdsaP256Signatures
 from fasol_api.identity.infrastructure.sql_identity import SqlEnrolmentRedemption, SqlTokenLookup
 from fasol_api.identity.infrastructure.unit_of_work import SqlIdentityUnitOfWork
+from fasol_api.media.api.hooks_router import router as media_hooks_router
+from fasol_api.media.repository import SqlMediaRepository
+from fasol_api.media.service import MediaHooks
 from fasol_api.shared.infrastructure.settings import Settings, get_settings
 from fasol_api.shared.messaging.events import Subscriber
 
@@ -86,9 +89,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lookup=token_lookup, uow_factory=identity_uow, signatures=signatures
     )
     app.state.authenticate_device = AuthenticateDevice(lookup=token_lookup)
+    app.state.media_hooks = MediaHooks(
+        authenticate=app.state.authenticate_device,
+        repository=SqlMediaRepository(session_factory),
+    )
 
     app.include_router(sync_router)
     app.include_router(device_router)
+    app.include_router(media_hooks_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

@@ -1,10 +1,14 @@
-.PHONY: doctor up down roles migrate api enrolment-code worker
+.PHONY: doctor up down roles migrate api enrolment-code worker buckets
 
 doctor:
 	@./scripts/doctor.sh
 
 up:
 	docker compose -f infra/docker-compose.yml up -d --wait
+	$(MAKE) buckets
+
+buckets:
+	curl -sf --retry 30 --retry-connrefused --retry-delay 1 -X PUT http://localhost:8333/fasol-media > /dev/null
 
 down:
 	docker compose -f infra/docker-compose.yml down
