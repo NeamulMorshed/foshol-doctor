@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 's1_page.dart';
+import 's4_page.dart';
 import 's5_page.dart';
+import 's6_page.dart';
 
 void main() {
   runApp(const SpikesApp());
@@ -39,9 +41,23 @@ class SpikePicker extends StatelessWidget {
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const S4Page()),
+              ),
+              child: const Text('S4 — background sync on battery-killer OEM'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const S5Page()),
               ),
               child: const Text('S5 — Bangla rendering and audio start'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const S6Page()),
+              ),
+              child: const Text('S6 — follow-up reminders'),
             ),
           ],
         ),
