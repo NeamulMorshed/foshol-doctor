@@ -15,7 +15,7 @@ const packV2 = 'fixture-rice@0.2.0';
 final now = DateTime.utc(2026, 9, 10, 8);
 
 const openCase = OpenCase(cropId: 'rice', unionId: 'u1');
-const requestMargin = RequestEvidence(evidenceType: 'lesion_margin');
+const requestMargin = RequestEvidence(evidenceType: EvidenceType.lesionMargin);
 
 void main() {
   late InMemoryCaseEventStore store;

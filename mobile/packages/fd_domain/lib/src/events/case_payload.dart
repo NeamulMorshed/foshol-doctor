@@ -1,3 +1,4 @@
+import '../evidence/evidence.dart';
 import 'case_event_type.dart';
 
 sealed class CasePayload {
@@ -39,16 +40,17 @@ final class CaseOpened extends CasePayload {
 final class EvidenceAdded extends CasePayload {
   const EvidenceAdded({required this.evidenceType});
 
-  factory EvidenceAdded.fromJson(Map<String, Object?> json) =>
-      EvidenceAdded(evidenceType: _string(json, 'evidence_type'));
+  factory EvidenceAdded.fromJson(Map<String, Object?> json) => EvidenceAdded(
+    evidenceType: EvidenceType.fromWire(_string(json, 'evidence_type')),
+  );
 
-  final String evidenceType;
+  final EvidenceType evidenceType;
 
   @override
   CaseEventType get type => CaseEventType.evidenceAdded;
 
   @override
-  Map<String, Object?> toJson() => {'evidence_type': evidenceType};
+  Map<String, Object?> toJson() => {'evidence_type': evidenceType.wire};
 
   @override
   bool operator ==(Object other) =>
@@ -67,15 +69,17 @@ final class EvidenceRequested extends CasePayload {
   const EvidenceRequested({required this.evidenceType});
 
   factory EvidenceRequested.fromJson(Map<String, Object?> json) =>
-      EvidenceRequested(evidenceType: _string(json, 'evidence_type'));
+      EvidenceRequested(
+        evidenceType: EvidenceType.fromWire(_string(json, 'evidence_type')),
+      );
 
-  final String evidenceType;
+  final EvidenceType evidenceType;
 
   @override
   CaseEventType get type => CaseEventType.evidenceRequested;
 
   @override
-  Map<String, Object?> toJson() => {'evidence_type': evidenceType};
+  Map<String, Object?> toJson() => {'evidence_type': evidenceType.wire};
 
   @override
   bool operator ==(Object other) =>

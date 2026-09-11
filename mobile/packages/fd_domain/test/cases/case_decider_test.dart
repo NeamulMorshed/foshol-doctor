@@ -2,8 +2,8 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:test/test.dart';
 
 const opened = CaseOpened(cropId: 'rice', unionId: 'u1');
-const leaf = EvidenceAdded(evidenceType: 'leaf_closeup');
-const askMargin = EvidenceRequested(evidenceType: 'lesion_margin');
+const leaf = EvidenceAdded(evidenceType: EvidenceType.leafCloseup);
+const askMargin = EvidenceRequested(evidenceType: EvidenceType.lesionMargin);
 const closed = CaseClosed();
 
 CaseDecision when(
@@ -23,8 +23,8 @@ Matcher rejects(CaseRejection reason) =>
     isA<CaseRejected>().having((d) => d.reason, 'reason', reason);
 
 const openCase = OpenCase(cropId: 'rice', unionId: 'u1');
-const addLeaf = AddEvidence(evidenceType: 'leaf_closeup');
-const requestMargin = RequestEvidence(evidenceType: 'lesion_margin');
+const addLeaf = AddEvidence(evidenceType: EvidenceType.leafCloseup);
+const requestMargin = RequestEvidence(evidenceType: EvidenceType.lesionMargin);
 const closeCase = CloseCase();
 
 void main() {

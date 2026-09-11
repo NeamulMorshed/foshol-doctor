@@ -48,7 +48,7 @@ void main() {
   test('evidence_added decodes to its typed payload', () {
     expect(
       codec.decode(fixtureEvent('evidence_added.json')),
-      const EvidenceAdded(evidenceType: 'leaf_closeup'),
+      const EvidenceAdded(evidenceType: EvidenceType.leafCloseup),
     );
   });
 
