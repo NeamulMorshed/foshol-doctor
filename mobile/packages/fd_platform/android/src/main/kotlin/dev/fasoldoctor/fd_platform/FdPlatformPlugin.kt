@@ -4,16 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.StatFs
-import android.security.keystore.KeyPermanentlyInvalidatedException
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import java.security.UnrecoverableKeyException
 import javax.crypto.AEADBadTagException
 
-// The key that sealed a secret can no longer open it — lost, rotated away, or the
-// platform invalidated it — as opposed to a passing Keystore or I/O error (Task 11
-// review round 2). Distinct from the plugin's ordinary "fd_platform" error code so
+// The key that sealed a secret can no longer decrypt it — lost, and the fresh key
+// Secrets.key() generated in its place doesn't match the ciphertext (Task 11 review
+// round 3: AndroidKeyStoreSpi.engineGetKey wraps every other key-loading failure,
+// including a merely temporary one, in UnrecoverableKeyException, and this device
+// never invalidates the key on user auth, so neither of those ever means the secret is
+// really gone). Distinct from the plugin's ordinary "fd_platform" error code so
 // PlatformCredentialStore can tell "this secret is gone for good" from "try again".
 private class SecretUnreadableException(cause: Throwable) : Exception(cause)
 
@@ -80,16 +81,15 @@ class FdPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
-    // The key that sealed this secret can no longer open it — not a passing Keystore or
-    // I/O error — is its own distinct outcome (Task 11 review round 2); everything else
-    // Secrets.read() throws falls through to the plugin's ordinary "fd_platform" error.
+    // Only a failed decrypt (the lost-key case: getKey returns null, key() generates a
+    // fresh one, and it can't open ciphertext sealed by the old one) is its own distinct
+    // outcome (Task 11 review round 3). Every other exception — including
+    // UnrecoverableKeyException, which AndroidKeyStoreSpi.engineGetKey uses as its
+    // general wrapper for any key-loading failure, temporary ones included — falls
+    // through to the plugin's ordinary "fd_platform" error, unchanged.
     private fun readSecret(name: String): ByteArray? = try {
         Secrets.read(context, name)
     } catch (e: AEADBadTagException) {
-        throw SecretUnreadableException(e)
-    } catch (e: UnrecoverableKeyException) {
-        throw SecretUnreadableException(e)
-    } catch (e: KeyPermanentlyInvalidatedException) {
         throw SecretUnreadableException(e)
     }
 
