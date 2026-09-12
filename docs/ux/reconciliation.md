@@ -18,38 +18,38 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `splash` | — | — | 3.5 | ○ | no | no | A brand moment only, never a gate. Skipped on later launches |
 | 2 | `onboardName` | Me › this profile | 2, 20 | 3 | ○ | no | no | Name is optional and asked later, with the profile chooser; a voice clip or typed. Not part of first run (C1) |
-| 3 | `onboardLocation` | first run | 1 | 1 | ● as a list picker | no | **no** | Replaced by the district → upazila → union picker that's already built. No GPS at first run (C2) |
+| 3 | `onboardLocation` | first run | 1 | 1 | ● as a list picker · restyled in 1c | no | **no** | Replaced by the district → upazila → union picker that's already built. No GPS at first run (C2) |
 | 4 | `profileChooser` | L0 profile chooser | 2 | 3 | ○ | no | no | Only shown when there's more than 1 profile. "Helping someone else" is the role answer from first run |
-| 5 | `home` | Home | Home row | 1 shell · 2 & 3 cards | ◐ | no | no | A computed ranking with at most 4 cards, a new "worker replied" card, and a spoken empty state (C6) |
+| 5 | `home` | Home | Home row | 1 shell · 2 & 3 cards | ◐ · restyled in 1c | no | no | A computed ranking with at most 4 cards, a new "worker replied" card, and a spoken empty state (C6) |
 | 6 | `alertDetail` | Alert detail | 17 | 3 | ○ | arrives by sync | no | No count below k = 5. "আমার জমি দেখুন" opens Diagnose with this problem as the hypothesis |
 | 7 | `diagnoseEntry` | Diagnose | 3, 12, 13 | 2 | ○ (the camera opens directly) | no | no | Keep all three inputs; the photo is the default and the largest |
-| 8 | `capturePhoto` · view | Guided capture | 3 | 1 | ● | no | no | Checklist chips and the coaching line already match. Restyle only |
-| 8b | `capturePhoto` · rejected | Quality check | 3 | 1 | ● quality screen | no | no | Keep "use anyway" (PRD #3) |
+| 8 | `capturePhoto` · view | Guided capture | 3 | 1 | ● · restyled in 1c | no | no | Checklist chips and the coaching line already match. Restyle only |
+| 8b | `capturePhoto` · rejected | Quality check | 3 | 1 | ● quality screen · restyled in 1c | no | no | Keep "use anyway" (PRD #3) |
 | 8c | `capturePhoto` · gallery | — | 3 | 2 | ○ | no | no | Allowed, through the same quality gate (C9) |
 | 9 | `captureMatch` | Describe path | 12 | 2 | ○ | no | no | Goes into the describe path. The band is capped at `fairly_sure` (C4) |
 | 10 | `captureVoice` | Voice note | 13 | 2 | ○ | **to send** (queued) | optional at send | 60 s or less, never transcribed. States when a reply will come. Queued, then sent, then answered (C7) |
 | 11 | `symptomQ` | Describe path | 12 | 2 | ○ | no | no | Rule scorer, 3–5 questions, picture answers where possible |
 | 12 | `whichField` | Which field? | 20 | 3 | ○ | no | no | Asked **after** the provisional result, and only with more than 1 field (C5) |
-| 13 | `provisional` | Provisional result | 5, 9 | 1 core · 2 | ◐ result on image one | no | no | Dots show the contract band: 3 = `very_sure`, 2 = `fairly_sure`, 1 = `unsure`. `dont_know` replaces the screen (C3) |
+| 13 | `provisional` | Provisional result | 5, 9 | 1 core · 2 | ◐ result on image one · restyled in 1c | no | no | Three dots: 3 = `very_sure`, 2 = `fairly_sure`, 1 = `unsure`; `dont_know` shows none and replaces the screen (C3; decided in phase-1c P1c-3) |
 | 14 | `captureAsk` | Evidence loop | 6 | 2 | ○ | no | no | An example image with every ask; at most 3 asks; stop at any time |
 | 15 | `evidenceLoop` | Evidence loop | 6 | 2 | ○ | no | no | A rising-certainty row, as in the prototype |
 | 16 | `incidence` | Incidence sampling | 7 | 2 | ○ | no | no | Skippable; skipping sets the urgency to "monitor" |
-| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3 |
+| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ · restyled in 1c | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3 |
 | 18 | `resultUnsure` | Unsure screen | 9 | 2 | ○ | no | no | Replaces the result. No ranked list below the floor |
 | 19 | `resultOOS` | Out of scope | 10 | 2 | ○ | no | no | A second out-of-scope result in the same case routes to a person |
-| 20 | `escalate` | Ask a person | 14, 15 | 2 | ◐ call-centre dial | send case / visit: **yes** (queued). Calls: no (phone network) | optional at send | Add "এই নম্বরটি ভুল". A closed office never looks open (C14) |
+| 20 | `escalate` | Ask a person | 14, 15 | 2 | ◐ call-centre dial · restyled in 1c | send case / visit: **yes** (queued). Calls: no (phone network) | optional at send | Add "এই নম্বরটি ভুল". A closed office never looks open (C14) |
 | 21 | `history` | খাতা | 19 | 3 | ○ (Coming Soon tab) | no | no | Grouped by field |
 | 22 | `fieldDetail` | Field | 20 | 3 | ○ | no | no | The field's name is a voice clip, never transcribed. No size or GPS entry |
 | 23 | `caseDetail` | Case | 19 | 3 | ○ | no | no | What was found, what was advised, what happened. Diagnose again · ask about this |
 | 24 | `followUp` | Follow-up | 16 | 2 | ○ | no | no | The prompt names the farmer and the field. One reminder, then quiet |
 | 25 | `outcomeRecorded` | Outcome | 16 | 2 | ○ | "worse" escalation: queued | no | "খারাপ হয়েছে" escalates immediately, top priority |
-| 26 | `help` | সাহায্য | 14, 15 | 2 | ◐ | calls: no | no | — |
+| 26 | `help` | সাহায্য | 14, 15 | 2 | ◐ · restyled in 1c | calls: no | no | — |
 | 27 | `sentCases` | My sent cases | — | 2 | ○ | status arrives by sync | no | Queued, sent and answered look different (C7) |
-| 28 | `me` | আমি | — | 1 · 3 | ◐ | no | no | Sync status as a plain sentence. Switch farmer comes in Phase 3 |
+| 28 | `me` | আমি | — | 1 · 3 | ◐ · restyled in 1c | no | no | Sync status as a plain sentence. Switch farmer comes in Phase 3 |
 | 29 | `settings` | Settings | 24 | 3 | ○ | no | no | Consent withdrawal gets its own confirmation screen (C8) |
 | 30 | `learn` | শিখুন | 21 | 3 | ○ | no | no | Browsed by picture category. No search |
 | 31 | `learnTopic` | Learn topic | 21 | 3 | ○ | no | no | Fully offline, from the content pack |
-| 32 | `comingSoon` | Coming soon | — | 3 | ◐ (খাতা placeholder) | no | no | No fake data. The demand tap is queued. First item on the cut list |
+| 32 | `comingSoon` | Coming soon | — | 3 | ◐ (খাতা placeholder) · restyled in 1c | no | no | No fake data. The demand tap is queued. First item on the cut list |
 | + | *(not in the prototype)* Share preview | Share preview (L3) | 18 | 3 | ○ | delivery through the chosen app | optional, **district only** | Replaces the prototype's toast. Always preview before sending. Pack reference image, never the farmer's photo; the first free action only; an audio clip; no name, field or location finer than district (C13) |
 
 ## 3. Conflicts and decisions

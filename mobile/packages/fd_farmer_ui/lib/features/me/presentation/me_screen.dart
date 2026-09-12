@@ -78,14 +78,17 @@ class _MeScreenState extends ConsumerState<MeScreen> {
     final enrolled = _enrolled;
     if (enrolled == null) return const Scaffold(body: SizedBox.expand());
     if (enrolled) {
-      return const SpokenScreen(
-        key: ValueKey('connected'),
-        lines: [UiKeys.meConnected],
-        body: Row(
-          children: [
-            Icon(Icons.verified_outlined, size: 40),
-            SizedBox(width: 12),
-            Expanded(child: SpokenText(UiKeys.meConnected)),
+      return SpokenScreen(
+        key: const ValueKey('connected'),
+        lines: const [UiKeys.meConnected],
+        body: ListView(
+          children: const [
+            FasolCard(
+              tone: CardTone.accent,
+              icon: Icons.verified_outlined,
+              speak: [UiKeys.meConnected],
+              child: SpokenText(UiKeys.meConnected),
+            ),
           ],
         ),
       );
@@ -99,8 +102,9 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             UiKeys.meConnect,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FasolSize.pad),
           const SpokenText(UiKeys.meCode, speakOnTap: true),
+          const SizedBox(height: 8),
           TextField(
             key: const Key('enrolment-code'),
             controller: _code,
@@ -108,7 +112,7 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             enableSuggestions: false,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FasolSize.pad),
           BigButton(
             key: const Key('connect'),
             textKey: _connecting ? UiKeys.meConnecting : UiKeys.meConnect,
@@ -116,8 +120,13 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             onPressed: _connecting ? null : _connect,
           ),
           if (_failed) ...[
-            const SizedBox(height: 12),
-            const SpokenText(UiKeys.meConnectFailed, speakOnTap: true),
+            const SizedBox(height: FasolSize.gap),
+            const FasolCard(
+              tone: CardTone.warn,
+              icon: Icons.error_outline,
+              speak: [UiKeys.meConnectFailed],
+              child: SpokenText(UiKeys.meConnectFailed, speakOnTap: true),
+            ),
           ],
         ],
       ),

@@ -1,0 +1,106 @@
+import 'package:fd_domain/fd_domain.dart';
+import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
+import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/harness.dart';
+
+// Every screen state meets the tap-target floors (48dp, labelled) with Flutter's
+// guidelines (reconciliation C10, phase-1c decision P1c-8). Semantics are on before the
+// screen is reached, so the guidelines see the real tree. The 4.5:1 text-contrast floor
+// is enforced exactly on the colour tokens instead, by fd_ui_kit's tokens_test and
+// theme_test: textContrastGuideline samples rendered pixels and fails on
+// anti-aliasing — it failed every screen state on Linux CI and gave false positives on
+// macOS, for text that is provably 4.5:1+ by the tokens themselves.
+Future<void> expectFloorsAfter(
+  WidgetTester tester,
+  Future<void> Function() reach,
+) async {
+  final handle = tester.ensureSemantics();
+  await reach();
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  handle.dispose();
+}
+
+void main() {
+  testWidgets(
+    'first run',
+    (tester) =>
+        expectFloorsAfter(tester, () => pumpApp(tester, firstRun: true)),
+  );
+
+  testWidgets(
+    'home',
+    (tester) => expectFloorsAfter(tester, () => pumpApp(tester)),
+  );
+
+  for (final tab in ['tab-khata', 'tab-help', 'tab-me']) {
+    testWidgets(
+      tab,
+      (tester) => expectFloorsAfter(tester, () async {
+        await pumpApp(tester);
+        await tester.tap(find.byKey(Key(tab)));
+        await tester.pumpAndSettle();
+      }),
+    );
+  }
+
+  testWidgets(
+    'the camera',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
+    'the quality check',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await go(
+        tester,
+        Routes.quality,
+        extra: const CapturedPhoto(
+          path: '/files/evidence/1.jpg',
+          problems: [QualityProblem.blurry],
+        ),
+      );
+    }),
+  );
+
+  testWidgets(
+    'storage low',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  for (final (name, scores) in [
+    ('a confident result', confidentBlb),
+    ('a result with a look-alike', lookAlikeScores),
+    ('not sure', belowFloorScores),
+    ('not a rice leaf', notRiceScores),
+    ('healthy', healthyScores),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester, copy: resultCopy(), models: testModels(scores));
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: const CapturedPhoto(
+            path: '/files/evidence/1.jpg',
+            problems: [],
+          ),
+        );
+      }),
+    );
+  }
+}

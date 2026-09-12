@@ -18,13 +18,26 @@ class NotSureView extends ConsumerWidget {
     lines: const [UiKeys.resultNotSure, UiKeys.resultSaved],
     body: ListView(
       children: [
-        if (ref.watch(showTestModelMarkerProvider)) const TestModelMarker(),
-        const BandPicture(filled: 0, labelKey: UiKeys.bandDontKnow),
-        const SizedBox(height: 16),
-        SpokenText(
-          UiKeys.resultNotSure,
-          style: Theme.of(context).textTheme.headlineSmall,
-          speakOnTap: true,
+        if (ref.watch(showTestModelMarkerProvider)) ...[
+          const TestModelMarker(),
+          const SizedBox(height: FasolSize.gap),
+        ],
+        FasolCard(
+          tone: CardTone.alt,
+          speak: const [UiKeys.bandDontKnow, UiKeys.resultNotSure],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BandPicture(filled: 0, labelKey: UiKeys.bandDontKnow),
+              const SizedBox(height: FasolSize.gap),
+              SpokenText(
+                UiKeys.resultNotSure,
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+                speakOnTap: true,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
         BigButton(
@@ -33,7 +46,7 @@ class NotSureView extends ConsumerWidget {
           icon: Icons.call,
           onPressed: () => askAPerson(ref),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FasolSize.gap),
         BigButton(
           key: const Key('try-again'),
           textKey: UiKeys.resultTryAgain,
@@ -41,7 +54,7 @@ class NotSureView extends ConsumerWidget {
           primary: false,
           onPressed: () => context.pushReplacement(Routes.capture),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: FasolSize.pad),
         const SavedLine(),
       ],
     ),
@@ -57,11 +70,19 @@ class NotRiceView extends ConsumerWidget {
     lines: const [UiKeys.resultNotRice],
     body: ListView(
       children: [
-        if (ref.watch(showTestModelMarkerProvider)) const TestModelMarker(),
-        SpokenText(
-          UiKeys.resultNotRice,
-          style: Theme.of(context).textTheme.headlineSmall,
-          speakOnTap: true,
+        if (ref.watch(showTestModelMarkerProvider)) ...[
+          const TestModelMarker(),
+          const SizedBox(height: FasolSize.gap),
+        ],
+        FasolCard(
+          tone: CardTone.alt,
+          icon: Icons.help_outline,
+          speak: const [UiKeys.resultNotRice],
+          child: SpokenText(
+            UiKeys.resultNotRice,
+            style: Theme.of(context).textTheme.headlineSmall,
+            speakOnTap: true,
+          ),
         ),
         const SizedBox(height: 24),
         BigButton(
@@ -70,7 +91,7 @@ class NotRiceView extends ConsumerWidget {
           icon: Icons.photo_camera,
           onPressed: () => context.pushReplacement(Routes.capture),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FasolSize.gap),
         BigButton(
           key: const Key('ask-person'),
           textKey: UiKeys.resultAskPerson,
@@ -91,13 +112,30 @@ class HealthyView extends ConsumerWidget {
     lines: const [UiKeys.resultHealthy, UiKeys.resultSaved],
     body: ListView(
       children: [
-        if (ref.watch(showTestModelMarkerProvider)) const TestModelMarker(),
-        const Icon(Icons.eco_outlined, size: 72),
-        SpokenText(
-          UiKeys.resultHealthy,
-          style: Theme.of(context).textTheme.headlineSmall,
-          textAlign: TextAlign.center,
-          speakOnTap: true,
+        if (ref.watch(showTestModelMarkerProvider)) ...[
+          const TestModelMarker(),
+          const SizedBox(height: FasolSize.gap),
+        ],
+        FasolCard(
+          tone: CardTone.accent,
+          speak: const [UiKeys.resultHealthy],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.eco_outlined,
+                size: 64,
+                color: FasolColors.of(context).accentStrong,
+              ),
+              const SizedBox(height: FasolSize.gap),
+              SpokenText(
+                UiKeys.resultHealthy,
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+                speakOnTap: true,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
         BigButton(
@@ -107,36 +145,29 @@ class HealthyView extends ConsumerWidget {
           primary: false,
           onPressed: () => askAPerson(ref),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FasolSize.gap),
         BigButton(
           key: const Key('go-home'),
           textKey: UiKeys.goHome,
           icon: Icons.home_outlined,
           onPressed: () => context.go(Routes.home),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: FasolSize.pad),
         const SavedLine(),
       ],
     ),
   );
 }
 
+// dev and staging only (phase-1b decision P1b-13): the answer came from the test model.
 class TestModelMarker extends StatelessWidget {
   const TestModelMarker({super.key});
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: Theme.of(context).colorScheme.tertiaryContainer,
-    child: const Padding(
-      padding: EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Icon(Icons.science_outlined),
-          SizedBox(width: 8),
-          Expanded(child: SpokenText(UiKeys.testModel)),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => const StatusPill(
+    textKey: UiKeys.testModel,
+    icon: Icons.science_outlined,
+    tone: PillTone.gold,
   );
 }
 
@@ -145,11 +176,10 @@ class SavedLine extends StatelessWidget {
   const SavedLine({super.key});
 
   @override
-  Widget build(BuildContext context) => const Row(
-    children: [
-      Icon(Icons.check_circle_outline),
-      SizedBox(width: 8),
-      Expanded(child: SpokenText(UiKeys.resultSaved, speakOnTap: true)),
-    ],
+  Widget build(BuildContext context) => const StatusPill(
+    textKey: UiKeys.resultSaved,
+    icon: Icons.check_circle_outline,
+    tone: PillTone.accent,
+    speakOnTap: true,
   );
 }

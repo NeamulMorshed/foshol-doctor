@@ -92,7 +92,7 @@ void main() {
         UiKeys.resultSaved,
       ]),
     );
-    expect(find.byIcon(Icons.circle), findsNWidgets(4));
+    expect(find.byIcon(Icons.circle), findsNWidgets(3));
     expect(
       types(),
       containsAllInOrder([

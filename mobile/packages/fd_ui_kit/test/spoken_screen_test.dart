@@ -54,6 +54,79 @@ void main() {
     expect(voice.stops, before + 1);
   });
 
+  testWidgets(
+    "a speaker tapped during the entry lines cancels the rest of the entry",
+    (tester) async {
+      final voice = GatedVoice();
+      await tester.pumpWidget(
+        harness(
+          const SpokenScreen(
+            lines: ['a.one', 'a.two', 'a.three'],
+            body: SpeakButton(lines: ['b.one', 'b.two']),
+          ),
+          voice: voice,
+        ),
+      );
+      await tester.pump();
+      expect(voice.said, ['a.one']);
+
+      await tester.tap(find.byType(SpeakButton));
+      await tester.pump();
+      // a.one returns when the voice is stopped, as just_audio's play() does.
+      voice.finish();
+      await tester.pump();
+      voice.finish();
+      await tester.pump();
+      voice.finish();
+      await tester.pumpAndSettle();
+
+      final buttonStart = voice.said.indexOf('b.one');
+      expect(buttonStart, isNot(-1));
+      expect(voice.said.sublist(buttonStart), ['b.one', 'b.two']);
+      expect(voice.said, isNot(contains('a.two')));
+    },
+  );
+
+  testWidgets('leaving a screen does not cancel the next one\'s speech', (
+    tester,
+  ) async {
+    const old = Expanded(
+      key: Key('old'),
+      child: SpokenScreen(lines: ['a.one'], body: SizedBox()),
+    );
+    const next = Expanded(
+      key: Key('next'),
+      child: SpokenScreen(lines: ['b.one', 'b.two'], body: SizedBox()),
+    );
+    final voice = GatedVoice();
+    await tester.pumpWidget(
+      harness(const Column(children: [old]), voice: voice),
+    );
+    await tester.pump();
+    voice.finish();
+    await tester.pump();
+
+    // The next screen starts speaking, as a pushed route does, while the old one is
+    // still there; then the old one is disposed, as when the transition ends.
+    await tester.pumpWidget(
+      harness(const Column(children: [old, next]), voice: voice),
+    );
+    await tester.pump();
+    expect(voice.said.last, 'b.one');
+    final stopsBefore = voice.stops;
+
+    await tester.pumpWidget(
+      harness(const Column(children: [next]), voice: voice),
+    );
+    voice.finish();
+    await tester.pump();
+    voice.finish();
+    await tester.pumpAndSettle();
+
+    expect(voice.stops, stopsBefore);
+    expect(voice.said.sublist(voice.said.indexOf('b.one')), ['b.one', 'b.two']);
+  });
+
   testWidgets('extra actions sit beside the repeat button', (tester) async {
     await tester.pumpWidget(
       harness(

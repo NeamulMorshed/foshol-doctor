@@ -1,3 +1,4 @@
+import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -6,6 +7,7 @@ import 'bootstrap/config.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicences();
   if (AppConfig.sentryDsn.isEmpty) {
     runApp(await bootstrap());
     return;
