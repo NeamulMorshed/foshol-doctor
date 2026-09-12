@@ -30,6 +30,10 @@ abstract final class AppConfig {
     defaultValue: 'local-dev',
   );
 
+  // Base64 raw Ed25519 public key that signs this flavor's packs (Task 13). Empty: the
+  // phone never downloads a pack update.
+  static const packPublicKey = String.fromEnvironment('FASOL_PACK_PUBLIC_KEY');
+
   // P1b-7: dev and staging may speak TTS placeholders; prod never does.
   static bool get speaksPlaceholders => flavor != 'prod';
 

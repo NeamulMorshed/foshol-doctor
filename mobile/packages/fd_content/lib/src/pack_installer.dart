@@ -1,0 +1,97 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' show sha256;
+import 'package:cryptography/cryptography.dart';
+import 'package:fd_application/fd_application.dart';
+
+import 'pack_source.dart';
+
+// Installed pack updates under one directory (decision P1b-18):
+//   <root>/<content_version>/          a committed pack: pack.json, audio/, manifest.*
+//   <root>/.staging/<content_version>/ a pack being downloaded
+// A pack moves into place only when every file is there and checked.
+final class DirectoryPackInstaller implements PackInstaller {
+  DirectoryPackInstaller(this.root, {required List<int> publicKey})
+    : _publicKey = SimplePublicKey(publicKey, type: KeyPairType.ed25519);
+
+  static const _staging = '.staging';
+
+  final Directory root;
+  final SimplePublicKey _publicKey;
+
+  // The committed packs, for PackShelf.open at app start.
+  static List<DirectoryPackSource> installedPacks(Directory root) => [
+    if (root.existsSync())
+      for (final dir in root.listSync().whereType<Directory>())
+        if (!dir.path.endsWith('${Platform.pathSeparator}$_staging') &&
+            File('${dir.path}/pack.json').existsSync())
+          DirectoryPackSource(dir),
+  ];
+
+  @override
+  Future<VerifiedManifest?> verify(PackOffer offer) async {
+    try {
+      final verified = await Ed25519().verify(
+        utf8.encode(offer.manifest),
+        signature: Signature(
+          base64Decode(offer.signature),
+          publicKey: _publicKey,
+        ),
+      );
+      return verified ? VerifiedManifest.parse(offer.manifest) : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> isInstalled(String contentVersion) =>
+      Directory(_committed(contentVersion)).exists();
+
+  // Only clips are named by their content, so only clips are shared between packs.
+  @override
+  Future<bool> reuse(String contentVersion, PackFile file) async {
+    if (!file.path.startsWith('audio/')) return false;
+    for (final pack in installedPacks(root)) {
+      final source = File('${pack.root.path}/${file.path}');
+      if (await source.exists()) {
+        final target = File('${_staged(contentVersion)}/${file.path}');
+        await target.parent.create(recursive: true);
+        await source.copy(target.path);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  Future<bool> put(
+    String contentVersion,
+    PackFile file,
+    Uint8List bytes,
+  ) async {
+    if (bytes.length != file.size ||
+        '${sha256.convert(bytes)}' != file.sha256) {
+      return false;
+    }
+    final target = File('${_staged(contentVersion)}/${file.path}');
+    await target.parent.create(recursive: true);
+    await target.writeAsBytes(bytes, flush: true);
+    return true;
+  }
+
+  @override
+  Future<void> commit(String contentVersion, PackOffer offer) async {
+    final staged = Directory(_staged(contentVersion));
+    await File('${staged.path}/manifest.json').writeAsString(offer.manifest);
+    await File('${staged.path}/manifest.sig').writeAsString(offer.signature);
+    await staged.rename(_committed(contentVersion));
+  }
+
+  String _staged(String contentVersion) =>
+      '${root.path}/$_staging/$contentVersion';
+
+  String _committed(String contentVersion) => '${root.path}/$contentVersion';
+}

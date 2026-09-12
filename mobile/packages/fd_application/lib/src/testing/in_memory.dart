@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:fd_domain/fd_domain.dart';
 
 import '../cases/ports/case_event_store.dart';
 import '../content/ports/agronomy_rules.dart';
 import '../content/ports/catalogue.dart';
+import '../content/ports/content_updates.dart';
+import '../content/ports/pack_installer.dart';
 import '../diagnosis/ports/model_registry.dart';
 import '../profiles/ports/profile_store.dart';
 import '../shared/ports/clock.dart';
@@ -300,4 +304,73 @@ final class FakeDeviceEnrolment implements DeviceEnrolment {
     if (refuse case final reason?) throw EnrolmentRefused(reason);
     enrolled = true;
   }
+}
+
+final class FakeContentUpdates implements ContentUpdates {
+  FakeContentUpdates({this.offer, this.files = const {}, this.offline = false});
+
+  PackOffer? offer;
+  final Map<String, Uint8List> files;
+  final bool offline;
+  final downloaded = <String>[];
+
+  @override
+  Future<PackOffer?> latest({required String appVersion}) async {
+    if (offline) throw const SyncFailure('offline');
+    return offer;
+  }
+
+  @override
+  Future<Uint8List> file(String sha256) async {
+    if (offline) throw const SyncFailure('offline');
+    downloaded.add(sha256);
+    return files[sha256]!;
+  }
+}
+
+// The real signature and hash checks are fd_content's; these flags stand in for them.
+final class InMemoryPackInstaller implements PackInstaller {
+  InMemoryPackInstaller({this.trusts = true, this.rejectsFiles = false});
+
+  final bool trusts;
+  final bool rejectsFiles;
+
+  // Content version → path → bytes.
+  final installed = <String, Map<String, Uint8List>>{};
+  final _staged = <String, Map<String, Uint8List>>{};
+
+  @override
+  Future<VerifiedManifest?> verify(PackOffer offer) async =>
+      trusts ? VerifiedManifest.parse(offer.manifest) : null;
+
+  @override
+  Future<bool> isInstalled(String contentVersion) async =>
+      installed.containsKey(contentVersion);
+
+  @override
+  Future<bool> reuse(String contentVersion, PackFile file) async {
+    if (!file.path.startsWith('audio/')) return false;
+    for (final pack in installed.values) {
+      if (pack[file.path] case final bytes?) {
+        (_staged[contentVersion] ??= {})[file.path] = bytes;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  Future<bool> put(
+    String contentVersion,
+    PackFile file,
+    Uint8List bytes,
+  ) async {
+    if (rejectsFiles || bytes.length != file.size) return false;
+    (_staged[contentVersion] ??= {})[file.path] = bytes;
+    return true;
+  }
+
+  @override
+  Future<void> commit(String contentVersion, PackOffer offer) async =>
+      installed[contentVersion] = _staged.remove(contentVersion) ?? {};
 }

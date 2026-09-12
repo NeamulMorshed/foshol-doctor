@@ -8,6 +8,8 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
+  crypto: ^3.0.7
+  cryptography: 2.9.0
   fd_application:
     path: ../fd_application
   fd_domain:

@@ -28,15 +28,16 @@ import 'sync_scheduler.dart';
 // (amendment-01 rev 2 §3.1). Later tasks add their bindings here.
 Future<Widget> bootstrap() async {
   final platform = FdPlatform();
+  final files = await platform.filesDir();
   // One database for the whole app, in the files dir: Android Go clears the cache
   // (plan §3.2).
-  final db = FasolDatabase.file(
-    File('${await platform.filesDir()}/fasol.sqlite'),
-  );
+  final db = FasolDatabase.file(File('$files/fasol.sqlite'));
   final profiles = DriftProfileStore(db);
   final store = DriftCaseEventStore(db);
   final shelf = await PackShelf.open([
     AssetPackSource(rootBundle, 'assets/packs/baseline'),
+    // Updates staged by the background worker become active here, at app start (P1b-18).
+    ...DirectoryPackInstaller.installedPacks(Directory('$files/packs')),
   ], appVersion: AppConfig.appVersion);
   final catalogue = PackCatalogue(shelf);
   final copy = (await catalogue.forVersion(catalogue.activeVersion))!;

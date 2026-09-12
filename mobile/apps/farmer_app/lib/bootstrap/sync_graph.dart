@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_content/fd_content.dart';
 import 'package:fd_data/fd_data.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_platform/fd_platform.dart';
@@ -22,12 +24,12 @@ final class SyncGraph {
     this._syncNow,
     this._lease,
     this._leaseHolder,
+    this._updatePack,
   );
 
   static Future<SyncGraph> open(FdPlatform platform) async {
-    final db = FasolDatabase.file(
-      File('${await platform.filesDir()}/fasol.sqlite'),
-    );
+    final files = await platform.filesDir();
+    final db = FasolDatabase.file(File('$files/fasol.sqlite'));
     final store = DriftCaseEventStore(db);
     final device = DeviceContext(
       organizationId: const OrganizationId(AppConfig.organizationId),
@@ -76,6 +78,16 @@ final class SyncGraph {
       // uniqueness guarantee needed, just enough entropy that two engines racing to open
       // WorkManager's periodic and one-off tasks never collide (Task 11 review finding 1).
       '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 31)}',
+      AppConfig.packPublicKey.isEmpty
+          ? null
+          : UpdateContentPack(
+              updates: ManifestClient(baseUrl: api, httpClient: authed),
+              installer: DirectoryPackInstaller(
+                Directory('$files/packs'),
+                publicKey: base64Decode(AppConfig.packPublicKey),
+              ),
+              appVersion: AppConfig.appVersion,
+            ),
     );
   }
 
@@ -85,8 +97,10 @@ final class SyncGraph {
   final SyncNow _syncNow;
   final SyncLease _lease;
   final String _leaseHolder;
+  final UpdateContentPack? _updatePack;
 
-  // One pass, once the device is enrolled and no other pass already holds the lease.
+  // One pass, once the device is enrolled and no other pass already holds the lease;
+  // then any newer signed pack is staged for the next app start (plan §4.3, P1b-18).
   // WorkManager can run the periodic and one-off tasks concurrently, each in its own
   // engine and its own AuthSession; without this, a losing pass's reused refresh token
   // would revoke the whole family and unenrol the device (Task 11 review finding 1).
@@ -96,7 +110,9 @@ final class SyncGraph {
     if (await _credentials.read() == null) return null;
     if (!await _lease.acquire(_leaseHolder)) return null;
     try {
-      return await _syncNow();
+      final report = await _syncNow();
+      await _updatePack?.call();
+      return report;
     } finally {
       await _lease.release(_leaseHolder);
     }
