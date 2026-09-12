@@ -7,6 +7,7 @@ import '../platform/capture_camera.dart';
 import '../platform/dialer.dart';
 import '../platform/evidence_photos.dart';
 import '../platform/sync_trigger.dart';
+import '../platform/telemetry.dart';
 
 // Every port and device service a screen needs. farmer_app's bootstrap binds them
 // (amendment-01 rev 2 §3.1); tests override them with fakes.
@@ -146,3 +147,5 @@ final syncTriggerProvider = Provider<SyncTrigger>(
 
 // dev builds may prefill the staff enrolment code (--dart-define, P1b-15).
 final enrolmentCodeProvider = Provider<String>((ref) => '');
+
+final telemetryProvider = Provider<Telemetry>((ref) => const NoTelemetry());

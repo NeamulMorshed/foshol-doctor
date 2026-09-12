@@ -29,6 +29,7 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
     duration: const Duration(milliseconds: 1800),
   )..forward();
   var _failed = false;
+  final _sincePhoto = Stopwatch()..start();
 
   @override
   void initState() {
@@ -44,6 +45,7 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
     if (!mounted) return;
     switch (outcome) {
       case PhotoDiagnosed():
+        ref.read(telemetryProvider).photoToAnswer(_sincePhoto.elapsed);
         ref.read(currentDiagnosisProvider.notifier).set(outcome);
         context.pushReplacement(Routes.result);
       case PhotoFailed():

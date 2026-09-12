@@ -21,6 +21,7 @@ import 'platform_credential_store.dart';
 import 'platform_device_key.dart';
 import 'platform_dialer.dart';
 import 'plugin_capture_camera.dart';
+import 'sentry_telemetry.dart';
 import 'sync_scheduler.dart';
 
 // The composition root: the only place that knows which adapter backs which port
@@ -86,6 +87,7 @@ Future<Widget> bootstrap() async {
       deviceEnrolmentProvider.overrideWithValue(enrolment),
       syncTriggerProvider.overrideWithValue(scheduler),
       enrolmentCodeProvider.overrideWithValue(AppConfig.enrolmentCode),
+      telemetryProvider.overrideWithValue(const SentryTelemetry()),
     ],
     child: const FasolApp(),
   );

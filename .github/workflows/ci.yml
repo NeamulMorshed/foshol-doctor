@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['app-v*']
 
 permissions:
   contents: read
@@ -211,6 +212,76 @@ jobs:
         run: |
           uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/packages/fd_content/test/fixtures/baseline
           git diff --exit-code -- ../mobile/packages/fd_content/test/fixtures
+
+  # A signed AAB for Play (plan §5.4, §9). Tag app-vX.Y.Z on main. Uploading to Play's
+  # internal track stays owner-run until the Play organisation account exists (A7).
+  mobile-release:
+    if: startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      AAB: mobile/apps/farmer_app/build/app/outputs/bundle/stagingRelease/app-staging-release.aab
+      BUNDLETOOL_VERSION: "1.18.1"
+      BUNDLETOOL_SHA256: ${{ vars.BUNDLETOOL_SHA256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      - name: build the staging pack into the app's assets
+        working-directory: content
+        run: uv sync --locked && uv run fasol-content build packs/fixture-rice --flavor staging --dest ../mobile/apps/farmer_app/assets/packs/baseline
+      - name: the upload key
+        env:
+          FASOL_UPLOAD_KEYSTORE_B64: ${{ secrets.FASOL_UPLOAD_KEYSTORE_B64 }}
+        run: echo "$FASOL_UPLOAD_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: build the AAB (one versionCode sequence, issued by CI)
+        working-directory: mobile/apps/farmer_app
+        env:
+          FASOL_UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
+          FASOL_UPLOAD_STORE_PASS: ${{ secrets.FASOL_UPLOAD_STORE_PASS }}
+          FASOL_UPLOAD_KEY_PASS: ${{ secrets.FASOL_UPLOAD_KEY_PASS }}
+          FASOL_UPLOAD_KEY_ALIAS: ${{ vars.FASOL_UPLOAD_KEY_ALIAS }}
+        run: |
+          version="${GITHUB_REF_NAME#app-v}"
+          flutter pub get
+          flutter build appbundle --release --flavor staging \
+            --build-name "$version" --build-number "$((1000 + GITHUB_RUN_NUMBER))" \
+            --dart-define=FASOL_APP_VERSION="$version" \
+            --dart-define=FASOL_API_URL="${{ vars.STAGING_API_URL }}" \
+            --dart-define=FASOL_TUS_URL="${{ vars.STAGING_TUS_URL }}" \
+            --dart-define=FASOL_ORG_ID="${{ vars.FASOL_ORG_ID }}" \
+            --dart-define=FASOL_SENTRY_DSN="${{ vars.SENTRY_DSN_STAGING }}" \
+            --dart-define=FASOL_PACK_PUBLIC_KEY="${{ vars.PACK_PUBLIC_KEY_STAGING }}"
+      - name: bundletool, checked against its published sha256
+        run: |
+          curl -sfL -o "$RUNNER_TEMP/bundletool.jar" \
+            "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar"
+          echo "$BUNDLETOOL_SHA256  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+      - name: download size on a low-end arm64 phone (S3 budget, 40 MB)
+        run: |
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$AAB" --output="$RUNNER_TEMP/app.apks"
+          java -jar "$RUNNER_TEMP/bundletool.jar" get-size total --apks="$RUNNER_TEMP/app.apks" \
+            --device-spec=mobile/tool/device-specs/lowend-arm64.json | tee "$RUNNER_TEMP/size.csv"
+          max=$(tail -1 "$RUNNER_TEMP/size.csv" | cut -d, -f2)
+          test "$max" -le $((40 * 1024 * 1024))
+      - name: 16 KB page alignment of every native library
+        run: |
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$AAB" --mode=universal --output="$RUNNER_TEMP/universal.apks"
+          unzip -o "$RUNNER_TEMP/universal.apks" universal.apk -d "$RUNNER_TEMP"
+          zipalign="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/zipalign"
+          "$zipalign" -c -P 16 -v 4 "$RUNNER_TEMP/universal.apk"
+      - name: attach the AAB to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$AAB" --title "$GITHUB_REF_NAME" --notes "Staging build for Play's internal track (A7)."
 
   tooling:
     needs: changes

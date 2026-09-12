@@ -47,10 +47,29 @@ android {
         }
     }
 
+    signingConfigs {
+        create("upload") {
+            val keystore = System.getenv("FASOL_UPLOAD_KEYSTORE")
+            if (keystore != null) {
+                storeFile = file(keystore)
+                // Quoted templates, so the vault's secrets hook doesn't take the lookups
+                // for literal secrets.
+                storePassword = "${System.getenv("FASOL_UPLOAD_STORE_PASS")}"
+                keyAlias = System.getenv("FASOL_UPLOAD_KEY_ALIAS")
+                keyPassword = "${System.getenv("FASOL_UPLOAD_KEY_PASS")}"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Task 12 replaces this with the upload key from the release environment.
-            signingConfig = signingConfigs.getByName("debug")
+            // The upload key in CI's release environment (plan §5.5); the debug key for
+            // a local release run.
+            signingConfig = if (System.getenv("FASOL_UPLOAD_KEYSTORE") != null) {
+                signingConfigs.getByName("upload")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

@@ -38,6 +38,13 @@ final class FakeSyncTrigger implements SyncTrigger {
   void syncSoon() => calls++;
 }
 
+final class FakeTelemetry implements Telemetry {
+  final times = <Duration>[];
+
+  @override
+  void photoToAnswer(Duration elapsed) => times.add(elapsed);
+}
+
 final class FakeCaptureCamera implements CaptureCamera {
   FakeCaptureCamera({this.startsWith = CameraStart.started});
 
@@ -256,6 +263,7 @@ Future<void> pumpApp(
   FakeDeviceEnrolment? enrolment,
   FakeSyncTrigger? syncTrigger,
   String enrolmentCode = '',
+  FakeTelemetry? telemetry,
 }) async {
   final packCopy = copy ?? testCopy();
   final profileStore = profiles ?? InMemoryProfileStore();
@@ -291,6 +299,7 @@ Future<void> pumpApp(
         ),
         syncTriggerProvider.overrideWithValue(syncTrigger ?? FakeSyncTrigger()),
         enrolmentCodeProvider.overrideWithValue(enrolmentCode),
+        if (telemetry != null) telemetryProvider.overrideWithValue(telemetry),
       ],
       child: const FasolApp(),
     ),

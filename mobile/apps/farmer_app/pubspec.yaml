@@ -17,6 +17,7 @@ dependencies:
   flutter_image_compress: 2.5.1
   http: ^1.6.0
   workmanager: 0.10.10
+  sentry_flutter: 9.30.0
   fd_application:
     path: ../../packages/fd_application
   fd_content:

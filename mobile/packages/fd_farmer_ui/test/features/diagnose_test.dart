@@ -58,4 +58,15 @@ void main() {
     expect(find.text(bn(UiKeys.resultTryAgain)), findsOneWidget);
     expect(find.text(bn(UiKeys.resultAskPerson)), findsOneWidget);
   });
+
+  testWidgets('the time from a kept photo to its answer is reported', (
+    tester,
+  ) async {
+    final telemetry = FakeTelemetry();
+    await pumpApp(tester, telemetry: telemetry);
+
+    await go(tester, Routes.diagnose, extra: photo);
+
+    expect(telemetry.times, hasLength(1));
+  });
 }
