@@ -194,4 +194,42 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('deciding a case (phase-2b P2b-19)', () {
+    final policy = DecisionPolicy(
+      calibration: _calibration,
+      modelEligible: {EvidenceType.leafCloseup, EvidenceType.lesionMargin},
+      contentVersion: 'fixture-rice@0.1.0',
+    );
+
+    test('combines every photo of rice', () {
+      final photos = [
+        shot(firstLook),
+        shot(sharpMargin, type: EvidenceType.lesionMargin),
+      ];
+
+      final result = policy.decideCase(photos);
+
+      expect(result.evidenceCount, 2);
+      expect(result.top.score, policy.decide(photos).top.score);
+    });
+
+    test('a photo that is not a rice leaf leaves the combination', () {
+      final result = policy.decideCase([shot(notRice), shot(confident)]);
+
+      expect(result.abstainReason, isNull);
+      expect(result.top.problemId, 'bacterial_leaf_blight');
+      expect(result.evidenceCount, 1);
+    });
+
+    test(
+      'a newest photo that is not a rice leaf is out of scope on its own',
+      () {
+        final result = policy.decideCase([shot(confident), shot(notRice)]);
+
+        expect(result.abstainReason, AbstainReason.outOfScope);
+        expect(result.evidenceCount, 1);
+      },
+    );
+  });
 }

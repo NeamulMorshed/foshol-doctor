@@ -27,4 +27,42 @@ void main() {
       EvidenceType.leafCloseup,
     });
   });
+
+  final margin = EvidenceAsk(
+    evidenceType: EvidenceType.lesionMargin,
+    promptKey: 'ask.lesion_margin',
+    exampleKey: 'photo.blb.2',
+    between: {'bacterial_leaf_blight', 'brown_spot'},
+  );
+
+  test('an ask must be for evidence the model scores', () {
+    expect(
+      () =>
+          CaseRules(modelEligible: {EvidenceType.leafCloseup}, asks: [margin]),
+      throwsArgumentError,
+    );
+  });
+
+  test(
+    'the evidence policy names each pack problem but healthy and out of scope',
+    () {
+      final rules = CaseRules(
+        modelEligible: {EvidenceType.leafCloseup, EvidenceType.lesionMargin},
+        asks: [margin],
+        problemIds: [
+          'bacterial_leaf_blight',
+          'brown_spot',
+          'healthy',
+          'not_rice_leaf',
+        ],
+        maxExtraAsks: 2,
+      );
+
+      final policy = rules.evidencePolicy(outOfScopeId: 'not_rice_leaf');
+
+      expect(policy.namedProblems, {'bacterial_leaf_blight', 'brown_spot'});
+      expect(policy.maxExtraAsks, 2);
+      expect(policy.asks, [margin]);
+    },
+  );
 }
