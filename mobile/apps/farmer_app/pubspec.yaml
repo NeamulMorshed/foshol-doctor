@@ -30,6 +30,8 @@ dependencies:
     path: ../../packages/fd_farmer_ui
   fd_inference:
     path: ../../packages/fd_inference
+  fd_inference_litert:
+    path: ../../packages/fd_inference_litert
   fd_platform:
     path: ../../packages/fd_platform
   fd_ui_kit:
@@ -38,7 +40,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
+  crypto: ^3.0.7
+  image: 4.8.0
 
 flutter:
   uses-material-design: true
@@ -48,3 +54,5 @@ flutter:
     - assets/packs/baseline/
     - assets/packs/baseline/images/
     - assets/models/placeholder/
+    - path: assets/models/rice-v0.1.0/
+      flavors: [dev, staging]

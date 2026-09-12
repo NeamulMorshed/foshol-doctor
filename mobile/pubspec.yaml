@@ -9,6 +9,7 @@ workspace:
   - packages/fd_domain
   - packages/fd_application
   - packages/fd_inference
+  - packages/fd_inference_litert
   - packages/fd_data
   - packages/fd_content
   - packages/fd_ui_kit

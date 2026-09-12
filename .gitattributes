@@ -4,3 +4,4 @@
 *.webp binary
 *.opus binary
 *.tflite binary
+*.rgb binary
