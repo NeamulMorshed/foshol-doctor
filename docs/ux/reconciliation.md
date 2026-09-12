@@ -66,7 +66,7 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | C8 | Prototype: consent is a checkbox in settings | ADR-0009: withdrawal wins and is final (it hard-deletes media and voice) | A dedicated confirmation screen that says, and speaks, what gets deleted |
 | C9 | Prototype: pick from the gallery | Not in the plan. The model expects fresh field photos | Allowed. The photo passes the same quality gate. Whether evidence records its source is a contract question for the Phase 2 plan |
 | C10 | Prototype: 34 px speaker button, 11–12.5 px labels | Outdoor use, older users, low literacy | Floors: touch targets ≥ 48dp, primary actions ≥ 56dp, body text ≥ 16sp, contrast ≥ 4.5:1 |
-| C11 | Prototype: fonts load from Google Fonts | The app must work offline; the CI goldens use Noto Sans Bengali | Bundle the fonts. Hind Siliguri and Baloo Da 2 (both OFL) if a conjunct check and the app-size increase pass; otherwise Noto Sans Bengali. Goldens follow whichever ships |
+| C11 | Prototype: Hind Siliguri and Baloo Da 2, loaded from Google Fonts | The app must work offline | **Owner's choice (2026-09-12): Noto Sans Bengali**, static Regular and SemiBold, bundled in the app (SIL OFL 1.1). The goldens use it too (phase-1c P1c-2) |
 | C12 | Prototype: Home greets with "নমস্কার" | Most pilot farmers are Muslim; "আসসালামু আলাইকুম" would exclude Hindu farmers | A neutral greeting: the name alone, or "স্বাগতম". Confirm at the Wednesday copy review |
 | C13 | Prototype: Share is a toast | PRD #18, §10.11 | A full share preview (see the + row in §2) |
 | C14 | Prototype: escalation has no "wrong number" | PRD #14 | Add "এই নম্বরটি ভুল" to every directory entry |

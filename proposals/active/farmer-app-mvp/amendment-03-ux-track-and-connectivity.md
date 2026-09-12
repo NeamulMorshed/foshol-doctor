@@ -87,7 +87,7 @@ Done before the formal Phase 1 exit on the cheapest phone, so the phone checklis
 
 1. **Tokens.** Move the prototype's CSS tokens into `fd_ui_kit`: colours for light and dark (accent, gold, warn, surfaces, ink), a type scale, corner radii and spacing.
 2. **Accessibility floors** (reconciliation C10): touch targets ≥ 48dp, primary actions ≥ 56dp, body text ≥ 16sp, contrast ≥ 4.5:1. The contrast check is a test.
-3. **Fonts** (C11): Hind Siliguri and Baloo Da 2 bundled if a conjunct check and the app-size increase pass; otherwise Noto Sans Bengali. The goldens move to whichever ships.
+3. **Fonts** (C11): **Noto Sans Bengali**, the owner's choice (2026-09-12): static Regular and SemiBold, bundled. The goldens use it.
 4. **About 8 components:** card, status pill, button variants, speaker button, confidence dots (the 4-band mapping, C3), treatment step, avatar, section label.
 5. **Restyle the 8 built screens:** first run, Home, capture, quality, diagnose, result, Help, Me.
 
