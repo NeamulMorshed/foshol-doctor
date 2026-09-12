@@ -48,7 +48,7 @@ class DiseaseScreen extends ConsumerWidget {
       lines: [
         problem.nameKey,
         UiKeys.diseaseMatched,
-        if (description != null) description,
+        ?description,
         if (number != null) UiKeys.diseaseCallCentre,
       ],
       body: ListView(
