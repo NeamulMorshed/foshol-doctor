@@ -12,8 +12,11 @@
 // `mobile/packages/fd_inference_litert/test/fixtures/` (an integration_test
 // target can't see host files). The three synthetic fixtures and
 // `reference.json` are embedded as base64 in `fixtures.dart` instead; see
-// that file for how they were generated and how their sha256 is checked
-// here before use.
+// that file for how they were generated. This test decodes each embed and
+// checks it against the sha256 stored alongside it in `fixtures.dart` (below),
+// which catches the embed corrupting in transit but not `fixtures.dart` going
+// stale against the real files — `test/embedded_fixtures_test.dart` (a host
+// test) checks that independently.
 //
 // What this proves, per amendment-05 M8 and Task 5's brief:
 //   - the pack's real labels + `LiteRtRunner` + `NativeDownscaler`, on an
@@ -28,6 +31,12 @@
 //
 // Nothing here touches the network (offline-first). The 0.02 tolerance is
 // never loosened.
+
+// This test's whole point is to print its measurements (the parity table,
+// cold/warm latency, loadModelPack timing, the large-image comparison) for
+// a human to read in the run's output — so `print` is deliberate here, not
+// leftover debugging.
+// ignore_for_file: avoid_print
 
 import 'dart:convert';
 import 'dart:io';
@@ -69,10 +78,15 @@ Future<Uint8List?> _readRiceAsset(String name) async {
 
 String _sha256Of(Uint8List bytes) => sha256.convert(bytes).toString();
 
-/// Decodes one embedded fixture, checking its sha256 against the committed
-/// file's own sha256 first — a stale embed (this test's `fixtures.dart` out
-/// of sync with `test/fixtures/`) throws immediately instead of silently
-/// comparing against the wrong bytes.
+/// Decodes one embedded fixture and checks its sha256 against
+/// [expectedSha256] — the sha256 stored alongside [base64Data] in
+/// `fixtures.dart`. This catches [base64Data] and [expectedSha256]
+/// disagreeing with each other (e.g. a corrupted or partial paste while
+/// regenerating `fixtures.dart`); since both come from the same generation
+/// run, it can't by itself prove `fixtures.dart` is still current against
+/// the real `mobile/packages/fd_inference_litert/test/fixtures/` files —
+/// `mobile/apps/farmer_app/test/embedded_fixtures_test.dart` (a host test)
+/// checks that independently, against the files on disk.
 Uint8List _decodeChecked(
   String name,
   String base64Data,
@@ -82,8 +96,9 @@ Uint8List _decodeChecked(
   final actual = _sha256Of(bytes);
   if (actual != expectedSha256) {
     throw StateError(
-      'fixtures.dart is stale for $name: embedded sha256 $expectedSha256 but '
-      'decoded bytes hash to $actual. Regenerate fixtures.dart from '
+      'fixtures.dart is internally inconsistent for $name: the sha256 next '
+      'to its base64 is $expectedSha256 but the decoded bytes hash to '
+      '$actual. Regenerate fixtures.dart from '
       'mobile/packages/fd_inference_litert/test/fixtures/.',
     );
   }
@@ -102,23 +117,19 @@ void _printParityTable(
   print(
     '--- parity: $fixtureName (reference top: $expectedTop, measured top: $actualTop) ---',
   );
-  print(
-    'label'.padRight(24) +
-        'reference'.padRight(14) +
-        'measured'.padRight(14) +
-        '|diff|',
-  );
+  final header = 'label'.padRight(24);
+  final referenceCol = 'reference'.padRight(14);
+  final measuredCol = 'measured'.padRight(14);
+  print('$header$referenceCol$measuredCol|diff|');
   final labels = expectedProbs.keys.toList()..sort();
   for (final label in labels) {
     final expected = expectedProbs[label]!;
     final actual = actualProbs[label] ?? double.nan;
     final diff = (actual - expected).abs();
-    print(
-      label.padRight(24) +
-          _fmt(expected).padRight(14) +
-          _fmt(actual).padRight(14) +
-          _fmt(diff),
-    );
+    final labelCol = label.padRight(24);
+    final expectedCol = _fmt(expected).padRight(14);
+    final actualCol = _fmt(actual).padRight(14);
+    print('$labelCol$expectedCol$actualCol${_fmt(diff)}');
   }
 }
 

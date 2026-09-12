@@ -5,9 +5,17 @@
 // on-device integration test in this directory can use them without
 // reading host files (an integration_test target only sees the app's own
 // assets and the device filesystem, never the host's test/fixtures/).
-// Each embed's sha256 is checked at runtime (see the test) against the
-// committed fixture's sha256, embedded alongside it below, so a stale
-// embed fails loudly instead of silently drifting from the real fixture.
+//
+// Each embed's sha256 sits next to its base64 below. `model_litert_test.dart`
+// decodes the base64 and checks it against that adjacent sha256 — this
+// catches the base64 and sha256 disagreeing with each other (a corrupted or
+// mistyped embed), but since both values were pasted in from the same
+// generation run, it can NOT by itself prove this whole file is still
+// current against `test/fixtures/`. That freshness check lives in
+// `mobile/apps/farmer_app/test/embedded_fixtures_test.dart` (a host test, run
+// by `flutter test` / CI): it reads the real files from
+// `test/fixtures/` directly and asserts both their sha256 and their exact
+// bytes match what's embedded below.
 //
 // Generated with (from the repo root, any Python with only the stdlib):
 //
@@ -24,11 +32,12 @@
 // modify mobile/packages/fd_inference_litert/test/fixtures/ itself (Task 5
 // ruling 1) — regenerate this file from it instead.
 
-/// One embedded fixture JPEG, as base64, with the committed file's own
-/// sha256 alongside it. `model_litert_test.dart` decodes [base64] and
-/// checks the result's sha256 against [sha256] before using it, so a stale
-/// embed (this file out of sync with `test/fixtures/`) fails loudly instead
-/// of silently drifting.
+/// One embedded fixture JPEG, as base64, with the sha256 it was generated
+/// from alongside it. `model_litert_test.dart` decodes [base64] and checks
+/// the result's sha256 against [sha256] — catching the two disagreeing with
+/// each other, not this file going stale against the real
+/// `test/fixtures/` file (see `test/embedded_fixtures_test.dart` in
+/// `farmer_app` for that check).
 class EmbeddedFixture {
   const EmbeddedFixture({
     required this.name,
