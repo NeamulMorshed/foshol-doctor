@@ -8,6 +8,8 @@ environment:
   sdk: ^3.11.0
 
 dev_dependencies:
+  fd_content:
+    path: ../fd_content
   fd_inference:
     path: ../fd_inference
   fd_port_contracts:

@@ -134,7 +134,7 @@ jobs:
   # The Phase 0 exit test (plan §12) against a real backend on a clean runner.
   e2e:
     needs: changes
-    if: needs.changes.outputs.mobile == 'true' || needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.mobile == 'true' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.content == 'true'
     runs-on: ubuntu-latest
     services:
       db:
@@ -150,6 +150,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      - name: a signed pack 0.2.0 to publish (a throwaway key that dies with the runner)
+        working-directory: content
+        run: |
+          uv sync --locked
+          cp -r packs/fixture-rice "$RUNNER_TEMP/pack"
+          sed -i 's/^version: 0.1.0$/version: 0.2.0/' "$RUNNER_TEMP/pack/pack.yaml"
+          uv run fasol-content build "$RUNNER_TEMP/pack" --flavor dev --dest "$RUNNER_TEMP/built"
+          public_key=$(uv run fasol-content keygen --private-out "$RUNNER_TEMP/pack-signing.pem")
+          uv run fasol-content sign "$RUNNER_TEMP/built" --key "$RUNNER_TEMP/pack-signing.pem"
+          echo "FASOL_PACK_SIGNING_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
+          echo "FASOL_PACK_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
       - name: start the backend
         working-directory: backend
         run: |
@@ -175,6 +186,9 @@ jobs:
           curl -s --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:1080/v1/media/
           echo "FASOL_ORG_ID=$ORG" >> "$GITHUB_ENV"
           echo "FASOL_ENROLMENT_CODE=$(uv run fasol-enrolment-code --organization-id "$ORG" --max-uses 5)" >> "$GITHUB_ENV"
+      - name: publish the pack
+        working-directory: backend
+        run: uv run fasol-publish-pack "$RUNNER_TEMP/built" --organization-id "$FASOL_ORG_ID"
       - id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -182,7 +196,7 @@ jobs:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           channel: stable
           cache: true
-      - name: Phase 0 and Phase 1a exit tests
+      - name: Phase 0, 1a and 1b exit tests
         working-directory: mobile/packages/fd_data
         run: |
           flutter pub get
