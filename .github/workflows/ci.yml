@@ -97,14 +97,24 @@ jobs:
       - run: flutter pub get
       - id: compare
         continue-on-error: true
+        # Each package is compared even if an earlier one fails. Exit 79 means the
+        # package has no golden-tagged tests yet: nothing to compare there.
         run: |
-          (cd packages/fd_ui_kit && flutter test --tags golden)
-          (cd packages/fd_farmer_ui && flutter test --tags golden)
+          status=0
+          for p in packages/fd_ui_kit packages/fd_farmer_ui; do
+            code=0
+            (cd "$p" && flutter test --tags golden) || code=$?
+            if [ "$code" -ne 0 ] && [ "$code" -ne 79 ]; then status=1; fi
+          done
+          exit "$status"
       - name: propose new baselines
         if: steps.compare.outcome == 'failure'
         run: |
-          (cd packages/fd_ui_kit && flutter test --tags golden --update-goldens)
-          (cd packages/fd_farmer_ui && flutter test --tags golden --update-goldens)
+          for p in packages/fd_ui_kit packages/fd_farmer_ui; do
+            code=0
+            (cd "$p" && flutter test --tags golden --update-goldens) || code=$?
+            if [ "$code" -ne 0 ] && [ "$code" -ne 79 ]; then exit "$code"; fi
+          done
       - if: steps.compare.outcome == 'failure'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
