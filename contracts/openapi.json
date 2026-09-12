@@ -195,6 +195,30 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ManifestResponse": {
+        "description": "contracts/content/v1/manifest-response.schema.json",
+        "properties": {
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "manifest": {
+            "title": "Manifest",
+            "type": "string"
+          },
+          "signature": {
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_version",
+          "manifest",
+          "signature"
+        ],
+        "title": "ManifestResponse",
+        "type": "object"
+      },
       "PullResponse": {
         "properties": {
           "events": {
@@ -595,6 +619,92 @@
         ]
       }
     },
+    "/v1/content/files/{sha256}": {
+      "get": {
+        "operationId": "file_v1_content_files__sha256__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-device-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Device-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-org-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Org-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/v1/devices/enrol": {
       "post": {
         "operationId": "enrol_v1_devices_enrol_post",
@@ -633,6 +743,102 @@
         "summary": "Enrol",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/manifest": {
+      "get": {
+        "operationId": "manifest_v1_manifest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "app_version",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "title": "App Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-device-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Device-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-org-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Org-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "204": {
+            "description": "No pack this app version can read"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Manifest",
+        "tags": [
+          "content"
         ]
       }
     },

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:content:v1:manifest-response",
+  "title": "GET /v1/manifest response, v1",
+  "description": "The newest pack this app version can read, for the device's organisation. manifest is the exact signed text of manifest.json, so the device verifies before it parses (plan §4.3). No compatible pack: HTTP 204.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content_version", "manifest", "signature"],
+  "properties": {
+    "content_version": { "type": "string", "pattern": "^[a-z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "manifest": { "type": "string", "minLength": 2 },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$" }
+  }
+}
