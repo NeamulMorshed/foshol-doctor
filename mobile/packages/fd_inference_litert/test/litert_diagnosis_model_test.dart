@@ -130,4 +130,46 @@ void main() {
     // warmUp's own zero-tensor run, plus the three explicit scores.
     expect(runner.runCount, 4);
   });
+
+  test('a failed open is not cached: the next call retries it (Task 4 fix '
+      'round 1, item 3)', () async {
+    var opens = 0;
+    final runner = _FakeTensorRunner(List.filled(6, 1.0));
+    final model = LiteRtDiagnosisModel(
+      modelVersion: 'rice-v0.1.0',
+      labels: _labels,
+      openRunner: () async {
+        opens++;
+        if (opens == 1) {
+          throw StateError('first open fails');
+        }
+        return runner;
+      },
+      downscaler: const _FakeDownscaler(),
+    );
+
+    await expectLater(model.score(input), throwsA(isA<StateError>()));
+    final scores = await model.score(input);
+
+    expect(opens, 2);
+    expect(scores.scores.keys.toSet(), _labels.toSet());
+  });
+
+  test('concurrent first calls still share one open', () async {
+    var opens = 0;
+    final runner = _FakeTensorRunner(List.filled(6, 1.0));
+    final model = LiteRtDiagnosisModel(
+      modelVersion: 'rice-v0.1.0',
+      labels: _labels,
+      openRunner: () async {
+        opens++;
+        return runner;
+      },
+      downscaler: const _FakeDownscaler(),
+    );
+
+    await Future.wait([model.score(input), model.score(input)]);
+
+    expect(opens, 1);
+  });
 }

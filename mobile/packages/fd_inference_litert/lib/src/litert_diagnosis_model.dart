@@ -27,10 +27,26 @@ final class LiteRtDiagnosisModel implements DiagnosisModel {
   final int inputSize;
 
   final List<String> _labels;
+
+  /// The pack's labels, in delivered order (Task 4 fix round 1, item 2d):
+  /// bootstrap checks the installed model is wired up with the pack's own
+  /// labels, never ones typed in library code.
+  List<String> get labels => _labels;
+
   final Future<TensorRunner> Function() _openRunner;
   Future<TensorRunner>? _runner;
 
-  Future<TensorRunner> _openOrReuseRunner() => _runner ??= _openRunner();
+  /// Opens the runner once and shares that open across concurrent callers.
+  /// A failed open is never cached: it clears [_runner] before the error
+  /// reaches the caller, so the next call (a retried `score`, or another
+  /// `warmUp`) tries again instead of rethrowing the same failure forever
+  /// (Task 4 fix round 1, item 3).
+  Future<TensorRunner> _openOrReuseRunner() {
+    return _runner ??= _openRunner().catchError((Object error, StackTrace st) {
+      _runner = null;
+      Error.throwWithStackTrace(error, st);
+    });
+  }
 
   /// Opens the runner (if not already open) and scores one all-zero tensor,
   /// so the first real [score] call doesn't pay the model's load cost.

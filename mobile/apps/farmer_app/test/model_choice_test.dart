@@ -120,7 +120,7 @@ void main() {
     Uint8List readCommitted(String name) =>
         File('$packDir/$name').readAsBytesSync();
 
-    _FakeBundle bundle() {
+    _FakeBundle bundle({Map<String, Uint8List?> overrides = const {}}) {
       final modelBytes = Uint8List.fromList([1, 2, 3, 4, 5]);
       final lock = Uint8List.fromList(
         utf8.encode(
@@ -131,7 +131,7 @@ void main() {
           }),
         ),
       );
-      return _FakeBundle({
+      final files = <String, Uint8List?>{
         'assets/models/placeholder/model.json': File(
           'assets/models/placeholder/model.json',
         ).readAsBytesSync(),
@@ -147,12 +147,37 @@ void main() {
         ),
         'assets/models/rice-v0.1.0/model.lock': lock,
         'assets/models/rice-v0.1.0/model.tflite': modelBytes,
+        ...overrides,
+      };
+      return _FakeBundle({
+        for (final entry in files.entries)
+          if (entry.value != null) entry.key: entry.value!,
       });
     }
+
+    // debugPrint is a mutable global in Flutter; capturing it here (instead
+    // of leaving it real) keeps the M6 extraLabels line and the ruling-6
+    // stack-trace dump out of the test run's console (fix round 1, item 2:
+    // "no stray output should remain") while still letting a test assert on
+    // what would have been printed.
+    final originalDebugPrint = debugPrint;
+    late List<String> debugLines;
+
+    setUp(() {
+      debugLines = [];
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) debugLines.add(message);
+      };
+    });
+
+    tearDown(() {
+      debugPrint = originalDebugPrint;
+    });
 
     test('prod: the rice pack is Ungated, the loader never reads model.tflite, '
         'and only the placeholder is installed', () async {
       final fake = bundle();
+      final reported = <String>[];
 
       final registry = await loadModels(
         fake,
@@ -160,6 +185,7 @@ void main() {
         flavor: 'prod',
         override: '',
         allowUngated: false,
+        report: reported.add,
       );
 
       expect(registry.activeVersion, 'placeholder-0.1.0');
@@ -168,10 +194,14 @@ void main() {
         fake.requested,
         isNot(contains('assets/models/rice-v0.1.0/model.tflite')),
       );
+      // prod choosing the placeholder is policy, not a fallback (Task 4
+      // controller ruling 5) — nothing gets reported for it.
+      expect(reported, isEmpty);
     });
 
     test(
-      'dev: the fake pack loads and both versions are installed, rice active',
+      'dev: the fake pack loads and both versions are installed, rice active, '
+      'with a LiteRtDiagnosisModel wired to the pack\'s own labels',
       () async {
         final fake = bundle();
 
@@ -184,10 +214,92 @@ void main() {
         );
 
         expect(registry.activeVersion, 'rice-v0.1.0');
-        expect(await registry.forVersion('rice-v0.1.0'), isNotNull);
+        final rice = await registry.forVersion('rice-v0.1.0');
+        expect(rice, isNotNull);
+        expect(rice!.model, isA<LiteRtDiagnosisModel>());
+        final expectedLabels =
+            (jsonDecode(utf8.decode(readCommitted('labels.json'))) as List)
+                .cast<String>();
+        expect((rice.model as LiteRtDiagnosisModel).labels, expectedLabels);
         expect(await registry.forVersion('placeholder-0.1.0'), isNotNull);
+
+        // M6: labels the model knows that the content pack has nothing to
+        // show for yet are logged once, not silently dropped.
+        expect(debugLines, hasLength(1));
+        expect(debugLines.single, contains('leaf_blast'));
       },
     );
+
+    test(
+      // Task 4 fix round 1, item 1: a case opened on rice-v0.1.0 must still
+      // resolve it even when the *new* active model is the placeholder —
+      // amendment-05 M10 (a version-keyed registry holds both models so
+      // pinned cases still resolve).
+      'dev with FASOL_MODEL=placeholder: the placeholder is active, but '
+      'rice-v0.1.0 stays installed for cases pinned to it',
+      () async {
+        final fake = bundle();
+
+        final registry = await loadModels(
+          fake,
+          contentProblemIds: _contentProblemIds,
+          flavor: 'dev',
+          override: 'placeholder',
+          allowUngated: true,
+        );
+
+        expect(registry.activeVersion, 'placeholder-0.1.0');
+        expect(await registry.forVersion('rice-v0.1.0'), isNotNull);
+      },
+    );
+
+    test(
+      // Controller ruling 6: loadModels must catch any throwable from
+      // loading the rice pack, not just FormatException.
+      'a rice pack that throws while loading falls back to the placeholder, '
+      'with a reason',
+      () async {
+        final fake = bundle(
+          overrides: {
+            'assets/models/rice-v0.1.0/calibration.json': Uint8List.fromList(
+              utf8.encode('not json'),
+            ),
+          },
+        );
+        final reported = <String>[];
+
+        final registry = await loadModels(
+          fake,
+          contentProblemIds: _contentProblemIds,
+          flavor: 'dev',
+          override: '',
+          allowUngated: true,
+          report: reported.add,
+        );
+
+        expect(registry.activeVersion, 'placeholder-0.1.0');
+        expect(await registry.forVersion('rice-v0.1.0'), isNull);
+        expect(reported, hasLength(1));
+        expect(reported.single, contains('rice-v0.1.0'));
+      },
+    );
+
+    test('a fallback reason is reported exactly once', () async {
+      final fake = bundle();
+      final reported = <String>[];
+
+      await loadModels(
+        fake,
+        contentProblemIds: _contentProblemIds,
+        flavor: 'dev',
+        override: 'nonsense',
+        allowUngated: true,
+        report: reported.add,
+      );
+
+      expect(reported, hasLength(1));
+      expect(reported.single, contains('nonsense'));
+    });
   });
 }
 

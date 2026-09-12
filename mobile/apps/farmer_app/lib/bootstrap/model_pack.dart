@@ -112,9 +112,21 @@ Future<Uint8List?> _readRiceAsset(AssetBundle bundle, String name) async {
   }
 }
 
+/// Sends a fallback reason to Sentry (as a warning) and to the console.
+/// [loadModels]'s default for its `report` parameter — overridden in tests
+/// to observe what would have been reported, without a real Sentry client
+/// (Task 4 fix round 1, item 2b).
+void _reportFallback(String reason) {
+  Sentry.captureMessage(reason, level: SentryLevel.warning);
+  debugPrint(reason);
+}
+
 /// Builds the registry bootstrap installs. The placeholder is always there;
-/// the Stage 1 rice model joins it once its pack loads in `dev`/`staging`
-/// (plan §S1). A case keeps using the model version it opened with, so both
+/// the Stage 1 rice model joins it whenever its pack loads in `dev`/`staging`
+/// — installed even when it isn't the *active* model (an unrecognised
+/// `FASOL_MODEL=placeholder` override, say), because a case already open on
+/// `rice-v0.1.0` must still resolve it (amendment-05 M10; Task 4 fix round 1,
+/// item 1). A case keeps using the model version it opened with, so both
 /// stay installed rather than one replacing the other.
 ///
 /// Never throws: any problem loading the rice pack — a refusal, or any
@@ -127,6 +139,7 @@ Future<ModelRegistry> loadModels(
   required String flavor,
   required String override,
   required bool allowUngated,
+  void Function(String reason) report = _reportFallback,
 }) async {
   final placeholder = await loadPlaceholderModel(bundle);
 
@@ -138,8 +151,12 @@ Future<ModelRegistry> loadModels(
       contentProblemIds: contentProblemIds,
       allowUngated: allowUngated,
     );
-  } catch (e) {
+  } catch (e, st) {
     loadFailureReason = '$_riceModelId failed to load: $e';
+    // Ruling 6: this catches more than FormatException, so it's an
+    // unexpected throwable — the stack trace is the only diagnostic for it,
+    // and `report`'s own reason string never carries one.
+    debugPrint('$loadFailureReason\n$st');
   }
 
   final choice = rice != null
@@ -152,10 +169,11 @@ Future<ModelRegistry> loadModels(
   final installed = <String, InstalledModel>{
     placeholder.model.modelVersion: placeholder,
   };
-  var active = placeholder.model.modelVersion;
 
-  if (rice case LoadedModelPack loaded
-      when choice.activeVersion == loaded.modelVersion) {
+  // Installed whenever it loaded, regardless of which model is active: a
+  // case opened earlier on rice-v0.1.0 must still resolve it even on a run
+  // where the placeholder is the new active model.
+  if (rice case LoadedModelPack loaded) {
     installed[loaded.modelVersion] = InstalledModel(
       model: LiteRtDiagnosisModel(
         modelVersion: loaded.modelVersion,
@@ -165,15 +183,18 @@ Future<ModelRegistry> loadModels(
       ),
       calibration: loaded.calibration,
     );
-    active = loaded.modelVersion;
   }
 
+  final active = choice.activeVersion == placeholderChoice
+      ? placeholder.model.modelVersion
+      : choice.activeVersion;
+
   if (choice.fallbackReason case final reason?) {
-    Sentry.captureMessage(reason, level: SentryLevel.warning);
-    debugPrint(reason);
+    report(reason);
   }
   // Labels the model knows that the content pack has nothing to show for yet
-  // (amendment-05 M6) — answered "not sure, ask a person", not a failure.
+  // (amendment-05 M6) — answered "not sure, ask a person", not a failure, so
+  // this is a plain debugPrint, never routed through `report` (no Sentry).
   if (rice case LoadedModelPack(
     extraLabels: final extra,
   ) when extra.isNotEmpty) {

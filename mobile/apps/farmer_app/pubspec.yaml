@@ -51,4 +51,5 @@ flutter:
     - assets/packs/baseline/
     - assets/packs/baseline/images/
     - assets/models/placeholder/
-    - assets/models/rice-v0.1.0/
+    - path: assets/models/rice-v0.1.0/
+      flavors: [dev, staging]
