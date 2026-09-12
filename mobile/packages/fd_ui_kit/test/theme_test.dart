@@ -48,13 +48,37 @@ void main() {
     expect(minHeight(theme.textButtonTheme.style), greaterThanOrEqualTo(48));
   });
 
-  test('text on the warn colour is readable in both brightnesses', () {
+  test('every colour-scheme on/fill pair is readable in both brightnesses', () {
     for (final brightness in Brightness.values) {
       final scheme = fasolTheme(brightness: brightness).colorScheme;
-      expect(
-        contrastRatio(scheme.onError, scheme.error),
-        greaterThanOrEqualTo(4.5),
-      );
+      final pairs = <String, (Color, Color)>{
+        'onPrimary/primary': (scheme.onPrimary, scheme.primary),
+        'onPrimaryContainer/primaryContainer': (
+          scheme.onPrimaryContainer,
+          scheme.primaryContainer,
+        ),
+        'onSecondary/secondary': (scheme.onSecondary, scheme.secondary),
+        'onTertiary/tertiary': (scheme.onTertiary, scheme.tertiary),
+        'onTertiaryContainer/tertiaryContainer': (
+          scheme.onTertiaryContainer,
+          scheme.tertiaryContainer,
+        ),
+        'onError/error': (scheme.onError, scheme.error),
+        'onErrorContainer/errorContainer': (
+          scheme.onErrorContainer,
+          scheme.errorContainer,
+        ),
+        'onSurface/surface': (scheme.onSurface, scheme.surface),
+        'onSurfaceVariant/surface': (scheme.onSurfaceVariant, scheme.surface),
+      };
+      for (final entry in pairs.entries) {
+        final (fg, bg) = entry.value;
+        expect(
+          contrastRatio(fg, bg),
+          greaterThanOrEqualTo(4.5),
+          reason: '$brightness: ${entry.key}',
+        );
+      }
     }
   });
 }

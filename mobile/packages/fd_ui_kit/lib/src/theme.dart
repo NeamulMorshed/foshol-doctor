@@ -20,7 +20,7 @@ ThemeData fasolTheme({Brightness brightness = Brightness.light}) {
     secondary: c.accentStrong,
     onSecondary: c.onAccent,
     tertiary: c.gold,
-    onTertiary: c.ink,
+    onTertiary: c.onGold,
     tertiaryContainer: c.goldSoft,
     onTertiaryContainer: c.goldText,
     error: c.warn,

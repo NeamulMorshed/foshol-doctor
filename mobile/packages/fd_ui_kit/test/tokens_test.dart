@@ -14,6 +14,7 @@ List<(String, Color, Color)> textPairs(FasolColors c) => [
   ('accentStrong on accentSoft', c.accentStrong, c.accentSoft),
   ('accentStrong on surface', c.accentStrong, c.surface),
   ('goldText on goldSoft', c.goldText, c.goldSoft),
+  ('onGold on gold', c.onGold, c.gold),
   ('warnText on warnSoft', c.warnText, c.warnSoft),
   ('ink on accentSoft', c.ink, c.accentSoft),
   ('ink on goldSoft', c.ink, c.goldSoft),

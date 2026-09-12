@@ -20,6 +20,7 @@ final class FasolColors {
     required this.gold,
     required this.goldSoft,
     required this.goldText,
+    required this.onGold,
     required this.warn,
     required this.warnSoft,
     required this.warnText,
@@ -39,6 +40,8 @@ final class FasolColors {
   final Color gold;
   final Color goldSoft;
   final Color goldText;
+  // Text on a gold fill.
+  final Color onGold;
   final Color warn;
   final Color warnSoft;
   final Color warnText;
@@ -58,6 +61,7 @@ final class FasolColors {
     gold: Color(0xFFB87A1A),
     goldSoft: Color(0xFFF6E6C0),
     goldText: Color(0xFF7A4F0C),
+    onGold: Color(0xFF141C10),
     warn: Color(0xFFB5432E),
     warnSoft: Color(0xFFF5DCD1),
     warnText: Color(0xFF9A3826),
@@ -78,6 +82,7 @@ final class FasolColors {
     gold: Color(0xFFE0A83D),
     goldSoft: Color(0xFF3B2E12),
     goldText: Color(0xFFE0A83D),
+    onGold: Color(0xFF141C10),
     warn: Color(0xFFE0806A),
     warnSoft: Color(0xFF3C201A),
     warnText: Color(0xFFE0806A),
