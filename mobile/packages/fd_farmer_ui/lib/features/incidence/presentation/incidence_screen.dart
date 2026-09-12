@@ -25,8 +25,11 @@ class _IncidenceScreenState extends ConsumerState<IncidenceScreen> {
 
   int get _affected => _answers.where((a) => a).length;
 
-  void _answer(bool affected) {
-    if (_busy) return;
+  // [plant] is the plant number the tapped button was built for (1-based). A second,
+  // synchronous tap on the same un-rebuilt button would otherwise double-count a plant
+  // and skip a question the farmer never saw (F1).
+  void _answer(bool affected, int plant) {
+    if (_busy || plant != _answers.length + 1) return;
     setState(() => _answers.add(affected));
     if (_answers.length == Incidence.maxPlants) {
       _record(Incidence(checked: _answers.length, affected: _affected));
@@ -83,7 +86,7 @@ class _IncidenceScreenState extends ConsumerState<IncidenceScreen> {
             key: const Key('incidence-yes'),
             textKey: UiKeys.incidenceYes,
             icon: Icons.check_circle_outline,
-            onPressed: _busy ? null : () => _answer(true),
+            onPressed: _busy ? null : () => _answer(true, plant),
           ),
           const SizedBox(height: FasolSize.gap),
           BigButton(
@@ -91,7 +94,7 @@ class _IncidenceScreenState extends ConsumerState<IncidenceScreen> {
             textKey: UiKeys.incidenceNo,
             icon: Icons.cancel_outlined,
             primary: false,
-            onPressed: _busy ? null : () => _answer(false),
+            onPressed: _busy ? null : () => _answer(false, plant),
           ),
           if (_answers.length >= Incidence.minPlants) ...[
             const SizedBox(height: FasolSize.gap),

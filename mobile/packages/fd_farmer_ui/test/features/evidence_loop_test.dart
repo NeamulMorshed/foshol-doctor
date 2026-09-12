@@ -4,7 +4,7 @@ import 'package:fd_farmer_ui/features/capture/presentation/capture_screen.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/features/evidence/presentation/certainty_bar.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
@@ -168,16 +168,41 @@ void main() {
     );
   });
 
-  testWidgets('a double tap on "take this photo" opens one camera (F1)', (
+  // pushReplacement mutates GoRouter's state synchronously, so a double tap on
+  // "take this photo" always collapses to one CaptureScreen whether or not the _busy
+  // guard exists (a second push can't render before the first replaces the tree). The
+  // guard itself (F1) is checked directly: after one tap and a single frame (no
+  // settle), the button that was tapped must already be disabled.
+  testWidgets('"take this photo" disables itself after one tap (F1)', (
     tester,
   ) async {
     await start(tester, [lookAlikeScores]);
 
     await tester.tap(find.byKey(const Key('ask-take')));
-    await tester.tap(find.byKey(const Key('ask-take')), warnIfMissed: false);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    expect(find.byType(CaptureScreen), findsOneWidget);
+    final button = tester.widget<ButtonStyleButton>(
+      find.descendant(
+        of: find.byKey(const Key('ask-take')),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('"থাক" disables itself after one tap (F1)', (tester) async {
+    await start(tester, [lookAlikeScores]);
+
+    await tester.tap(find.byKey(const Key('ask-enough')));
+    await tester.pump();
+
+    final button = tester.widget<ButtonStyleButton>(
+      find.descendant(
+        of: find.byKey(const Key('ask-enough')),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('the certainty bar gives TalkBack a word, never a number', (

@@ -119,4 +119,29 @@ void main() {
       hasLength(1),
     );
   });
+
+  testWidgets('a double tap on an answer counts one plant (F1)', (
+    tester,
+  ) async {
+    await reachIncidence(tester);
+
+    await tester.tap(find.byKey(const Key('incidence-yes')));
+    await tester.tap(
+      find.byKey(const Key('incidence-yes')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+
+    expect(voice.said.last, UiKeys.incidencePlant(2));
+
+    for (final key in ['incidence-no', 'incidence-yes', 'incidence-yes']) {
+      await tap(tester, key);
+    }
+
+    expect(recorded(), {
+      'skipped': false,
+      'plants_checked': 4,
+      'plants_affected': 3,
+    });
+  });
 }
