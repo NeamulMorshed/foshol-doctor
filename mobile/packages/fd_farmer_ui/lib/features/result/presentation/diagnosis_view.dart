@@ -72,7 +72,11 @@ class DiagnosisView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SpokenText(UiKeys.resultLikely, speakOnTap: true),
+                const SpokenText(
+                  UiKeys.resultLikely,
+                  textAlign: TextAlign.center,
+                  speakOnTap: true,
+                ),
                 SpokenText(
                   problem.nameKey,
                   style: Theme.of(context).textTheme.headlineMedium,
@@ -144,9 +148,12 @@ class DiagnosisView extends ConsumerWidget {
             const SizedBox(height: FasolSize.gap),
             FasolCard(
               titleKey: UiKeys.resultPlan,
+              // In the order the card shows it: when to act, the steps, the cost.
               speak: [
                 UiKeys.resultPlan,
+                if (treatment.actWithinKey case final k?) k,
                 for (final step in treatment.steps) step.key,
+                costKey!,
               ],
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -158,6 +165,7 @@ class DiagnosisView extends ConsumerWidget {
                       textKey: key,
                       icon: Icons.schedule,
                       tone: PillTone.warn,
+                      speakOnTap: true,
                     ),
                   for (final (i, step) in treatment.steps.indexed)
                     _StepRow(
@@ -173,6 +181,7 @@ class DiagnosisView extends ConsumerWidget {
                     tone: treatment.needsPurchase
                         ? PillTone.gold
                         : PillTone.accent,
+                    speakOnTap: true,
                   ),
                 ],
               ),
@@ -277,7 +286,7 @@ class _StepRow extends StatelessWidget {
               UiKeys.resultAskWorkerFirst,
               style: Theme.of(
                 context,
-              ).textTheme.bodyLarge?.copyWith(color: c.warnText),
+              ).textTheme.bodyMedium?.copyWith(color: c.warnText),
               speakOnTap: true,
             ),
           // Under the step text, not beside it: a beside placement let a long

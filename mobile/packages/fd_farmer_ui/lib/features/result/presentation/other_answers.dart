@@ -180,5 +180,6 @@ class SavedLine extends StatelessWidget {
     textKey: UiKeys.resultSaved,
     icon: Icons.check_circle_outline,
     tone: PillTone.accent,
+    speakOnTap: true,
   );
 }

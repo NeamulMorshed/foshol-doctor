@@ -161,6 +161,43 @@ void main() {
     expect(voice.said, [UiKeys.resultDoNot, 'treatment.blb.do_not.urea']);
   });
 
+  testWidgets('tapping the act-within pill says when to act', (tester) async {
+    final voice = FakeVoice();
+    await result(tester, voice: voice);
+    voice.said.clear();
+
+    await tester.tap(find.text(bn('treatment.blb.act_within')));
+    await tester.pumpAndSettle();
+
+    expect(voice.said, ['treatment.blb.act_within']);
+  });
+
+  testWidgets(
+    "the plan card's speaker says the card in the order it shows it",
+    (tester) async {
+      final voice = FakeVoice();
+      await result(tester, voice: voice);
+      voice.said.clear();
+
+      await tester.tap(
+        find.descendant(
+          of: titled(UiKeys.resultPlan),
+          matching: find.byType(SpeakButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(voice.said, [
+        UiKeys.resultPlan,
+        'treatment.blb.act_within',
+        'treatment.blb.step.drain',
+        'treatment.blb.step.remove',
+        'treatment.blb.step.copper',
+        UiKeys.resultCostPurchase,
+      ]);
+    },
+  );
+
   testWidgets('"not sure" is one quiet card, with no plan', (tester) async {
     await result(tester, scores: belowFloorScores);
 

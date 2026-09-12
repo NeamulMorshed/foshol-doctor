@@ -29,7 +29,15 @@ class QualityScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(FasolSize.cardRadius),
             child: Image.file(
               File(photo.path),
+              // 200dp keeps "use anyway" (PRD #3) above the fold on a 600dp-tall
+              // phone.
               height: 200,
+              // Decoded at the screen's width in pixels, not the camera's full 12 MP,
+              // for a 200dp preview.
+              cacheWidth:
+                  (MediaQuery.sizeOf(context).width *
+                          MediaQuery.devicePixelRatioOf(context))
+                      .round(),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => SizedBox(
                 height: 200,
