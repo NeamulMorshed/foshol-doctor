@@ -1,6 +1,9 @@
 import 'package:fd_application/testing.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:fd_farmer_ui/features/gallery/presentation/gallery_marks.dart';
+import 'package:fd_farmer_ui/features/gallery/presentation/gallery_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
@@ -146,6 +149,38 @@ void main() {
     expect(voice.said, contains(UiKeys.galleryEmpty));
     expect(find.text(bn(UiKeys.galleryEmpty)), findsOneWidget);
   });
+
+  testWidgets(
+    'a mark on a photo no longer in the gallery counts toward neither the '
+    'circles nor View Disease',
+    (tester) async {
+      final voice = FakeVoice();
+      await openGallery(tester, voice: voice);
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(GalleryScreen)),
+      ).read(galleryMarksProvider.notifier).toggle('photo.not_in_pack');
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Icon>(find.byKey(const Key('mark-slot-0'))).icon,
+        Icons.radio_button_unchecked,
+      );
+      expect(enabled(tester, 'view-disease'), isFalse);
+
+      await markThreeForBlb(tester);
+
+      for (final slot in ['mark-slot-0', 'mark-slot-1', 'mark-slot-2']) {
+        expect(
+          tester.widget<Icon>(find.byKey(Key(slot))).icon,
+          Icons.check_circle,
+          reason: slot,
+        );
+      }
+      expect(enabled(tester, 'view-disease'), isTrue);
+      expect(voice.said.last, UiKeys.galleryReady);
+    },
+  );
 
   testWidgets('the Gallery opens no case', (tester) async {
     final store = InMemoryCaseEventStore();

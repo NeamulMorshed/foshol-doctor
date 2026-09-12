@@ -137,6 +137,15 @@ void main() {
   );
 
   testWidgets(
+    'the gallery, empty',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('tab-gallery')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
     'the gallery, three photos marked',
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester, copy: galleryCopy());

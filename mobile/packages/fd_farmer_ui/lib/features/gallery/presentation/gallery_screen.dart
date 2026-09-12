@@ -25,10 +25,16 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
   var _index = 0;
 
   void _toggle(GalleryPhoto photo, List<GalleryPhoto> gallery) {
-    final marks = ref.read(galleryMarksProvider.notifier);
-    final before = _verdict(ref.read(galleryMarksProvider), gallery);
-    marks.toggle(photo.key);
-    final after = _verdict(ref.read(galleryMarksProvider), gallery);
+    final notifier = ref.read(galleryMarksProvider.notifier);
+    final before = _verdict(
+      _countedMarks(ref.read(galleryMarksProvider), gallery),
+      gallery,
+    );
+    notifier.toggle(photo.key);
+    final after = _verdict(
+      _countedMarks(ref.read(galleryMarksProvider), gallery),
+      gallery,
+    );
     // Say so the moment the third mark opens View Disease.
     if (before is GalleryNeedsMarks && after is! GalleryNeedsMarks) {
       SpokenScope.of(context).play(const [UiKeys.galleryReady]);
@@ -69,7 +75,10 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
     final photo = gallery[index];
     final marks = ref.watch(galleryMarksProvider);
     final marked = marks.contains(photo.key);
-    final verdict = _verdict(marks, gallery);
+    // Only marks on photos still in the active gallery count toward the circles and
+    // the verdict, so the two can never disagree (review fix round 1).
+    final counted = _countedMarks(marks, gallery);
+    final verdict = _verdict(counted, gallery);
     final ready = verdict is! GalleryNeedsMarks;
     return SpokenScreen(
       lines: const [UiKeys.galleryIntro],
@@ -129,7 +138,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
           ),
           const SizedBox(height: FasolSize.gap),
           _MarkCount(
-            marks: marks.length,
+            marks: counted.length,
             ready: ready,
             onStartOver: marks.isEmpty ? null : _startOver,
           ),
@@ -146,10 +155,21 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
   }
 }
 
-GalleryVerdict _verdict(List<String> marks, List<GalleryPhoto> gallery) {
+// Marks whose photo is still in the active gallery, in marking order. A stale mark
+// (its photo dropped from the current pack) counts toward neither the circles nor the
+// verdict (review fix round 1).
+List<String> _countedMarks(List<String> marks, List<GalleryPhoto> gallery) {
+  final inGallery = {for (final p in gallery) p.key};
+  return [
+    for (final key in marks)
+      if (inGallery.contains(key)) key,
+  ];
+}
+
+GalleryVerdict _verdict(List<String> counted, List<GalleryPhoto> gallery) {
   final problemOf = {for (final p in gallery) p.key: p.problemId};
   return GalleryMatch.decide([
-    for (final key in marks)
+    for (final key in counted)
       if (problemOf[key] case final problemId?) problemId,
   ]);
 }
