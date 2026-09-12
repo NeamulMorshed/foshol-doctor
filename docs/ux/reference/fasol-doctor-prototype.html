@@ -1,0 +1,1812 @@
+<title>Foshol Doctor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#F3ECDC;
+    --phone-bg:#FBF7EC;
+    --surface:#FFFFFF;
+    --surface-alt:#F1E8D3;
+    --ink:#22301C;
+    --ink-soft:#5B6350;
+    --ink-faint:#8B9280;
+    --border:#E3D6B8;
+    --accent:#2F7D46;
+    --accent-strong:#1F5C34;
+    --accent-soft:#DCEEDD;
+    --on-accent:#FBF7EC;
+    --gold:#B87A1A;
+    --gold-soft:#F6E6C0;
+    --warn:#B5432E;
+    --warn-soft:#F5DCD1;
+    --shadow: 0 18px 40px -18px rgba(34,48,28,0.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E140C;
+      --phone-bg:#141C10;
+      --surface:#1C2517;
+      --surface-alt:#22301C;
+      --ink:#ECE7D6;
+      --ink-soft:#A9B29B;
+      --ink-faint:#727B67;
+      --border:#31402A;
+      --accent:#5FBE6C;
+      --accent-strong:#82D68B;
+      --accent-soft:#213A26;
+      --on-accent:#0E140C;
+      --gold:#E0A83D;
+      --gold-soft:#3B2E12;
+      --warn:#E0806A;
+      --warn-soft:#3C201A;
+      --shadow: 0 18px 44px -16px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E140C;
+    --phone-bg:#141C10;
+    --surface:#1C2517;
+    --surface-alt:#22301C;
+    --ink:#ECE7D6;
+    --ink-soft:#A9B29B;
+    --ink-faint:#727B67;
+    --border:#31402A;
+    --accent:#5FBE6C;
+    --accent-strong:#82D68B;
+    --accent-soft:#213A26;
+    --on-accent:#0E140C;
+    --gold:#E0A83D;
+    --gold-soft:#3B2E12;
+    --warn:#E0806A;
+    --warn-soft:#3C201A;
+    --shadow: 0 18px 44px -16px rgba(0,0,0,0.6);
+  }
+
+  *{box-sizing:border-box;}
+  /* Default size for icon SVGs used inline (in buttons, pills, rows, plain text) —
+     without this, a bare <svg> with only a viewBox has no intrinsic size and can
+     render at browser-default (huge) dimensions. More specific rules below
+     (.navitem svg, .spk svg, .imgtile svg, etc.) still win over this default. */
+  svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Hind Siliguri','Baloo Da 2',sans-serif;
+    padding:28px 16px 48px;
+  }
+  h1,h2,h3{font-family:'Baloo Da 2','Hind Siliguri',sans-serif; text-wrap:balance; margin:0;}
+  button{font-family:inherit;}
+
+  .page{
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .masthead{
+    max-width:640px;
+    margin:0 auto 28px;
+    text-align:center;
+  }
+  .masthead .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--accent-strong); font-weight:700; margin-bottom:10px;
+  }
+  .masthead .eyebrow::before, .masthead .eyebrow::after{content:"";width:20px;height:1px;background:var(--accent);opacity:.5;}
+  .masthead h1{font-size:clamp(26px,4.4vw,36px); color:var(--ink); font-weight:700;}
+  .masthead p{color:var(--ink-soft); font-size:15px; line-height:1.6; margin-top:10px;}
+
+  .studio{
+    display:flex; gap:32px; align-items:flex-start; justify-content:center; flex-wrap:wrap;
+  }
+
+  /* ---------- phone shell ---------- */
+  .phone-wrap{ flex:0 0 auto; }
+  .phone{
+    width:380px; max-width:88vw;
+    background:#0c0f0a;
+    border-radius:44px;
+    padding:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .phone-screen{
+    position:relative;
+    background:var(--phone-bg);
+    border-radius:32px;
+    overflow:hidden;
+    height:min(760px, 82vh);
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:22px; background:#0c0f0a; border-radius:0 0 14px 14px; z-index:30;
+  }
+  .statusbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 22px 6px; font-size:12px; font-weight:600; color:var(--ink);
+    flex:0 0 auto;
+  }
+  .statusbar .net{display:flex; align-items:center; gap:6px; color:var(--ink-soft); font-weight:600;}
+  .statusbar .net .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .statusbar .net.offline .dot{background:var(--warn);}
+  .screen-body{
+    flex:1 1 auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:2px 18px 18px;
+    scrollbar-width:none;
+  }
+  .screen-body::-webkit-scrollbar{display:none;}
+
+  .topbar{
+    display:flex; align-items:center; gap:10px;
+    padding:6px 0 14px;
+  }
+  .topbar .backbtn{
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    color:var(--ink); cursor:pointer; flex:0 0 auto;
+  }
+  .topbar h2{font-size:18px; font-weight:700;}
+  .topbar .sp{margin-left:auto;}
+
+  .bottomnav{
+    flex:0 0 auto;
+    display:grid; grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;
+    align-items:end;
+    padding:6px 10px 12px;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+  }
+  .navitem{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:none; color:var(--ink-faint); cursor:pointer;
+    padding:6px 2px; font-size:11px; font-weight:600; font-family:'Hind Siliguri',sans-serif;
+  }
+  .navitem svg{width:20px;height:20px;}
+  .navitem.active{color:var(--accent-strong);}
+  .navitem.primary{
+    margin-top:-26px;
+  }
+  .navitem.primary .navcircle{
+    width:54px;height:54px;border-radius:50%;
+    background:var(--accent); color:var(--on-accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 20px -6px rgba(47,125,70,0.55);
+    border:4px solid var(--surface);
+  }
+  .navitem.primary svg{width:24px;height:24px;}
+  .navitem.primary.active .navcircle{background:var(--accent-strong);}
+
+  /* ---------- generic bits ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:16px;
+  }
+  .stack{display:flex; flex-direction:column; gap:12px;}
+  .row{display:flex; align-items:center; gap:10px;}
+  .between{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .muted{color:var(--ink-soft);}
+  .faint{color:var(--ink-faint); font-size:12.5px;}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:14px; border:none; cursor:pointer;
+    padding:14px 16px; font-weight:700; font-size:15.5px;
+    font-family:'Hind Siliguri',sans-serif;
+    width:100%;
+  }
+  .btn.big{padding:18px; font-size:17px; border-radius:18px;}
+  .btn-primary{background:var(--accent); color:var(--on-accent);}
+  .btn-gold{background:var(--gold); color:#2b1c02;}
+  .btn-ghost{background:var(--surface-alt); color:var(--ink);}
+  .btn-outline{background:transparent; color:var(--ink); border:1.5px solid var(--border);}
+  .btn-warn{background:var(--warn); color:#fff;}
+  .btn-text{background:none; color:var(--accent-strong); padding:8px 4px; width:auto; font-weight:700;}
+  .btn:active{transform:translateY(1px);}
+
+  .spk{
+    width:34px;height:34px; border-radius:50%; flex:0 0 auto;
+    background:var(--accent-soft); color:var(--accent-strong);
+    display:flex; align-items:center; justify-content:center; border:none; cursor:pointer;
+  }
+  .spk svg{width:16px;height:16px;}
+  .spk.playing{background:var(--accent); color:var(--on-accent);}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:100px; font-size:12.5px; font-weight:700;
+  }
+  .pill.green{background:var(--accent-soft); color:var(--accent-strong);}
+  .pill.gold{background:var(--gold-soft); color:var(--gold);}
+  .pill.warn{background:var(--warn-soft); color:var(--warn);}
+  .pill.neutral{background:var(--surface-alt); color:var(--ink-soft);}
+
+  .confdots{display:flex; gap:5px;}
+  .confdots i{width:9px;height:9px;border-radius:50%; background:var(--border); display:block;}
+  .confdots i.on{background:var(--accent);}
+
+  .avatar{
+    width:44px;height:44px;border-radius:50%; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo Da 2',sans-serif; font-weight:700; font-size:17px;
+    background:var(--accent-soft); color:var(--accent-strong);
+  }
+
+  .sectionlabel{
+    font-size:12.5px; font-weight:700; color:var(--ink-faint);
+    letter-spacing:.03em; margin:2px 0 2px;
+  }
+
+  .divider{height:1px; background:var(--border); border:none; margin:2px 0;}
+
+  .imgtile{
+    aspect-ratio:1; border-radius:14px; overflow:hidden; position:relative;
+    background:var(--surface-alt); border:1.5px solid var(--border); cursor:pointer;
+  }
+  .imgtile svg{width:100%;height:100%;display:block;}
+  .imgtile.selected{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .imgtile .tag{
+    position:absolute; bottom:5px; left:5px; right:5px;
+    font-size:10.5px; font-weight:700; text-align:center; padding:3px 4px; border-radius:8px;
+    background:rgba(0,0,0,0.55); color:#fff;
+  }
+  .imgtile .check{
+    position:absolute; top:6px; right:6px; width:20px;height:20px;border-radius:50%;
+    background:var(--accent); color:#fff; display:flex;align-items:center;justify-content:center;
+  }
+  .imgtile .check svg{width:12px;height:12px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+
+  .toast{
+    position:absolute; left:16px; right:16px; bottom:96px; z-index:50;
+    background:var(--ink); color:var(--phone-bg);
+    padding:11px 15px; border-radius:14px; font-size:13.5px; font-weight:600;
+    box-shadow:var(--shadow);
+    opacity:0; transform:translateY(8px); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
+
+  .viewfinder{
+    position:relative; background:#0c0f0a; border-radius:20px; aspect-ratio:3/4;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .viewfinder .frame{
+    position:absolute; inset:22px; border:2.5px solid rgba(255,255,255,.7); border-radius:14px;
+  }
+  .viewfinder .frame::before, .viewfinder .frame::after{content:"";position:absolute; width:22px;height:22px; border-color:var(--accent-strong);}
+  .viewfinder .coach{
+    position:absolute; top:14px; left:14px; right:14px;
+    background:rgba(12,15,10,0.72); color:#fff; padding:9px 12px; border-radius:12px; font-size:13px; text-align:center;
+  }
+  .viewfinder .leaf-preview{width:58%; opacity:.9;}
+  .shutter{
+    width:70px;height:70px;border-radius:50%; margin:18px auto 4px;
+    background:#fff; border:5px solid var(--accent); display:block; cursor:pointer;
+  }
+
+  .waveform{display:flex; align-items:center; gap:3px; height:52px; justify-content:center;}
+  .waveform i{width:4px; border-radius:3px; background:var(--accent); animation:wf 1.1s ease-in-out infinite;}
+  @keyframes wf{0%,100%{height:10px;}50%{height:44px;}}
+
+  .spinner{
+    width:46px;height:46px;border-radius:50%;
+    border:4px solid var(--accent-soft); border-top-color:var(--accent);
+    animation:spin 0.9s linear infinite; margin:0 auto;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .stepnum{
+    width:26px;height:26px;border-radius:50%;background:var(--accent-soft); color:var(--accent-strong);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto;
+  }
+
+  .leafmark{width:22px;height:22px;flex:0 0 auto;}
+
+  /* ---------- presenter rail ---------- */
+  .rail{
+    flex:0 0 260px; max-width:100%;
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:16px; box-shadow:var(--shadow);
+    font-family:'Hind Siliguri',sans-serif;
+    position:sticky; top:20px;
+  }
+  .rail h3{font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin-bottom:10px; font-family:'Hind Siliguri',sans-serif;}
+  .rail .group{margin-bottom:14px;}
+  .rail .grouptitle{font-size:11px; font-weight:700; color:var(--accent-strong); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .rail button{
+    display:block; width:100%; text-align:left; background:none; border:none;
+    padding:7px 8px; border-radius:9px; font-size:13px; color:var(--ink); cursor:pointer;
+  }
+  .rail button:hover{background:var(--surface-alt);}
+  .rail button.current{background:var(--accent-soft); color:var(--accent-strong); font-weight:700;}
+  .rail .note{font-size:12px; color:var(--ink-faint); line-height:1.5; margin-top:4px; padding:0 8px;}
+
+  @media (max-width:860px){
+    .rail{position:static; order:2; flex-basis:100%;}
+    .studio{flex-direction:column; align-items:center;}
+  }
+</style>
+
+<div class="page">
+  <div class="masthead">
+    <div class="eyebrow">হ্যাকাথন প্রোটোটাইপ</div>
+    <h1>Foshol Doctor</h1>
+    <p>একটি সম্পূর্ণ ইন্টারেক্টিভ কৃষক-অ্যাপ প্রোটোটাইপ — ছবি বা কথা দিয়ে ফসলের সমস্যা দেখানো থেকে শুরু করে চিকিৎসা, মানুষের সাহায্য এবং ফলাফল জানানো পর্যন্ত পুরো যাত্রা। ফোনের স্ক্রিনে ট্যাপ করে ঘুরে দেখুন, অথবা ডানপাশের প্যানেল থেকে সরাসরি যেকোনো ধাপে যান।</p>
+  </div>
+  <div class="studio">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-screen" id="phoneScreen">
+          <div class="notch"></div>
+          <div class="statusbar" id="statusbar"></div>
+          <div id="screenBody" class="screen-body"></div>
+          <div class="toast" id="toast"></div>
+          <div id="bottomNavSlot"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= ICONS ================= */
+  const ic = {
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4h4v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-14z"/><path d="M8 3v18"/></svg>',
+    camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+    help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.2-6 7-6s7 2.4 7 6"/></svg>',
+    me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2C7.4 15.9 9.5 15 12 15s4.6.9 5.5 3.2"/></svg>',
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>',
+    speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.4L12.5 19V5L7.4 9.5z"/><path d="M16.2 8.8a5 5 0 0 1 0 6.4"/><path d="M18.8 6.3a8.6 8.6 0 0 1 0 11.4"/></svg>',
+    mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9 17l10.5-11"/></svg>',
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.7" r=".4" fill="currentColor"/></svg>',
+    call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A15 15 0 0 1 4 6.1 1.5 1.5 0 0 1 5.5 4.5z"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11.5A7 7 0 0 0 5 9.5C5 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.6 2"/></svg>',
+    plant:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4-3-6-7-6 0 4.4 3 6 7 6z"/><path d="M12 11c0-4 3-6 7-6 0 4.4-3 6-7 6z"/></svg>',
+    chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>',
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg>',
+    gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m5 17 4.5-4.5 3 2.8 3.5-3.8L20 16"/></svg>',
+    settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+    sync:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 12.6-5.4M19.5 12a7.5 7.5 0 0 1-12.6 5.4"/><path d="M16.5 3.8v3.4H13M7.5 20.2v-3.4H11"/></svg>',
+    star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.3 5 5.4.6-4 3.8 1 5.4L12 16.2 7.3 18.8l1-5.4-4-3.8 5.4-.6z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+    send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 16-7.5-5.5 16-3-6.5z"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+  };
+
+  /* ================= LEAF / CROP ILLUSTRATIONS ================= */
+  function leafHealthy(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#DCEEDD"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#4C9A57"/><path d="M50 84 V18" stroke="#2F7D46" stroke-width="2.4" fill="none"/></svg>`;}
+  function leafBlight(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F6E6C0"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#8FAE55"/><path d="M50 84 V18" stroke="#5C7A34" stroke-width="2.4" fill="none"/><path d="M38 28 C 46 24 54 24 62 30" stroke="#C7B23A" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><path d="M34 40 C 44 35 56 36 66 44" stroke="#D8CE86" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;}
+  function leafMacro(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F6E6C0"/><path d="M-10 20 C 20 10 40 25 30 55 C 20 85 -10 80 -10 80 Z" fill="#8FAE55"/><path d="M-10 22 C 22 13 38 27 29 54 C 20 82 -10 78 -10 78" stroke="#C7B23A" stroke-width="4" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="55" cy="40" r="4" fill="#B5432E" opacity=".55"/><circle cx="70" cy="60" r="3" fill="#B5432E" opacity=".4"/></svg>`;}
+  function leafSpots(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F6E6C0"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#7FA24E"/><circle cx="42" cy="34" r="6" fill="none" stroke="#7A5A22" stroke-width="2.4"/><circle cx="42" cy="34" r="2" fill="#7A5A22"/><circle cx="58" cy="52" r="6.5" fill="none" stroke="#7A5A22" stroke-width="2.4"/><circle cx="58" cy="52" r="2.2" fill="#7A5A22"/><circle cx="46" cy="66" r="5" fill="none" stroke="#7A5A22" stroke-width="2.2"/></svg>`;}
+  function leafHoles(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#DCEEDD"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#569A54"/><circle cx="44" cy="36" r="5" fill="#DCEEDD"/><circle cx="58" cy="30" r="3.4" fill="#DCEEDD"/><circle cx="54" cy="54" r="6" fill="#DCEEDD"/><circle cx="40" cy="60" r="3.5" fill="#DCEEDD"/></svg>`;}
+  function leafPale(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F6E6C0"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#CFCB88"/><path d="M50 84 V18" stroke="#A7A15E" stroke-width="2.4"/><path d="M50 30 C 40 34 36 44 40 52" stroke="#EDE7C0" stroke-width="3" fill="none"/><path d="M50 40 C 60 44 64 54 60 62" stroke="#EDE7C0" stroke-width="3" fill="none"/></svg>`;}
+  function leafPowder(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F6E6C0"/><path d="M50 88 C 30 70 24 40 50 14 C 76 40 70 70 50 88 Z" fill="#7FA24E"/><g fill="#EFEADB" opacity=".85"><circle cx="42" cy="30" r="2.2"/><circle cx="52" cy="26" r="2"/><circle cx="60" cy="38" r="2.4"/><circle cx="46" cy="42" r="1.8"/><circle cx="56" cy="50" r="2.2"/><circle cx="40" cy="54" r="1.6"/><circle cx="50" cy="62" r="2"/><circle cx="60" cy="60" r="1.8"/></g></svg>`;}
+  function plantWhole(state){
+    const c = state==='affected' ? '#8FAE55' : '#4C9A57';
+    const spots = state==='affected' ? `<path d="M40 44 C 48 40 56 40 64 46" stroke="#C7B23A" stroke-width="4" fill="none" stroke-linecap="round"/>` : '';
+    return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${state==='affected'?'#F6E6C0':'#DCEEDD'}"/>
+      <path d="M50 92 V52" stroke="#3F6B33" stroke-width="3"/>
+      <path d="M50 60 C 34 54 28 38 34 22 C 46 30 50 44 50 60Z" fill="${c}"/>
+      <path d="M50 56 C 66 50 72 34 66 18 C 54 26 50 40 50 56Z" fill="${c}"/>
+      <path d="M50 66 C 40 62 34 50 38 38 C 48 44 51 54 50 66Z" fill="${c}"/>
+      ${spots}
+    </svg>`;
+  }
+  function fieldWide(){return `<svg viewBox="0 0 100 70"><rect width="100" height="70" fill="#DCEEDD"/><rect y="46" width="100" height="24" fill="#C9BE8E"/>${Array.from({length:9}).map((_,i)=>`<path d="M${6+i*11} 50 V26" stroke="#4C9A57" stroke-width="3" stroke-linecap="round"/>`).join('')}</svg>`;}
+  function avatarCircle(){return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F1E8D3"/><circle cx="50" cy="38" r="16" fill="#B87A1A"/><path d="M18 92 C 18 66 34 56 50 56 C 66 56 82 66 82 92 Z" fill="#2F7D46"/></svg>`;}
+
+  /* ================= CONTENT DATA ================= */
+  const FARMERS = [
+    {id:'rohima', name:'রহিমা বেগম', place:'বেলকুচি, সিরাজগঞ্জ', crop:'বোরো ধান'},
+    {id:'karim', name:'করিম উদ্দিন', place:'বেলকুচি, সিরাজগঞ্জ', crop:'বোরো ধান'},
+  ];
+  const FIELDS = {
+    road:{id:'road', name:'রাস্তার পাশের জমি', variety:'ব্রি ধান২৮', sown:'১২ ডিসেম্বর', place:'বেলকুচি, সিরাজগঞ্জ', irrigation:'অগভীর নলকূপ', lastTreat:'৪ জানুয়ারি'},
+    back:{id:'back', name:'বাড়ির পেছনের জমি', variety:'ব্রি ধান২৯', sown:'২ জানুয়ারি', place:'বেলকুচি, সিরাজগঞ্জ', irrigation:'বৃষ্টি নির্ভর', lastTreat:'—'},
+  };
+
+  const LEARN_TOPICS = [
+    {id:'season', title:'এই মৌসুমের সমস্যা', icon:leafBlight, body:[
+      'বোরো মৌসুমে পানি জমে থাকলে ব্যাকটেরিয়াল লিফ ব্লাইট বেশি হয়। জমিতে বাড়তি পানি রাখবেন না।',
+      'ঘন কুয়াশার সকালে বাদামি দাগ রোগ দ্রুত ছড়ায়। এই সময় জমি ঘুরে দেখুন।',
+      'ইউরিয়া বেশি দিলে রোগ বাড়ে, কমে না। প্রয়োজনের বেশি সার দেবেন না।'
+    ]},
+    {id:'district', title:'আমার এলাকার সমস্যা', icon:leafSpots, body:[
+      'বেলকুচি এলাকায় গত ১০ দিনে ৪ জন কৃষক ব্যাকটেরিয়াল লিফ ব্লাইট নিশ্চিত করেছেন।',
+      'পাশের গ্রামে বাদামি দাগ রোগ দেখা গেছে, তবে এখনো কম।',
+      'আপনার জমির ধরন অনুযায়ী নতুন কিছু দেখা গেলে এখানে আগে জানানো হবে।'
+    ]},
+    {id:'resolved', title:'সেরে যাওয়া কেসগুলো', icon:leafHealthy, body:[
+      'ব্যাকটেরিয়াল লিফ ব্লাইটে জমি শুকিয়ে ও আক্রান্ত গাছ সরিয়ে ফেলার পরামর্শে ১০ জনের মধ্যে ৮ জনের কাজ হয়েছে।',
+      'পোকার ছিদ্রের সমস্যায় হলুদ ফাঁদ ব্যবহার করে অনেকে কীটনাশক ছাড়াই সামলেছেন।',
+      'প্রতিটি ছবি ও ফলাফল কৃষকের সম্মতি নিয়ে দেখানো হয়েছে।'
+    ]},
+    {id:'prevent', title:'প্রতিরোধের নিয়ম', icon:plantWhole, body:[
+      'রোপণের আগে বীজ শোধন করলে অনেক রোগ শুরুতেই ঠেকানো যায়।',
+      'জমিতে পানি নিয়ন্ত্রণে রাখুন — না বেশি শুকনো, না বেশি ভেজা।',
+      'প্রতি সপ্তাহে অন্তত একবার পুরো জমি হেঁটে দেখুন, দূর থেকে দেখলে হবে না।'
+    ]},
+    {id:'safety', title:'নিরাপদ স্প্রে করার নিয়ম', icon:leafPowder, body:[
+      'স্প্রে করার আগে হাত-মুখ ঢেকে নিন, বাতাসের দিকে পিঠ রেখে স্প্রে করবেন না।',
+      'ফসল তোলার আগে ওষুধের গায়ে লেখা অপেক্ষার সময় মেনে চলুন।',
+      'কোনো ওষুধ কেনার আগে আপনার কৃষি কর্মীর সাথে একবার কথা বলে নিন।'
+    ]},
+  ];
+
+  /* ================= STATE ================= */
+  const state = {
+    screen:'splash',
+    stack:['splash'],
+    farmer: FARMERS[0],
+    field: FIELDS.road,
+    path:null,          // blight | pest | nutrient | unsure | oos
+    step:0,             // evidence loop counter
+    conf:1,             // confidence dots 1..3
+    incidenceMarks:[null,null,null,null],
+    sentCases:[
+      {id:1,label:'বাদামি দাগের মতো লাগছে — কণ্ঠস্বর বার্তা',status:'উত্তরের অপেক্ষায়',field:'রাস্তার পাশের জমি'},
+    ],
+    caseSaved:false,
+    theme:'system',
+    voiceOn:true,
+    voiceSpeed:1,
+
+    // first-time onboarding (name + location)
+    onboardOnline:true,
+    onboardName:'',
+    onboardLocating:false,
+    onboardPlace:null,
+  };
+
+  function push(screen){ state.stack.push(screen); state.screen=screen; render(); window.scrollTo?.(0,0); }
+  function replace(screen){ state.stack[state.stack.length-1]=screen; state.screen=screen; render(); }
+  function goHome(){ state.stack=['home']; state.screen='home'; render(); }
+  function goBack(){
+    if(state.stack.length>1){ state.stack.pop(); state.screen=state.stack[state.stack.length-1]; }
+    else state.screen='home';
+    render();
+  }
+  function tab(screen){ state.stack=[screen]; state.screen=screen; render(); }
+
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  function speak(text, btn){
+    if(btn){
+      btn.classList.add('playing');
+      setTimeout(()=>btn.classList.remove('playing'), 900);
+    }
+    try{
+      if('speechSynthesis' in window && state.voiceOn){
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang='bn-BD'; u.rate = state.voiceSpeed;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  }
+  function spkBtn(text, extraClass){
+    return `<button class="spk ${extraClass||''}" onclick='App.speak(${JSON.stringify(text)}, this)'>${ic.speaker}</button>`;
+  }
+
+  /* ================= SMALL COMPONENTS ================= */
+  function backTop(title){
+    return `<div class="topbar">
+      <button class="backbtn" onclick="App.back()">${ic.back}</button>
+      <h2>${title}</h2>
+    </div>`;
+  }
+  function confDots(n){
+    let d='';
+    for(let i=1;i<=3;i++) d+=`<i class="${i<=n?'on':''}"></i>`;
+    return `<div class="confdots">${d}</div>`;
+  }
+
+  /* ================= DIAGNOSIS CONTENT PER PATH ================= */
+  // Each named path can ask for up to a few extra shots before it either
+  // offers incidence sampling or is ready to finish — this is the
+  // "multi-image detection engine" loop made explicit and inspectable.
+  const PATHS = {
+    blight:{
+      name:'ব্যাকটেরিয়াল লিফ ব্লাইট',
+      also:'বাদামি দাগ রোগও হতে পারে',
+      provisionalConf:2,
+      finalConf:3,
+      icon:leafBlight,
+      afterAsks:'incidence',
+      asks:[
+        {title:'দাগের কিনারাটা কাছ থেকে', why:'কিনারার আকৃতি দেখলে দুটো রোগের মধ্যে পার্থক্য বোঝা সহজ হয়', coach:'দাগের একদম কিনারা থেকে দুই আঙুল দূরত্বে ধরুন', img:leafMacro},
+      ],
+      seen:['পাতার কিনারা থেকে পানি-ভেজা দাগ শুরু হয়েছে','দাগের কিনারা ঢেউ খেলানো, গোল দাগ নেই','পাতার ডগা থেকে হলুদ ভাব ছড়াচ্ছে'],
+      ruledOut:['বাদামি দাগ রোগ — গোল দাগের প্যাটার্ন নেই','টুংরো — গাছের উচ্চতা ও ছড়ানোর ধরন মিলছে না'],
+      context:['বোরো মৌসুম, জমিতে পানি জমে আছে, সম্প্রতি বেশি সেচ দেওয়া হয়েছে — এই পরিবেশে ব্যাকটেরিয়া দ্রুত ছড়ায়'],
+      nearby:'বেলকুচিতে গত ১০ দিনে ৪ জন কৃষক এই সমস্যা নিশ্চিত করেছেন',
+      window:'২–৩ দিনের মধ্যে ব্যবস্থা নিন',
+      windowLevel:'soon',
+      steps:[
+        {n:1, text:'জমির পানি ২–৩ সেমিতে নামিয়ে আনুন, এখনই ইউরিয়া দেওয়া বন্ধ করুন', cost:'কোনো খরচ নেই', tag:'আজই করুন'},
+        {n:2, text:'সবচেয়ে বেশি আক্রান্ত গাছগুলো তুলে জমির বাইরে ফেলে দিন', cost:'কোনো খরচ নেই', tag:'আজই করুন'},
+        {n:3, text:'৩ দিনের মধ্যে না কমলে কপার-জাতীয় ওষুধ লাগতে পারে — কেনার আগে আপনার কৃষি কর্মীর সাথে কথা বলুন', cost:'কৃষি কর্মীর পরামর্শের পর', tag:'না কমলে'},
+      ],
+      dont:'ইউরিয়া বাড়াবেন না — এতে রোগ আরও বেড়ে যায়, এটাই সবচেয়ে বেশি হওয়া ভুল',
+      outcome:'এই পরামর্শে আপনার এলাকার ১০ জনের মধ্যে ৮ জনের কাজ হয়েছে',
+    },
+    pest:{
+      name:'পাতা মোড়ানো পোকার আক্রমণ',
+      also:null,
+      provisionalConf:3,
+      finalConf:3,
+      icon:leafHoles,
+      afterAsks:'finish',
+      asks:[],
+      seen:['পাতায় লম্বাটে ছিদ্র ও সাদা দাগ','কিছু পাতা মোড়ানো অবস্থায় আছে'],
+      ruledOut:['রোগের সংক্রমণ — দাগ বা পচন নেই, শুধু কাটার চিহ্ন'],
+      context:['গাছের গোড়ার কাছে হালকা পোকার ডিম দেখা গেছে'],
+      nearby:null,
+      window:'এই সপ্তাহেই ব্যবস্থা নিন',
+      windowLevel:'soon',
+      steps:[
+        {n:1, text:'মোড়ানো পাতাগুলো হাত দিয়ে ছিঁড়ে পোকাসহ ফেলে দিন', cost:'কোনো খরচ নেই', tag:'আজই করুন'},
+        {n:2, text:'জমিতে হলুদ আঠালো ফাঁদ বসান, পোকা কমে যাবে', cost:'কম খরচ', tag:'এই সপ্তাহে'},
+      ],
+      dont:'শুরুতেই কীটনাশক স্প্রে করবেন না — উপকারী পোকাও মারা যাবে',
+      outcome:'হলুদ ফাঁদ ব্যবহার করা কৃষকদের মধ্যে বেশিরভাগেরই কীটনাশক ছাড়া কাজ হয়েছে',
+    },
+    nutrient:{
+      name:'এটা রোগ নয় — মাটির খাবারের ঘাটতি',
+      also:null,
+      provisionalConf:2,
+      finalConf:3,
+      icon:leafPale,
+      afterAsks:'finish',
+      asks:[
+        {title:'গাছের গোড়ার একটা ছবি', why:'গোড়া দেখলে বোঝা যায় এটা রোগ না মাটির সমস্যা', coach:'গাছের গোড়া মাটির কাছ থেকে ধরুন', img:()=>plantWhole('healthy')},
+      ],
+      seen:['পুরনো পাতা হলুদ ও ফ্যাকাশে, শিরার মাঝে ডোরার মতো দাগ','পচন বা কোনো দাগের গন্ধ নেই'],
+      ruledOut:['ছত্রাক বা ব্যাকটেরিয়ার সংক্রমণ — কোনো ভেজা দাগ বা গোল দাগ নেই'],
+      context:['জমিতে দীর্ঘদিন সুষম সার দেওয়া হয়নি বলে জানিয়েছেন'],
+      nearby:null,
+      window:'পরবর্তী সারের সময় ঠিক করুন',
+      windowLevel:'monitor',
+      steps:[
+        {n:1, text:'পরের বার সার দেওয়ার সময় পটাশ ও দস্তা সার যোগ করুন', cost:'কম খরচ', tag:'পরের সেচে'},
+        {n:2, text:'সপ্তাহখানেক পর পাতার রং আবার দেখুন', cost:'কোনো খরচ নেই', tag:'৭ দিন পর'},
+      ],
+      dont:'একসাথে বেশি সার দেবেন না — অল্প অল্প করে দিন',
+      outcome:'একই সমস্যায় সঠিক সার দেওয়ার পর বেশিরভাগ জমির পাতার রং ২ সপ্তাহে ফিরে এসেছে',
+    }
+  };
+
+  // The "unsure" demo path has no confirmed name — it exists to show the
+  // honest abstain behaviour, so it draws from its own fixed ask list
+  // (capped at three, per "cap the sequence at three additional requests").
+  const UNSURE_INITIAL_ICON = leafPowder;
+  const UNSURE_ASKS = [
+    {title:'পাতার নিচের দিকটা দেখান', why:'নিচের দিকে অনেক পোকা বা ছত্রাক লুকিয়ে থাকে', coach:'পাতাটা উল্টে নিচের দিক থেকে ধরুন', img:leafPowder},
+    {title:'পুরো গাছটার একটা ছবি', why:'পুরো গাছ দেখলে ছড়ানোর ধরনটা বোঝা যায়', coach:'পুরো গাছটা ফ্রেমের মধ্যে রাখুন', img:()=>plantWhole('affected')},
+    {title:'পাশের একটা সুস্থ গাছ', why:'সুস্থ গাছের সাথে তুলনা করলে পার্থক্য বোঝা সহজ হয়', coach:'পাশের সুস্থ গাছটা ধরুন', img:()=>plantWhole('healthy')},
+  ];
+  function currentAsks(){ return state.path==='unsure' ? UNSURE_ASKS : (PATHS[state.path]?PATHS[state.path].asks:[])||[]; }
+  function currentInitialIcon(){ return state.path==='unsure' ? UNSURE_INITIAL_ICON : PATHS[state.path].icon; }
+  function currentProvisionalConf(){ return state.path==='unsure' ? 1 : PATHS[state.path].provisionalConf; }
+
+  /* ================= RENDER: SCREENS ================= */
+  function render(){
+    document.getElementById('phoneScreen').setAttribute('data-screen', state.screen);
+    renderStatusbar();
+    renderScreen();
+    renderBottomNav();
+    renderRail();
+  }
+
+  function renderStatusbar(){
+    const offline = ['capturePhoto','captureVoice','captureAsk','symptomQ','evidenceLoop','provisional','incidence'].includes(state.screen)
+      || (state.screen==='onboardLocation' && !state.onboardOnline);
+    document.getElementById('statusbar').innerHTML = `
+      <span class="row" style="gap:8px;">
+        <span>৯:৪১</span>
+        <span class="net ${offline?'offline':''}"><span class="dot"></span>${offline?'ইন্টারনেট নেই':'সংযুক্ত'}</span>
+      </span>
+      <span>🔋৭৮</span>
+    `;
+  }
+
+  const NAV_SCREENS = {home:'home', history:'history', help:'help', me:'me'};
+  function renderBottomNav(){
+    const hide = ['splash','onboardName','onboardLocation','profileChooser','capturePhoto','captureVoice','captureAsk','symptomQ'].includes(state.screen);
+    if(hide){ document.getElementById('bottomNavSlot').innerHTML=''; return; }
+    const activeTab = ['history','fieldDetail','caseDetail'].includes(state.screen) ? 'history'
+      : ['help','sentCases'].includes(state.screen) ? 'help'
+      : ['me','settings','learn','learnTopic','comingSoon'].includes(state.screen) ? 'me'
+      : ['home','alertDetail','followUp','outcomeRecorded'].includes(state.screen) ? 'home'
+      : null;
+    const isDiagnose = ['diagnoseEntry','captureMatch','captureAsk','symptomQ','whichField','evidenceLoop','provisional','incidence','resultConfident','resultUnsure','resultOOS','escalate'].includes(state.screen);
+    document.getElementById('bottomNavSlot').innerHTML = `
+      <div class="bottomnav">
+        <button class="navitem ${activeTab==='home'?'active':''}" onclick="App.tab('home')">${ic.home}<span>হোম</span></button>
+        <button class="navitem ${activeTab==='history'?'active':''}" onclick="App.tab('history')">${ic.book}<span>খাতা</span></button>
+        <button class="navitem primary ${isDiagnose?'active':''}" onclick="App.startDiagnose()"><span class="navcircle">${ic.camera}</span><span>রোগ দেখুন</span></button>
+        <button class="navitem ${activeTab==='help'?'active':''}" onclick="App.tab('help')">${ic.help}<span>সাহায্য</span></button>
+        <button class="navitem ${activeTab==='me'?'active':''}" onclick="App.tab('me')">${ic.me}<span>আমি</span></button>
+      </div>`;
+  }
+
+  function renderScreen(){
+    const el = document.getElementById('screenBody');
+    const map = {
+      splash: sSplash, onboardName: sOnboardName, onboardLocation: sOnboardLocation,
+      profileChooser: sProfileChooser, home: sHome,
+      diagnoseEntry: sDiagnoseEntry, capturePhoto: sCapturePhoto, captureVoice: sCaptureVoice,
+      captureAsk: sCaptureAsk, symptomQ: sSymptomQ,
+      whichField: sWhichField, provisional: sProvisional, evidenceLoop: sEvidenceLoop,
+      incidence: sIncidence, resultConfident: sResultConfident, resultUnsure: sResultUnsure,
+      resultOOS: sResultOOS, escalate: sEscalate, history: sHistory, fieldDetail: sFieldDetail,
+      caseDetail: sCaseDetail, followUp: sFollowUp, outcomeRecorded: sOutcomeRecorded,
+      help: sHelp, sentCases: sSentCases, me: sMe, settings: sSettings, learn: sLearn,
+      learnTopic: sLearnTopic, alertDetail: sAlertDetail, comingSoon: sComingSoon,
+    };
+    el.innerHTML = (map[state.screen]||sHome)();
+  }
+
+  /* ---- splash ---- */
+  function sSplash(){
+    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:18px;padding-top:14vh;">
+      <div class="leafmark" style="width:64px;height:64px;">${leafHealthy()}</div>
+      <div>
+        <h2 style="font-size:26px;">Foshol Doctor</h2>
+        <p class="muted" style="margin-top:6px;">আপনার ফসলের বন্ধু</p>
+      </div>
+      <button class="btn btn-primary big" style="max-width:220px;" onclick="App.nav('onboardName')">শুরু করুন</button>
+    </div>`;
+  }
+
+  /* ---- onboarding: first-time profile setup (name) ---- */
+  function sOnboardName(){
+    return `<div style="padding-top:14vh;">
+      <div class="row" style="align-items:flex-start;margin-bottom:6px;">
+        ${spkBtn('আপনার নাম কী? এই নামেই আমরা আপনাকে ডাকব')}
+        <div>
+          <h2 style="font-size:21px;">আপনার নাম কী?</h2>
+          <p class="muted" style="font-size:14px;margin-top:4px;">এই নামেই আমরা আপনাকে ডাকব</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:22px;gap:8px;">
+        <input id="onboardNameInput" type="text" placeholder="নাম লিখুন"
+          oninput="App.onNameInput(this.value)"
+          style="flex:1;min-width:0;padding:16px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-family:'Hind Siliguri',sans-serif;font-size:16px;">
+        <button class="spk" style="width:52px;height:52px;flex:0 0 auto;" title="বলে বলুন" onclick="App.demoFillName()">${ic.mic}</button>
+      </div>
+      <p class="faint" style="margin-top:8px;">টাইপ করতে না পারলে মাইকে চেপে বলুন</p>
+      <button id="nameContinueBtn" class="btn btn-primary big" style="margin-top:22px;opacity:.5;" disabled onclick="App.confirmName()">এগিয়ে যান</button>
+    </div>`;
+  }
+
+  /* ---- onboarding: first-time profile setup (location) ---- */
+  function sOnboardLocation(){
+    const online = state.onboardOnline;
+    if(state.onboardLocating){
+      return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;">
+        <div class="spinner"></div><p class="muted">অবস্থান খোঁজা হচ্ছে…</p>
+      </div>`;
+    }
+    if(state.onboardPlace){
+      return `<div style="padding-top:14vh;text-align:center;">
+        <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:flex;align-items:center;justify-content:center;">${ic.pin}</div>
+        <h2 style="font-size:19px;">${state.onboardPlace}</h2>
+        <p class="muted" style="font-size:14px;margin-top:6px;">এটাই কি আপনার এলাকা?</p>
+        <div class="stack" style="margin-top:22px;">
+          <button class="btn btn-primary big" onclick="App.finishOnboarding()">হ্যাঁ, ঠিক আছে</button>
+          <button class="btn btn-text" style="margin:0 auto;" onclick="App.stateSet('onboardPlace',null)">না, আবার চেষ্টা করি</button>
+        </div>
+      </div>`;
+    }
+    return `<div style="padding-top:12vh;">
+      <div class="row" style="align-items:flex-start;margin-bottom:6px;">
+        ${spkBtn('নমস্কার '+(state.onboardName||'')+'। আপনার এলাকা জানলে কাছের সতর্কতা ও সাহায্য দেখাতে পারব')}
+        <div>
+          <h2 style="font-size:21px;">আপনার এলাকা</h2>
+          <p class="muted" style="font-size:14px;margin-top:4px;">কাছের সতর্কতা ও সাহায্যের মানুষ দেখাতে আপনার এলাকা জানা দরকার</p>
+        </div>
+      </div>
+      ${online ? `
+        <button class="btn btn-primary big" style="margin-top:26px;" onclick="App.detectLocation()">${ic.pin} অবস্থান দিন</button>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="App.finishOnboarding()">এখন না, পরে দেব</button>
+        <p class="faint" style="text-align:center;margin-top:16px;">
+          <a href="#" onclick="event.preventDefault();App.stateSet('onboardOnline',false)" style="color:var(--accent-strong);font-weight:700;">ইন্টারনেট নেই</a></p>
+      ` : `
+        <div class="card" style="margin-top:22px;background:var(--warn-soft);text-align:center;">
+          <div style="width:48px;height:48px;margin:0 auto 8px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--warn);">${ic.alert}</div>
+          <p style="font-weight:700;">ইন্টারনেট নেই</p>
+          <p class="muted" style="font-size:13.5px;margin-top:6px;">এখন অবস্থান জানা যাচ্ছে না। ইন্টারনেট এলে সেটিংস থেকে পরে দিতে পারবেন।</p>
+        </div>
+        <button class="btn btn-primary big" style="margin-top:16px;" onclick="App.finishOnboarding()">ঠিক আছে, পরে দেব</button>
+        <p class="faint" style="text-align:center;margin-top:16px;">
+          <a href="#" onclick="event.preventDefault();App.stateSet('onboardOnline',true)" style="color:var(--accent-strong);font-weight:700;">ইন্টারনেট এসে গেছে</a></p>
+      `}
+    </div>`;
+  }
+
+  /* ---- profile chooser ---- */
+  function sProfileChooser(){
+    return `
+    <div style="padding-top:18px;">
+      <h2 style="font-size:20px;margin-bottom:4px;">এই ফোনে কে ব্যবহার করছেন?</h2>
+      <p class="faint" style="margin-bottom:16px;">একটাতে ট্যাপ করুন</p>
+      <div class="stack">
+        ${FARMERS.map(f=>`
+          <button class="card row" style="cursor:pointer;text-align:left;border:1.5px solid ${f.id===state.farmer.id?'var(--accent)':'var(--border)'};" onclick="App.pickFarmer('${f.id}')">
+            <div class="avatar">${f.name[0]}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;">${f.name}</div>
+              <div class="faint">${f.place} · ${f.crop}</div>
+            </div>
+            ${ic.chevron}
+          </button>`).join('')}
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.toast('নতুন কৃষকের নাম বলুন বা টাইপ করুন')">
+          <div class="avatar" style="background:var(--surface-alt);color:var(--ink-soft);">${ic.plus}</div>
+          <div style="font-weight:700;">নতুন কৃষক যোগ করুন</div>
+        </button>
+        <button class="btn btn-text" style="justify-content:flex-start;" onclick="App.toast('ঠিক আছে — আপনি অন্য কারো হয়ে দেখতে পারবেন')">আমি অন্য কাউকে সাহায্য করছি</button>
+      </div>
+    </div>`;
+  }
+
+  /* ---- home ---- */
+  function sHome(){
+    const f = state.farmer;
+    return `
+    <div style="padding-top:14px;">
+      <div class="between" style="margin-bottom:14px;">
+        <div class="row">
+          <div class="avatar">${f.name[0]}</div>
+          <div>
+            <div class="faint">নমস্কার,</div>
+            <div style="font-weight:700;">${f.name}</div>
+          </div>
+        </div>
+        <button class="spk" onclick="App.speak('নমস্কার ${f.name}, আপনার আজকের খবর বলি', this)" title="শুনুন">${ic.speaker}</button>
+      </div>
+
+      <div class="stack">
+        <div class="card" style="border-color:var(--warn);background:var(--warn-soft);">
+          <div class="between">
+            <span class="pill warn">${ic.alert} ফলো-আপ বাকি আছে</span>
+            ${spkBtn('আপনার রাস্তার পাশের জমির ধান কেমন আছে, একটু বলুন তো')}
+          </div>
+          <p style="margin:10px 0 12px;font-weight:600;">আপনার রাস্তার পাশের জমির ধান কেমন আছে?</p>
+          <button class="btn btn-warn" onclick="App.nav('followUp')">উত্তর দিন</button>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <span class="pill gold">${ic.alert} কাছাকাছি সতর্কতা</span>
+            ${spkBtn('আপনার এলাকায় বাদামি দাগ রোগ দেখা যাচ্ছে')}
+          </div>
+          <p style="margin:10px 0 12px;font-weight:600;">আপনার এলাকায় বাদামি দাগ রোগ দেখা যাচ্ছে</p>
+          <button class="btn btn-outline" onclick="App.nav('alertDetail')">বিস্তারিত দেখুন</button>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <span class="pill green">${ic.plant} চলমান সমস্যা</span>
+            ${spkBtn('রাস্তার পাশের জমি — ব্যাকটেরিয়াল লিফ ব্লাইট, চিকিৎসা চলছে')}
+          </div>
+          <p style="margin:10px 0 4px;font-weight:600;">রাস্তার পাশের জমি</p>
+          <p class="muted" style="margin:0 0 12px;font-size:14px;">ব্যাকটেরিয়াল লিফ ব্লাইট — চিকিৎসা চলছে</p>
+          <button class="btn btn-ghost" onclick="App.openCaseDetail()">দেখুন</button>
+        </div>
+
+        <div class="card" style="background:var(--surface-alt);">
+          <div class="between">
+            <span class="pill neutral">${ic.star} এই সময়ের পরামর্শ</span>
+            ${spkBtn('এই সময়ে জমির পানি নিয়ন্ত্রণে রাখুন')}
+          </div>
+          <p style="margin:10px 0 0;font-weight:600;">এই সময়ে করণীয়: জমির পানি নিয়ন্ত্রণে রাখুন</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary big" style="margin-top:18px;" onclick="App.startDiagnose()">
+        ${ic.camera} ফসলে সমস্যা দেখুন
+      </button>
+    </div>`;
+  }
+
+  /* ---- alert detail ---- */
+  function sAlertDetail(){
+    return backTop('কাছাকাছি সতর্কতা') + `
+    <div class="stack">
+      <div class="card" style="text-align:center;">
+        <div style="width:64px;height:64px;margin:0 auto 8px;border-radius:14px;overflow:hidden;">${leafSpots()}</div>
+        <h2 style="font-size:19px;">বাদামি দাগ রোগ</h2>
+        <p class="muted" style="font-size:14px;">বেলকুচি এলাকায় সক্রিয়</p>
+      </div>
+      <div class="card">
+        <div class="sectionlabel">${spkBtn('কী দেখলে বুঝবেন')} কী দেখলে বুঝবেন</div>
+        <p class="muted" style="font-size:14.5px;line-height:1.7;">পাতায় গোলাকার বাদামি দাগ, মাঝখানে হালকা রং, চারপাশে হলুদ বলয়।</p>
+      </div>
+      <div class="card">
+        <div class="sectionlabel">এখনই যা করতে পারেন</div>
+        <p class="muted" style="font-size:14.5px;line-height:1.7;">জমিতে সুষম সার দিন, বীজতলায় বেশি ঘন করে বীজ বপন করবেন না।</p>
+      </div>
+      <button class="btn btn-primary" onclick="App.startDiagnose()">${ic.camera} আমার জমি দেখুন</button>
+    </div>`;
+  }
+
+  /* ---- diagnose entry ---- */
+  function sDiagnoseEntry(){
+    return backTop('চলুন, আপনার গাছটা দেখি') + `
+    <p class="muted" style="margin:-6px 0 16px;font-size:14.5px;">আপনার ফসলে কী সমস্যা হয়েছে? দেখান বা বলুন।</p>
+    <div class="stack">
+      <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('capturePhoto')">
+        <div class="avatar" style="background:var(--accent-soft);">${ic.camera}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;">ছবি তুলুন</div>
+          <div class="faint">গাছের একটা পাতার ছবি তুলুন</div>
+        </div>${ic.chevron}
+      </button>
+      <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('captureMatch')">
+        <div class="avatar" style="background:var(--gold-soft);color:var(--gold);">${ic.gallery}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;">দেখে মিলিয়ে নিন</div>
+          <div class="faint">যে ছবির মতো লাগছে সেটায় ট্যাপ করুন</div>
+        </div>${ic.chevron}
+      </button>
+      <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('captureVoice')">
+        <div class="avatar" style="background:var(--warn-soft);color:var(--warn);">${ic.mic}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;">বলে জানান</div>
+          <div class="faint">মুখে বলে একটা কণ্ঠস্বর বার্তা পাঠান</div>
+        </div>${ic.chevron}
+      </button>
+    </div>`;
+  }
+
+  /* ---- capture: photo (guided viewfinder) ---- */
+  const CAPTURE_TIPS = [
+    {label:'দূরত্ব ঠিক রাখুন', icon:ic.camera},
+    {label:'শুধু একটা পাতা', icon:ic.plant},
+    {label:'সমতল জায়গায় ধরুন', icon:ic.gallery},
+    {label:'সরাসরি আলো না', icon:ic.alert},
+  ];
+  function captureChecklist(){
+    return `<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      ${CAPTURE_TIPS.map(t=>`<span class="pill neutral" style="font-size:11.5px;">${t.icon}${t.label}</span>`).join('')}
+    </div>`;
+  }
+  function sCapturePhoto(){
+    const stage = state.captureStage || 'view';
+
+    if(stage==='rejected'){
+      return `<div style="padding-top:10px;">
+        <div class="between" style="margin-bottom:14px;"><button class="backbtn" onclick="App.back()">${ic.back}</button><span class="faint">১ম ছবি</span></div>
+        <div class="card" style="text-align:center;background:var(--warn-soft);">
+          <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--warn);">${ic.alert}</div>
+          <p style="font-weight:700;">এই ছবিটা কাজে লাগবে না</p>
+          <p class="muted" style="font-size:14px;margin-top:6px;">${state.rejectReason||'ছবিটা ঝাপসা এসেছে'}</p>
+          <div style="display:flex;justify-content:center;margin-top:8px;">${spkBtn((state.rejectReason||'ছবিটা ঝাপসা এসেছে')+', আরেকবার তুলবেন?')}</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="App.retake()">${ic.camera} আবার তুলুন</button>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="App.openGallery()">${ic.gallery} গ্যালারি থেকে বাছুন</button>
+        <p class="faint" style="text-align:center;margin-top:14px;">
+          <a href="#" onclick="event.preventDefault();App.startSymptom()" style="color:var(--accent-strong);font-weight:700;">ছবি ছাড়াই বলে বর্ণনা করুন</a></p>
+      </div>`;
+    }
+
+    if(stage==='gallery'){
+      const opts = MATCH_OPTIONS;
+      return `<div style="padding-top:10px;">
+        <div class="between" style="margin-bottom:10px;"><button class="backbtn" onclick="App.stateSet('captureStage','view')">${ic.back}</button><h2 style="font-size:17px;">গ্যালারি থেকে বাছুন</h2></div>
+        <p class="muted" style="font-size:13.5px;margin:-2px 0 12px;">আপনার তোলা পুরনো ছবি থেকে যেটা এই সমস্যার মতো লাগছে সেটা বেছে নিন</p>
+        <div class="grid2">
+          ${opts.map(o=>`
+            <button style="border:none;background:none;padding:0;cursor:pointer;text-align:left;" onclick="App.pickGalleryPhoto('${o.key}')">
+              <div class="imgtile">${o.img()}</div>
+              <div style="font-size:12px;margin-top:6px;line-height:1.4;">${o.label}</div>
+            </button>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    // stage === 'view'
+    return `
+    <div style="padding-top:10px;">
+      <div class="between" style="margin-bottom:10px;">
+        <button class="backbtn" onclick="App.back()">${ic.back}</button>
+        <span class="faint">১ম ছবি</span>
+      </div>
+      ${captureChecklist()}
+      <div class="viewfinder">
+        <div class="coach">পাতাটা ফ্রেমের মাঝখানে রাখুন, বেশি কাছ থেকে নয়</div>
+        <div class="leaf-preview">${leafBlight()}</div>
+        <div class="frame"></div>
+      </div>
+      <button class="shutter" onclick="App.capturedPhoto()"></button>
+      <button class="btn btn-outline" style="margin-top:6px;" onclick="App.openGallery()">${ic.gallery} গ্যালারি থেকে বাছুন</button>
+      <p class="faint" style="text-align:center;margin-top:12px;">ছবি তুলতে অসুবিধা হচ্ছে?
+        <a href="#" onclick="event.preventDefault();App.startSymptom()" style="color:var(--accent-strong);font-weight:700;">বলে বর্ণনা করুন</a></p>
+    </div>`;
+  }
+
+  /* ---- symptom conversation (skip photo — describe instead) ---- */
+  const SYMPTOM_QUESTIONS = [
+    {key:'part', q:'সমস্যাটা গাছের কোথায় বেশি দেখা যাচ্ছে?', options:['পাতায়','গোড়ায়','পুরো গাছে']},
+    {key:'spread', q:'কতদিনে এটা ছড়িয়েছে?', options:['২–৩ দিনে','প্রায় এক সপ্তাহে','আস্তে আস্তে, ঠিক বুঝি না']},
+    {key:'neighbour', q:'পাশের জমিতেও কি একই সমস্যা দেখা যাচ্ছে?', options:['হ্যাঁ','না','জানি না']},
+    {key:'water', q:'সম্প্রতি জমিতে পানি বা বৃষ্টি কেমন হয়েছে?', options:['বেশি পানি জমে আছে','স্বাভাবিক','কম পানি, শুকনো']},
+  ];
+  function sSymptomQ(){
+    const i = state.symptomStep||0;
+    const total = SYMPTOM_QUESTIONS.length;
+    const q = SYMPTOM_QUESTIONS[i];
+    return `<div style="padding-top:10px;">
+      <div class="between" style="margin-bottom:6px;">
+        <button class="backbtn" onclick="App.backSymptom()">${ic.back}</button>
+        <span class="faint">প্রশ্ন ${['১','২','৩','৪'][i]}/৪</span>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:18px;">
+        ${SYMPTOM_QUESTIONS.map((_,idx)=>`<span style="height:5px;flex:1;border-radius:4px;background:${idx<=i?'var(--accent)':'var(--border)'};"></span>`).join('')}
+      </div>
+      <div class="row" style="align-items:flex-start;margin-bottom:18px;">
+        ${spkBtn(q.q)}
+        <p style="font-weight:700;font-size:17px;margin:0;">${q.q}</p>
+      </div>
+      <div class="stack">
+        ${q.options.map(opt=>`<button class="btn btn-ghost big" style="text-align:center;" onclick="App.answerSymptom('${q.key}','${opt}')">${opt}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  /* ---- capture: match a picture ---- */
+  const MATCH_OPTIONS = [
+    {key:'blight', label:'পাতার আগা হলুদ, পানি-ভেজা দাগ', img:leafBlight},
+    {key:'pest', label:'পাতায় ছিদ্র, পাতা মোড়ানো', img:leafHoles},
+    {key:'nutrient', label:'পাতা ফ্যাকাশে, ডোরাকাটা', img:leafPale},
+    {key:'unsure', label:'পাতায় সাদা গুঁড়ার মতো আস্তরণ', img:leafPowder},
+  ];
+  function sCaptureMatch(){}
+  // handled inline via diagnoseEntry -> we implement as its own screen id 'captureMatch'
+  function sCaptureMatchScreen(){
+    return backTop('যেটার মতো লাগছে সেটা বেছে নিন') + `
+    <div class="grid2">
+      ${MATCH_OPTIONS.map(o=>`
+        <button style="border:none;background:none;padding:0;cursor:pointer;text-align:left;" onclick="App.pickMatch('${o.key}')">
+          <div class="imgtile">${o.img()}</div>
+          <div style="font-size:13px;font-weight:600;margin-top:6px;line-height:1.4;">${o.label}</div>
+        </button>`).join('')}
+    </div>
+    <button class="btn btn-outline" style="margin-top:16px;" onclick="App.pickMatch('oos')">কোনোটার মতোই না</button>
+    `;
+  }
+
+  /* ---- capture: voice note ---- */
+  function sCaptureVoice(){
+    const st = state.voiceStage || 'record';
+    if(st==='record'){
+      return `<div style="padding-top:10px;">
+        <div class="between" style="margin-bottom:20px;"><button class="backbtn" onclick="App.back()">${ic.back}</button></div>
+        <div style="text-align:center;">
+          <p style="font-weight:700;font-size:16px;">গাছের সমস্যাটা মুখে বলুন</p>
+          <p class="faint" style="margin-top:4px;">এটা একজন মানুষের কাছে পাঠানো হবে</p>
+          <div class="waveform" style="margin:36px 0;">${Array.from({length:11}).map((_,i)=>`<i style="animation-delay:${i*0.07}s"></i>`).join('')}</div>
+          <button class="btn btn-warn big" style="max-width:220px;margin:0 auto;border-radius:100px;" onclick="App.stopRecording()">${ic.stop} থামান</button>
+        </div>
+      </div>`;
+    }
+    return `<div style="padding-top:10px;">
+      <div class="between" style="margin-bottom:20px;"><button class="backbtn" onclick="App.back()">${ic.back}</button></div>
+      <div class="card" style="text-align:center;">
+        <p style="font-weight:700;">আপনার বার্তা — ০:০৮</p>
+        <button class="spk" style="margin:14px auto;width:56px;height:56px;" onclick="App.speak('আমার ধানের পাতায় সাদা গুঁড়ার মতো একটা জিনিস দেখা যাচ্ছে', this)">${ic.speaker}</button>
+        <p class="faint">শুনতে ট্যাপ করুন</p>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="App.sendVoiceNote()">${ic.send} পাঠান</button>
+      <button class="btn btn-text" style="margin:0 auto;display:flex;" onclick="App.stateSet('voiceStage','record')">আবার বলুন</button>
+    </div>`;
+  }
+
+  /* ---- which field ---- */
+  function sWhichField(){
+    return backTop('কোন জমির কথা বলছেন?') + `
+    <div class="stack">
+      ${Object.values(FIELDS).map(f=>`
+        <button class="card row" style="cursor:pointer;text-align:left;border:1.5px solid ${f.id===state.field.id?'var(--accent)':'var(--border)'};" onclick="App.pickField('${f.id}')">
+          <div class="avatar" style="background:var(--accent-soft);">${ic.plant}</div>
+          <div><div style="font-weight:700;">${f.name}</div><div class="faint">${f.variety}</div></div>
+        </button>`).join('')}
+      <button class="btn btn-text" onclick="App.pickField('${state.field.id}')">এখন বলতে চাই না</button>
+    </div>`;
+  }
+
+  function loadingView(text){
+    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;">
+      <div class="spinner"></div><p class="muted">${text}</p>
+    </div>`;
+  }
+
+  // A small "1st photo ● ○ ○" style progress row so it's clear up front
+  // that there's a short, bounded number of steps — never an open-ended form.
+  function evidenceProgress(doneCount, totalPossible){
+    let dots='';
+    for(let i=0;i<totalPossible;i++) dots += `<i style="width:7px;height:7px;border-radius:50%;background:${i<doneCount?'var(--accent)':'var(--border)'};display:inline-block;"></i>`;
+    const nums = ['০','১','২','৩','৪','৫'];
+    return `<div class="row" style="gap:5px;margin-bottom:10px;">${dots}<span class="faint" style="margin-left:6px;">এখন পর্যন্ত ${nums[doneCount]||doneCount}টা ছবি দেখেছি</span></div>`;
+  }
+
+  /* ---- provisional result (after the very first photo/description) ---- */
+  function sProvisional(){
+    if(state.path==='oos') return sResultOOS();
+    if(state.loading) return loadingView('গাছটা দেখছি…');
+
+    const isUnsure = state.path==='unsure';
+    const asks = currentAsks();
+    const conf = currentProvisionalConf();
+    const nextAsk = asks[0];
+    const totalPossible = 1 + asks.length;
+
+    const header = isUnsure
+      ? `<div class="card" style="text-align:center;">
+          <p style="font-weight:700;">এখনো ঠিক বুঝতে পারছি না</p>
+          <p class="muted" style="font-size:14px;margin-top:6px;">${confDotsWrap(conf)} <span class="faint">খুব একটা নিশ্চিত না</span></p>
+          <div style="display:flex;justify-content:center;margin-top:8px;">${spkBtn('এখনো ঠিক বুঝতে পারছি না, আরেকটা ছবি দেখলে হয়তো বুঝতে পারব')}</div>
+        </div>`
+      : `<div class="card">
+          <div class="row" style="gap:12px;">
+            <div style="width:56px;height:56px;border-radius:12px;overflow:hidden;flex:0 0 auto;">${PATHS[state.path].icon()}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;">${PATHS[state.path].name}</div>
+              ${PATHS[state.path].also?`<div class="faint">${PATHS[state.path].also}</div>`:''}
+            </div>
+            ${spkBtn('আমার মনে হচ্ছে এটা '+PATHS[state.path].name)}
+          </div>
+          <div class="row" style="margin-top:12px;">${confDots(conf)}<span class="faint">${conf>=3?'আমি বেশ নিশ্চিত':'ধারণা করছি, পুরোপুরি নিশ্চিত না'}</span></div>
+        </div>`;
+
+    const askCard = nextAsk ? `
+      <div class="card" style="margin-top:12px;background:var(--surface-alt);">
+        <div class="row"><span class="sectionlabel">আরেকটু নিশ্চিত হতে যা লাগবে:</span>${spkBtn(nextAsk.title+'। '+nextAsk.why)}</div>
+        <p style="font-weight:700;margin:6px 0 2px;">${nextAsk.title}</p>
+        <p class="muted" style="font-size:13.5px;">${nextAsk.why}</p>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="App.goCaptureAsk()">${ic.camera} এই ছবিটা তুলুন</button>
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="App.finish()">থামুন, এখন যা আছে তাই দেখান</button>
+    ` : `
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="App.finish()">ফলাফল দেখান</button>
+    `;
+
+    return backTop('প্রথম ধারণা') + evidenceProgress(1, totalPossible) + header + askCard;
+  }
+  function confDotsWrap(n){ return `<span style="display:inline-flex;vertical-align:middle;">${confDots(n)}</span>`; }
+
+  /* ---- capture a specifically requested shot (the detection-engine ask) ---- */
+  function sCaptureAsk(){
+    const asks = currentAsks();
+    const ask = asks[state.askIndex];
+    if(!ask) return sEvidenceLoop();
+    return `<div style="padding-top:10px;">
+      <div class="between" style="margin-bottom:10px;">
+        <button class="backbtn" onclick="App.back()">${ic.back}</button>
+        <span class="faint">${state.askIndex+2} নং ছবি</span>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <p style="font-weight:700;">${ask.title}</p>
+        <p class="muted" style="font-size:13.5px;margin-top:4px;">${ask.why}</p>
+      </div>
+      <div class="viewfinder">
+        <div class="coach">${ask.coach}</div>
+        <div class="leaf-preview">${ask.img()}</div>
+        <div class="frame"></div>
+        <div style="position:absolute;bottom:10px;right:10px;width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #fff;">${ask.img()}</div>
+        <span style="position:absolute;bottom:64px;right:10px;font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;">উদাহরণ</span>
+      </div>
+      <button class="shutter" onclick="App.captureAskShot()"></button>
+      <button class="btn btn-outline" style="margin-top:6px;" onclick="App.finish()">থামুন, এখন যা আছে তাই দেখান</button>
+    </div>`;
+  }
+
+  /* ---- evidence loop status: confirms a captured shot, shows certainty so far,
+     and offers what's next — another requested shot, incidence sampling, or the result ---- */
+  function sEvidenceLoop(){
+    if(state.loading) return loadingView('ভালো করে মিলিয়ে দেখছি…');
+
+    const isUnsure = state.path==='unsure';
+    const asks = currentAsks();
+    const done = state.askIndex; // number of extra asks completed so far
+    const nextAsk = asks[done];
+    const totalPossible = 1 + asks.length;
+    const conf = done>0 ? (isUnsure?1:PATHS[state.path].finalConf) : currentProvisionalConf();
+
+    const thumbs = [`<div class="imgtile"><div class="check">${ic.check}</div>${currentInitialIcon()()}</div>`]
+      .concat(asks.slice(0,done).map(a=>`<div class="imgtile"><div class="check">${ic.check}</div>${a.img()}</div>`));
+
+    let nextSection;
+    if(nextAsk){
+      nextSection = `
+        <div class="card" style="margin-top:12px;background:var(--surface-alt);">
+          <div class="row"><span class="sectionlabel">এরপর যা দেখলে ভালো হয়:</span>${spkBtn(nextAsk.title+'। '+nextAsk.why)}</div>
+          <p style="font-weight:700;margin:6px 0 2px;">${nextAsk.title}</p>
+          <p class="muted" style="font-size:13.5px;">${nextAsk.why}</p>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="App.goCaptureAsk()">${ic.camera} এই ছবিটা তুলুন</button>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="App.finish()">থামুন, এখন যা আছে তাই দেখান</button>`;
+    } else if(isUnsure){
+      nextSection = `
+        <div class="card" style="margin-top:12px;text-align:center;">
+          <p style="font-weight:700;">৩টা ছবি দেখেও পুরোপুরি নিশ্চিত হতে পারিনি</p>
+          <p class="muted" style="font-size:13.5px;margin-top:6px;">এবার একজন মানুষকে দেখানো ভালো হবে</p>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="App.finish()">ফলাফল দেখান</button>`;
+    } else if(PATHS[state.path].afterAsks==='incidence'){
+      nextSection = `
+        <div class="card" style="margin-top:12px;background:var(--gold-soft);">
+          <div class="row">${ic.plant}<p style="margin:0;font-weight:600;font-size:14px;">এখন দেখি এটা কতটা ছড়িয়েছে</p></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="App.nav('incidence')">আরও কয়েকটা গাছ দেখান</button>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="App.finish()">থামুন, ফলাফল দেখান</button>`;
+    } else {
+      nextSection = `<button class="btn btn-primary" style="margin-top:16px;" onclick="App.finish()">ফলাফল দেখান</button>`;
+    }
+
+    return backTop('আরও নিশ্চিত হচ্ছি') + evidenceProgress(1+done, totalPossible) + `
+    <div class="grid3" style="margin-bottom:14px;">${thumbs.join('')}</div>
+    <div class="card">
+      <div class="row"><span style="font-weight:700;">এখন পর্যন্ত:</span>${spkBtn(isUnsure?'এখনো নিশ্চিত না':(conf>=3?'বেশ নিশ্চিত':'কিছুটা নিশ্চিত'))}</div>
+      <div class="row" style="margin-top:8px;">${confDots(conf)}<span class="faint">${isUnsure?'এখনো নিশ্চিত না':(conf>=3?'বেশ নিশ্চিত':'কিছুটা নিশ্চিত')}</span></div>
+    </div>
+    ${nextSection}
+    `;
+  }
+
+  /* ---- incidence sampling ---- */
+  function sIncidence(){
+    const marks = state.incidenceMarks;
+    const done = marks.every(m=>m!==null);
+    const affected = marks.filter(m=>m==='affected').length;
+    return backTop('কয়টা গাছে আছে?') + `
+    <p class="muted" style="margin:-6px 0 14px;font-size:14px;">আরও ৪টা গাছ দেখান, প্রতিটায় ট্যাপ করে বলুন সুস্থ না আক্রান্ত</p>
+    <div class="grid2">
+      ${marks.map((m,i)=>`
+        <div class="imgtile ${m?'selected':''}" onclick="App.toggleMark(${i})" style="position:relative;">
+          ${plantWhole(m==='affected'?'affected':'healthy')}
+          ${m?`<div class="tag" style="background:${m==='affected'?'rgba(181,67,46,.85)':'rgba(47,125,70,.85)'};">${m==='affected'?'আক্রান্ত':'সুস্থ'}</div>`:''}
+        </div>`).join('')}
+    </div>
+    ${done?`<div class="card" style="margin-top:14px;background:var(--warn-soft);text-align:center;">
+      <p style="font-weight:700;">${['০','১','২','৩','৪'][affected]}টার মধ্যে ${['০','১','২','৩','৪'][affected]}টা গাছে আছে — ${affected>=3?'ছড়াচ্ছে':'কম'}</p>
+    </div>`:''}
+    <button class="btn btn-primary" style="margin-top:16px;opacity:${done?'1':'.5'};" ${done?'':'disabled'} onclick="App.finish()">ফলাফল দেখান</button>
+    `;
+  }
+
+  /* ---- result: confident ---- */
+  function sResultConfident(){
+    const p = PATHS[state.path];
+    const winClass = p.windowLevel==='soon' ? 'warn' : 'green';
+    return `
+    <div style="padding-top:6px;">
+      <div class="between" style="margin-bottom:10px;">
+        <button class="backbtn" onclick="App.tab('home')">${ic.back}</button>
+        <span class="pill green">${ic.check} খাতায় জমা হয়েছে</span>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="width:70px;height:70px;margin:0 auto 10px;border-radius:16px;overflow:hidden;">${p.icon()}</div>
+        <h2 style="font-size:20px;">${p.name}</h2>
+        <div class="row" style="justify-content:center;margin-top:8px;">${confDots(p.finalConf)}<span class="faint">আমি বেশ নিশ্চিত</span>${spkBtn('এটা মনে হচ্ছে '+p.name+', আমি বেশ নিশ্চিত')}</div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="between"><span class="sectionlabel">আমি যা দেখেছি</span>${spkBtn(p.seen.join('। '))}</div>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink-soft);line-height:1.7;">
+          ${p.seen.map(s=>`<li>${s}</li>`).join('')}
+        </ul>
+        <div class="divider" style="margin:10px 0;"></div>
+        <div class="sectionlabel">যা বাদ দিয়েছি</div>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink-soft);line-height:1.7;">
+          ${p.ruledOut.map(s=>`<li>${s}</li>`).join('')}
+        </ul>
+      </div>
+
+      ${p.nearby?`<div class="card" style="margin-top:12px;background:var(--gold-soft);">
+        <div class="row">${ic.alert}<p style="margin:0;font-weight:600;font-size:14px;">${p.nearby}</p></div>
+      </div>`:''}
+
+      <div class="card" style="margin-top:12px;">
+        <div class="between"><span class="sectionlabel">এখন কী করবেন</span>${spkBtn(p.window)}</div>
+        <span class="pill ${winClass}" style="margin-top:8px;">${ic.clock} ${p.window}</span>
+        <div class="stack" style="margin-top:12px;">
+          ${p.steps.map(s=>`
+            <div class="row" style="align-items:flex-start;">
+              <div class="stepnum">${s.n}</div>
+              <div style="flex:1;">
+                <p style="margin:0;font-size:14.5px;font-weight:600;">${s.text}</p>
+                <div class="row" style="margin-top:4px;gap:6px;">
+                  <span class="pill neutral" style="font-size:11px;">${s.tag}</span>
+                  <span class="pill green" style="font-size:11px;">${s.cost}</span>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="card" style="margin-top:12px;background:var(--warn-soft);border:none;">
+          <div class="row">${ic.x}<p style="margin:0;font-size:13.5px;font-weight:600;">${p.dont}</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="row">${ic.star}<p style="margin:0;font-size:14px;font-weight:600;">${p.outcome}</p></div>
+      </div>
+
+      <div class="stack" style="margin-top:14px;">
+        <button class="btn btn-gold" onclick="App.toast('একটা কার্ড তৈরি হচ্ছে — ছবি ও কথা সহ')">${ic.share} প্রতিবেশীকে দেখান</button>
+        <button class="btn btn-outline" onclick="App.nav('escalate')">${ic.help} একজনকে জিজ্ঞেস করুন</button>
+      </div>
+    </div>`;
+  }
+
+  /* ---- result: unsure ---- */
+  function sResultUnsure(){
+    return `
+    <div style="padding-top:6px;">
+      <div class="between" style="margin-bottom:10px;">
+        <button class="backbtn" onclick="App.tab('home')">${ic.back}</button>
+        <span class="pill neutral">${ic.check} খাতায় জমা হয়েছে</span>
+      </div>
+      <div class="card" style="text-align:center;background:var(--surface-alt);">
+        <div style="width:60px;height:60px;margin:0 auto 10px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;">${ic.alert}</div>
+        <h2 style="font-size:19px;">আমি নিশ্চিত না এটা কী</h2>
+        <p class="muted" style="margin-top:8px;font-size:14px;">তিনটা ছবি দেখেও পুরোপুরি বুঝতে পারিনি। একজন মানুষকে দেখানো ভালো হবে।</p>
+        ${spkBtn('আমি নিশ্চিত না এটা কী, একজন মানুষকে দেখানো ভালো হবে')}
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <p class="sectionlabel">এখনই করতে পারেন</p>
+        <p class="muted" style="font-size:14px;margin-top:6px;">জমিতে বাড়তি পানি সরিয়ে ফেলুন, নতুন করে সার দেবেন না — নিশ্চিত না হয়ে কিছু স্প্রে করবেন না।</p>
+      </div>
+      <div class="stack" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="App.nav('escalate')">${ic.help} একজনকে জিজ্ঞেস করুন</button>
+        <button class="btn btn-outline" onclick="App.startDiagnose()">আবার চেষ্টা করুন</button>
+      </div>
+    </div>`;
+  }
+
+  /* ---- result: out of scope ---- */
+  function sResultOOS(){
+    return `
+    <div style="padding-top:6px;">
+      <div class="between" style="margin-bottom:10px;"><button class="backbtn" onclick="App.tab('home')">${ic.back}</button></div>
+      <div class="card" style="text-align:center;">
+        <div style="width:60px;height:60px;margin:0 auto 10px;border-radius:50%;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;">${ic.x}</div>
+        <h2 style="font-size:18px;">এটা ধানের পাতার মতো লাগছে না</h2>
+        <p class="muted" style="margin-top:8px;font-size:14px;">আরেকবার ধানের পাতার কাছাকাছি থেকে দেখান, অথবা একজন মানুষকে দেখান।</p>
+        ${spkBtn('এটা ধানের পাতার মতো লাগছে না, আরেকবার চেষ্টা করবেন?')}
+      </div>
+      <div class="stack" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="App.startDiagnose()">আবার চেষ্টা করুন</button>
+        <button class="btn btn-outline" onclick="App.nav('escalate')">${ic.help} একজনকে জিজ্ঞেস করুন</button>
+      </div>
+    </div>`;
+  }
+
+  /* ---- escalate ---- */
+  function sEscalate(){
+    return backTop('একজনকে জিজ্ঞেস করুন') + `
+    <div class="stack">
+      <div class="card">
+        <div class="row"><div class="avatar" style="background:var(--accent-soft);">ফ</div>
+          <div><div style="font-weight:700;">আমার কৃষি কর্মী</div><div class="faint">ফরিদা আক্তার · বেলকুচি</div></div>
+        </div>
+        <div class="grid3" style="margin-top:12px;">
+          <button class="btn btn-primary" style="padding:10px 6px;font-size:13px;" onclick="App.toast('ফোন করা হচ্ছে…')">${ic.call} কল</button>
+          <button class="btn btn-ghost" style="padding:10px 6px;font-size:13px;" onclick="App.toast('বাড়িতে আসার অনুরোধ পাঠানো হয়েছে')">বাড়িতে আসুন</button>
+          <button class="btn btn-ghost" style="padding:10px 6px;font-size:13px;" onclick="App.sendCase()">কেস পাঠান</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><div class="avatar" style="background:var(--gold-soft);color:var(--gold);">${ic.pin}</div>
+          <div><div style="font-weight:700;">স্থানীয় কৃষি অফিস</div><div class="faint">বেলকুচি উপজেলা কৃষি অফিস</div></div>
+        </div>
+        <p class="faint" style="margin-top:8px;">খোলা আছে · সকাল ৯টা – বিকাল ৫টা · যাচাই করা হয়েছে ৩ সপ্তাহ আগে</p>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="App.toast('ফোন করা হচ্ছে…')">${ic.call} অফিসে কল করুন</button>
+      </div>
+      <div class="card">
+        <div class="row"><div class="avatar" style="background:var(--warn-soft);color:var(--warn);">${ic.call}</div>
+          <div><div style="font-weight:700;">কৃষি কল সেন্টার</div><div class="faint">টোল-ফ্রি · সবসময় খোলা</div></div>
+        </div>
+        <button class="btn btn-warn" style="margin-top:10px;" onclick="App.toast('১৬১২৩ নম্বরে ফোন করা হচ্ছে…')">${ic.call} এখনই কল করুন</button>
+      </div>
+      <button class="btn btn-text" onclick="App.nav('sentCases')">আমার পাঠানো কেসগুলো দেখুন</button>
+    </div>`;
+  }
+
+  /* ---- history ---- */
+  function sHistory(){
+    return `<div style="padding-top:16px;">
+      <h2 style="font-size:19px;margin-bottom:14px;">খাতা</h2>
+      <div class="stack">
+        ${Object.values(FIELDS).map(f=>`
+          <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.openField('${f.id}')">
+            <div class="avatar" style="background:var(--accent-soft);">${ic.plant}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;">${f.name}</div>
+              <div class="faint">${f.variety} · বপন ${f.sown}</div>
+            </div>${ic.chevron}
+          </button>`).join('')}
+      </div>
+    </div>`;
+  }
+  function sFieldDetail(){
+    const f = state.field;
+    const hasCase = f.id==='road';
+    return backTop(f.name) + `
+    <div class="card">
+      <p class="faint">জাত · বপন · সেচ</p>
+      <p style="font-weight:600;margin-top:4px;">${f.variety} · ${f.sown} · ${f.irrigation}</p>
+      <button class="btn btn-text" onclick="App.toast('জমির নাম বলুন')">নাম বদলাতে চান? বলুন</button>
+    </div>
+    <div class="sectionlabel" style="margin-top:16px;">আগের সমস্যা</div>
+    ${hasCase? `<button class="card row" style="cursor:pointer;text-align:left;margin-top:8px;" onclick="App.openCaseDetail()">
+      <div style="width:44px;height:44px;border-radius:10px;overflow:hidden;">${leafBlight()}</div>
+      <div style="flex:1;"><div style="font-weight:700;">ব্যাকটেরিয়াল লিফ ব্লাইট</div><div class="faint">৪ জানুয়ারি · চিকিৎসা চলছে</div></div>${ic.chevron}
+    </button>` : `<div class="card" style="margin-top:8px;"><p class="muted" style="font-size:14px;">এই জমিতে এখনো কোনো সমস্যা লেখা হয়নি।</p></div>`}
+    `;
+  }
+  function sCaseDetail(){
+    const p = PATHS.blight;
+    return backTop('কেসের বিবরণ') + `
+    <div class="card">
+      <div class="row"><div style="width:50px;height:50px;border-radius:12px;overflow:hidden;">${p.icon()}</div>
+        <div><div style="font-weight:700;">${p.name}</div><div class="faint">রাস্তার পাশের জমি · ৪ জানুয়ারি</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <p class="sectionlabel">যা পরামর্শ দেওয়া হয়েছিল</p>
+      <p class="muted" style="font-size:14px;margin-top:6px;line-height:1.7;">জমির পানি নামানো, আক্রান্ত গাছ সরানো, প্রয়োজনে কপার-জাতীয় ওষুধ।</p>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <p class="sectionlabel">এখন কী অবস্থা</p>
+      <span class="pill warn" style="margin-top:8px;">${ic.alert} ফলো-আপ বাকি আছে</span>
+    </div>
+    <div class="stack" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="App.nav('followUp')">উত্তর দিন</button>
+      <button class="btn btn-outline" onclick="App.startDiagnose()">আবার দেখান</button>
+      <button class="btn btn-text" onclick="App.nav('escalate')">এই বিষয়ে একজনকে জিজ্ঞেস করুন</button>
+    </div>`;
+  }
+
+  /* ---- follow up ---- */
+  function sFollowUp(){
+    if(state.outcome){
+      return sOutcomeRecorded();
+    }
+    return backTop('জমির খবর') + `
+    <div class="card" style="text-align:center;">
+      <p style="font-weight:700;font-size:16px;">রহিমার রাস্তার পাশের জমির ধান কেমন আছে?</p>
+      ${spkBtn('রহিমার রাস্তার পাশের জমির ধান কেমন আছে')}
+    </div>
+    <div class="grid2" style="margin-top:14px;">
+      <button class="btn btn-primary" style="height:64px;" onclick="App.setOutcome('resolved')">সেরে গেছে</button>
+      <button class="btn btn-ghost" style="height:64px;" onclick="App.setOutcome('improving')">উন্নতি হচ্ছে</button>
+      <button class="btn btn-ghost" style="height:64px;" onclick="App.setOutcome('same')">একই আছে</button>
+      <button class="btn btn-warn" style="height:64px;" onclick="App.setOutcome('worse')">খারাপ হয়েছে</button>
+    </div>`;
+  }
+  function sOutcomeRecorded(){
+    const o = state.outcome;
+    if(o==='worse'){
+      return backTop('একজনের সাথে কথা বলা দরকার') + `
+      <div class="card" style="background:var(--warn-soft);text-align:center;">
+        ${ic.alert}
+        <p style="font-weight:700;margin-top:8px;">বুঝতে পেরেছি, খারাপ হয়েছে</p>
+        <p class="muted" style="font-size:14px;margin-top:6px;">আপনার আগের সব তথ্যসহ একজন মানুষকে জানানো হচ্ছে</p>
+      </div>
+      <button class="btn btn-warn" style="margin-top:16px;" onclick="App.nav('escalate')">${ic.help} এখনই কথা বলুন</button>`;
+    }
+    if(o==='same'){
+      return backTop('আবার দেখা দরকার') + `
+      <div class="card" style="text-align:center;">
+        <p style="font-weight:700;">ঠিক আছে, একই আছে</p>
+        <p class="muted" style="font-size:14px;margin-top:6px;">নতুন করে একবার দেখলে ভালো হয়</p>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="App.startDiagnose()">আবার দেখান</button>`;
+    }
+    return backTop('লেখা হয়ে গেছে') + `
+    <div class="card" style="text-align:center;background:var(--accent-soft);">
+      <div style="width:50px;height:50px;margin:0 auto 8px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--accent-strong);">${ic.check}</div>
+      <p style="font-weight:700;">খুশির খবর! খাতায় লেখা হয়ে গেছে</p>
+      <p class="muted" style="font-size:14px;margin-top:6px;">এই তথ্য অন্য কৃষকদেরও সাহায্য করবে</p>
+    </div>
+    <button class="btn btn-primary" style="margin-top:16px;" onclick="App.tab('home')">হোমে ফিরুন</button>`;
+  }
+
+  /* ---- help ---- */
+  function sHelp(){
+    return `<div style="padding-top:16px;">
+      <h2 style="font-size:19px;margin-bottom:14px;">সাহায্য</h2>
+      <div class="stack">
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('escalate')">
+          <div class="avatar" style="background:var(--accent-soft);">${ic.help}</div>
+          <div style="flex:1;"><div style="font-weight:700;">আমার কৃষি কর্মী</div><div class="faint">কল · বাড়িতে আসার অনুরোধ · কেস পাঠান</div></div>${ic.chevron}
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('escalate')">
+          <div class="avatar" style="background:var(--gold-soft);color:var(--gold);">${ic.pin}</div>
+          <div style="flex:1;"><div style="font-weight:700;">স্থানীয় কৃষি অফিস</div><div class="faint">সময়, ঠিকানা, ফোন নম্বর</div></div>${ic.chevron}
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.toast('১৬১২৩ নম্বরে ফোন করা হচ্ছে…')">
+          <div class="avatar" style="background:var(--warn-soft);color:var(--warn);">${ic.call}</div>
+          <div style="flex:1;"><div style="font-weight:700;">কৃষি কল সেন্টার</div><div class="faint">টোল-ফ্রি, এক ট্যাপে কল</div></div>
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('sentCases')">
+          <div class="avatar" style="background:var(--surface-alt);">${ic.send}</div>
+          <div style="flex:1;"><div style="font-weight:700;">আমার পাঠানো কেসগুলো</div><div class="faint">${state.sentCases.length}টা কেস</div></div>${ic.chevron}
+        </button>
+      </div>
+    </div>`;
+  }
+  function sSentCases(){
+    return backTop('আমার পাঠানো কেসগুলো') + `
+    <div class="stack">
+      ${state.sentCases.map(c=>`
+        <div class="card">
+          <div class="between"><span style="font-weight:700;font-size:14px;">${c.label}</span><span class="pill neutral">${c.status}</span></div>
+          <p class="faint" style="margin-top:6px;">${c.field}</p>
+        </div>`).join('')}
+      ${state.sentCases.length===0?`<p class="muted">এখনো কোনো কেস পাঠানো হয়নি।</p>`:''}
+    </div>`;
+  }
+
+  /* ---- me ---- */
+  function sMe(){
+    const f = state.farmer;
+    return `<div style="padding-top:16px;">
+      <div class="card row">
+        <div class="avatar" style="width:56px;height:56px;font-size:20px;">${f.name[0]}</div>
+        <div><div style="font-weight:700;font-size:16px;">${f.name}</div><div class="faint">${f.place} · ${f.crop}</div></div>
+      </div>
+      <div class="stack" style="margin-top:14px;">
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('profileChooser')">
+          <div class="avatar" style="background:var(--surface-alt);">${ic.me}</div>
+          <div style="flex:1;font-weight:700;">কৃষক পাল্টান</div>${ic.chevron}
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('learn')">
+          <div class="avatar" style="background:var(--accent-soft);">${ic.book}</div>
+          <div style="flex:1;font-weight:700;">শিখুন</div>${ic.chevron}
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('settings')">
+          <div class="avatar" style="background:var(--surface-alt);">${ic.settings}</div>
+          <div style="flex:1;font-weight:700;">সেটিংস</div>${ic.chevron}
+        </button>
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.nav('comingSoon')">
+          <div class="avatar" style="background:var(--gold-soft);color:var(--gold);">${ic.star}</div>
+          <div style="flex:1;font-weight:700;">আরও সুবিধা — শীঘ্রই আসছে</div>${ic.chevron}
+        </button>
+      </div>
+      <div class="row" style="margin-top:16px;color:var(--ink-faint);font-size:12.5px;">${ic.sync} সব ঠিক আছে, শেষবার মিলিয়ে নেওয়া হয়েছে আজ সকালে</div>
+    </div>`;
+  }
+
+  function sSettings(){
+    return backTop('সেটিংস') + `
+    <div class="stack">
+      <div class="card">
+        <div class="between"><span style="font-weight:700;">ভাষা</span><span class="pill neutral">বাংলা</span></div>
+      </div>
+      <div class="card">
+        <div class="between"><span style="font-weight:700;">কণ্ঠস্বর চালু</span>
+          <label class="row" style="cursor:pointer;"><input type="checkbox" ${state.voiceOn?'checked':''} onchange="App.toggleVoice(this.checked)" style="width:18px;height:18px;"></label>
+        </div>
+        <p class="faint" style="margin-top:6px;">প্রতিটা লেখার পাশে স্পিকার বোতাম চালু রাখুন</p>
+      </div>
+      <div class="card">
+        <span style="font-weight:700;">কণ্ঠস্বরের গতি</span>
+        <input type="range" min="0.7" max="1.3" step="0.1" value="${state.voiceSpeed}" oninput="App.setSpeed(this.value)" style="width:100%;margin-top:10px;">
+      </div>
+      <div class="card between"><span style="font-weight:700;">সতর্কতার এলাকা</span><span class="muted">৫ কিমি</span></div>
+      <div class="card between"><span style="font-weight:700;">ছবি শুধু ওয়াইফাইতে পাঠান</span><input type="checkbox" style="width:18px;height:18px;"></div>
+      <div class="card">
+        <div class="row">${ic.lock}<span style="font-weight:700;">তথ্য শেয়ার করার অনুমতি</span></div>
+        <p class="faint" style="margin-top:6px;">আপনার ছবি ও ফলাফল অন্য কৃষকদের সাহায্য করতে ব্যবহার হতে পারে, নাম ছাড়া। যেকোনো সময় বন্ধ করতে পারবেন।</p>
+        <label class="row" style="margin-top:8px;cursor:pointer;"><input type="checkbox" checked style="width:18px;height:18px;"><span style="font-size:14px;">সম্মতি আছে</span></label>
+      </div>
+    </div>`;
+  }
+
+  function sLearn(){
+    return backTop('শিখুন') + `
+    <div class="stack">
+      ${LEARN_TOPICS.map(t=>`
+        <button class="card row" style="cursor:pointer;text-align:left;" onclick="App.openLearn('${t.id}')">
+          <div style="width:46px;height:46px;border-radius:10px;overflow:hidden;flex:0 0 auto;">${t.icon()}</div>
+          <div style="flex:1;font-weight:700;">${t.title}</div>${ic.chevron}
+        </button>`).join('')}
+    </div>`;
+  }
+  function sLearnTopic(){
+    const t = LEARN_TOPICS.find(x=>x.id===state.learnId) || LEARN_TOPICS[0];
+    return backTop(t.title) + `
+    <div class="card" style="text-align:center;">
+      <div style="width:56px;height:56px;margin:0 auto;border-radius:12px;overflow:hidden;">${t.icon()}</div>
+    </div>
+    <div class="stack" style="margin-top:12px;">
+      ${t.body.map(b=>`<div class="card row" style="align-items:flex-start;">
+        ${spkBtn(b)}<p style="margin:0;font-size:14.5px;line-height:1.7;">${b}</p>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  function sComingSoon(){
+    const items = [
+      {t:'বাজারের দাম', d:'আপনার এলাকার আজকের ধানের দাম এখানে দেখাবে'},
+      {t:'আবহাওয়া ও ঝুঁকি সতর্কতা', d:'বৃষ্টি বা ঝড়ের আগাম খবর এখানে দেখাবে'},
+      {t:'সারের হিসাব', d:'আপনার জমির জন্য কতটুকু সার লাগবে তা হিসাব করে দেবে'},
+      {t:'যাচাই করা বিক্রেতা', d:'ভালো মানের বীজ ও ওষুধ কোথায় পাবেন তা দেখাবে'},
+    ];
+    return backTop('শীঘ্রই আসছে') + `
+    <p class="muted" style="margin:-6px 0 14px;font-size:14px;">এই সুবিধাগুলো এখনো তৈরি হচ্ছে। এখানে কোনো তথ্য দেখানো হচ্ছে না, যাতে ভুল তথ্যে ভুল সিদ্ধান্ত না হয়।</p>
+    <div class="stack">
+      ${items.map(i=>`
+        <div class="card">
+          <div style="font-weight:700;">${i.t}</div>
+          <p class="muted" style="font-size:13.5px;margin:6px 0 10px;">${i.d} — এখনো চালু হয়নি।</p>
+          <button class="btn btn-outline" onclick="App.toast('ঠিক আছে, এটা তৈরি হলে আপনাকে জানানো হবে')">এটা তৈরি হলে জানাবেন</button>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  /* ================= INTERACTIONS ================= */
+  const App = {
+    speak, toast,
+    nav(screen){ push(screen); },
+    back(){ goBack(); },
+    tab(screen){ tab(screen); },
+    stateSet(k,v){ state[k]=v; render(); },
+
+    // ---- first-time onboarding: name + location ----
+    onNameInput(v){
+      state.onboardName = v;
+      const btn = document.getElementById('nameContinueBtn');
+      if(btn){ const has = v.trim().length>0; btn.disabled = !has; btn.style.opacity = has?'1':'.5'; }
+    },
+    demoFillName(){
+      const input = document.getElementById('onboardNameInput');
+      if(input){ input.value='রহিমা বেগম'; this.onNameInput(input.value); input.focus(); }
+      toast('বলা কথাটা লেখা হয়েছে — ঠিক আছে কিনা দেখে নিন');
+    },
+    confirmName(){
+      if(!state.onboardName || !state.onboardName.trim()) return;
+      state.onboardPlace = null; state.onboardOnline = true; state.onboardLocating = false;
+      push('onboardLocation');
+    },
+    detectLocation(){
+      state.onboardLocating = true; render();
+      setTimeout(()=>{ state.onboardLocating=false; state.onboardPlace='বেলকুচি, সিরাজগঞ্জ'; render(); }, 1000);
+    },
+    finishOnboarding(){
+      state.farmer = {
+        id:'me',
+        name: (state.onboardName && state.onboardName.trim()) || 'আপনি',
+        place: state.onboardPlace || 'এলাকা এখনো যোগ করা হয়নি',
+        crop:'বোরো ধান',
+      };
+      toast('স্বাগতম, '+state.farmer.name);
+      tab('home');
+    },
+
+    startDiagnose(){
+      state.step=0; state.conf=1; state.path=null; state.incidenceMarks=[null,null,null,null];
+      state.voiceStage='record'; state.captureStage='view'; state.rejectShownThisRun=false;
+      state.askIndex=0; state.symptomStep=0; state.symptomAnswers={};
+      push('diagnoseEntry');
+    },
+    pickFarmer(id){ state.farmer = FARMERS.find(f=>f.id===id)||state.farmer; goHome(); },
+    pickField(id){ state.field = FIELDS[id]||state.field; this.afterCaptureFlow(); },
+
+    capturedPhoto(){
+      // Demonstrates "rejects or re-requests unusable images" once per attempt,
+      // then succeeds on retake — so the behaviour is seen, not just described.
+      if(!state.rejectShownThisRun){
+        state.rejectShownThisRun = true;
+        state.captureStage = 'rejected';
+        state.rejectReason = 'ছবিটা ঝাপসা এসেছে, ক্যামেরা স্থির রেখে আবার ধরুন';
+        render();
+        return;
+      }
+      state.captureStage='view';
+      state.path='blight';
+      this.afterCaptureFlow();
+    },
+    retake(){ state.captureStage='view'; render(); },
+    openGallery(){ state.captureStage='gallery'; render(); },
+    pickGalleryPhoto(key){ state.captureStage='view'; state.path=key; this.afterCaptureFlow(); },
+    pickMatch(key){ state.path=key; this.afterCaptureFlow(); },
+    sendVoiceNote(){
+      state.sentCases.unshift({id:Date.now(), label:'কণ্ঠস্বর বার্তা — এখনো দেখা হয়নি', status:'উত্তরের অপেক্ষায়', field:state.field.name});
+      toast('আপনার বার্তা একজন মানুষের কাছে পাঠানো হয়েছে');
+      push('escalate');
+    },
+    stopRecording(){ state.voiceStage='review'; render(); },
+
+    startSymptom(){ state.symptomStep=0; state.symptomAnswers={}; push('symptomQ'); },
+    answerSymptom(key, value){
+      state.symptomAnswers[key]=value;
+      if(state.symptomStep < SYMPTOM_QUESTIONS.length-1){ state.symptomStep++; render(); return; }
+      state.path='blight'; state.viaDescribe=true;
+      this.afterCaptureFlow();
+    },
+    backSymptom(){
+      if(state.symptomStep>0){ state.symptomStep--; render(); } else goBack();
+    },
+
+    afterCaptureFlow(){
+      state.askIndex=0;
+      // decide whether to ask which field (only if >1 exists, we have 2 demo fields)
+      if(!state._askedField){ state._askedField=true; push('whichField'); }
+      else this.runProvisional();
+    },
+    runProvisional(){
+      state.loading=true; push('provisional');
+      setTimeout(()=>{ state.loading=false; render(); }, 900);
+    },
+    goCaptureAsk(){ push('captureAsk'); },
+    captureAskShot(){
+      state.loading=true; push('evidenceLoop');
+      setTimeout(()=>{ state.loading=false; state.askIndex++; render(); }, 850);
+    },
+    toggleMark(i){
+      const cur = state.incidenceMarks[i];
+      state.incidenceMarks[i] = cur==null ? 'affected' : (cur==='affected' ? 'healthy' : 'affected');
+      render();
+    },
+    finish(){
+      if(state.path==='oos'){ push('resultOOS'); return; }
+      if(state.path==='unsure'){ push('resultUnsure'); return; }
+      push('resultConfident');
+    },
+    openCaseDetail(){ state.field = FIELDS.road; push('caseDetail'); },
+    openField(id){ state.field = FIELDS[id]; push('fieldDetail'); },
+    openLearn(id){ state.learnId=id; push('learnTopic'); },
+    setOutcome(o){ state.outcome=o; render(); },
+    sendCase(){
+      state.sentCases.unshift({id:Date.now(), label:(PATHS[state.path]?PATHS[state.path].name:'একটা কেস')+' — ছবি ও তথ্যসহ', status:'পাঠানো হয়েছে', field:state.field.name});
+      toast('আপনার কেস কৃষি কর্মীর কাছে পাঠানো হয়েছে');
+    },
+    toggleVoice(v){ state.voiceOn=v; render(); },
+    setSpeed(v){ state.voiceSpeed=parseFloat(v); },
+
+    jump(screen, opts){
+      opts=opts||{};
+      if(opts.path) state.path=opts.path;
+      if(opts.outcome!==undefined) state.outcome=opts.outcome;
+      if(opts.marks) state.incidenceMarks=opts.marks.slice();
+      if(opts.field) state.field=FIELDS[opts.field];
+      if(opts.learnId) state.learnId=opts.learnId;
+      if(opts.captureStage) state.captureStage=opts.captureStage;
+      if(opts.rejectReason) state.rejectReason=opts.rejectReason;
+      if(opts.askIndex!==undefined) state.askIndex=opts.askIndex;
+      if(opts.symptomStep!==undefined) state.symptomStep=opts.symptomStep;
+      if(opts.resetSymptom){ state.symptomAnswers={}; }
+      if(opts.onboardOnline!==undefined) state.onboardOnline=opts.onboardOnline;
+      if(opts.onboardPlace!==undefined) state.onboardPlace=opts.onboardPlace;
+      state.onboardLocating=false;
+      state.loading=false;
+      state.stack=[screen];
+      state.screen=screen;
+      render();
+    },
+  };
+  window.App = App;
+
+  // patch renderScreen map to include captureMatch screen
+  const _origMap = null;
+  const originalRenderScreen = renderScreen;
+  renderScreen = function(){
+    if(state.screen==='captureMatch'){
+      document.getElementById('screenBody').innerHTML = sCaptureMatchScreen();
+      return;
+    }
+    originalRenderScreen();
+  };
+
+  /* ================= PRESENTER RAIL ================= */
+  function railBtn(label, screen, opts){
+    opts = opts||{};
+    const active = state.screen===screen
+      && (!opts.path || state.path===opts.path)
+      && (opts.captureStage===undefined || state.captureStage===opts.captureStage)
+      && (opts.askIndex===undefined || state.askIndex===opts.askIndex)
+      && (opts.onboardOnline===undefined || state.onboardOnline===opts.onboardOnline)
+      && (opts.onboardPlace===undefined || state.onboardPlace===opts.onboardPlace);
+    return `<button class="${active?'current':''}" onclick='App.jump(${JSON.stringify(screen)}, ${JSON.stringify(opts)})'>${label}</button>`;
+  }
+  function renderRail(){
+    document.getElementById('rail').innerHTML = `
+      <h3>উপস্থাপনার নিয়ন্ত্রণ · Demo jump panel</h3>
+      <div class="group">
+        <div class="grouptitle">Start</div>
+        ${railBtn('Splash','splash')}
+        ${railBtn('First-time setup — name','onboardName')}
+        ${railBtn('First-time setup — location (online)','onboardLocation',{onboardOnline:true,onboardPlace:null})}
+        ${railBtn('First-time setup — location (no internet)','onboardLocation',{onboardOnline:false,onboardPlace:null})}
+        ${railBtn('First-time setup — location confirmed','onboardLocation',{onboardOnline:true,onboardPlace:'বেলকুচি, সিরাজগঞ্জ'})}
+        ${railBtn('Profile chooser (returning user)','profileChooser')}
+        ${railBtn('Home','home')}
+        ${railBtn('Nearby alert detail','alertDetail')}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Diagnose entry</div>
+        ${railBtn('Choose input method','diagnoseEntry')}
+        ${railBtn('Guided camera — viewfinder','capturePhoto',{captureStage:'view'})}
+        ${railBtn('Guided camera — retake prompt','capturePhoto',{captureStage:'rejected',rejectReason:'ছবিটা ঝাপসা এসেছে, ক্যামেরা স্থির রেখে আবার ধরুন'})}
+        ${railBtn('Guided camera — choose from gallery','capturePhoto',{captureStage:'gallery'})}
+        ${railBtn('Match a picture','captureMatch')}
+        ${railBtn('Symptom conversation (skip photo)','symptomQ',{symptomStep:0,resetSymptom:true})}
+        ${railBtn('Voice note (routed)','captureVoice')}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Detection engine loop — Blight</div>
+        ${railBtn('Provisional result (photo 1)','provisional',{path:'blight',askIndex:0})}
+        ${railBtn('Requested shot: lesion close-up','captureAsk',{path:'blight',askIndex:0})}
+        ${railBtn('Certainty rising (after shot 2)','evidenceLoop',{path:'blight',askIndex:1})}
+        ${railBtn('Incidence sampling','incidence',{path:'blight',marks:[null,null,null,null]})}
+        ${railBtn('Result — confident','resultConfident',{path:'blight'})}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Detection engine loop — Unsure</div>
+        ${railBtn('Provisional (unsure, photo 1)','provisional',{path:'unsure',askIndex:0})}
+        ${railBtn('Requested shot 1 of 3','captureAsk',{path:'unsure',askIndex:0})}
+        ${railBtn('Still unsure after shot 2','evidenceLoop',{path:'unsure',askIndex:2})}
+        ${railBtn('Result — unsure / abstain','resultUnsure',{path:'unsure'})}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Other outcomes</div>
+        ${railBtn('Result — pest (no extra ask needed)','resultConfident',{path:'pest'})}
+        ${railBtn('Result — nutrient (non-disease)','resultConfident',{path:'nutrient'})}
+        ${railBtn('Result — not a rice leaf','resultOOS',{path:'oos'})}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Trust &amp; loop-closing</div>
+        ${railBtn('Ask a person (escalation)','escalate')}
+        ${railBtn('Follow-up prompt','followUp',{outcome:null})}
+        ${railBtn('Outcome — resolved','outcomeRecorded',{outcome:'resolved'})}
+        ${railBtn('Outcome — worse → escalate','outcomeRecorded',{outcome:'worse'})}
+      </div>
+      <div class="group">
+        <div class="grouptitle">Other tabs</div>
+        ${railBtn('খাতা — History','history')}
+        ${railBtn('Field detail','fieldDetail',{field:'road'})}
+        ${railBtn('Case detail','caseDetail')}
+        ${railBtn('সাহায্য — Help','help')}
+        ${railBtn('Sent cases','sentCases')}
+        ${railBtn('আমি — Me','me')}
+        ${railBtn('Settings','settings')}
+        ${railBtn('Learn list','learn')}
+        ${railBtn('Coming soon (empty states)','comingSoon')}
+      </div>
+      <p class="note">এই প্যানেলটা শুধু হ্যাকাথন উপস্থাপনার জন্য — কৃষকের অ্যাপে এটা থাকবে না। ফোনের স্ক্রিনে সরাসরি ট্যাপ করেও পুরো যাত্রাটা ঘুরে দেখা যাবে।</p>
+    `;
+  }
+
+  /* ================= INIT ================= */
+  state.stack=['splash'];
+  state.screen='splash';
+  render();
+
+})();
+</script>
