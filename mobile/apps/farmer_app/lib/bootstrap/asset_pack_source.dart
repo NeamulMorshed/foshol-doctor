@@ -13,4 +13,7 @@ final class AssetPackSource implements PackSource {
 
   @override
   Uri audioUri(String path) => Uri(scheme: 'asset', path: '$root/$path');
+
+  @override
+  Uri imageUri(String path) => Uri(scheme: 'asset', path: '$root/$path');
 }

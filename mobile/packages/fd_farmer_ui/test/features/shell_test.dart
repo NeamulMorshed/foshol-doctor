@@ -5,12 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('the bar has Home, Khata, Diagnose, Help and Me', (tester) async {
+  testWidgets('the bar has Home, Gallery, Diagnose, Help and Me', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     for (final tab in [
       'tab-home',
-      'tab-khata',
+      'tab-gallery',
       'tab-diagnose',
       'tab-help',
       'tab-me',
@@ -41,17 +43,15 @@ void main() {
     expect(dialer.dialled, ['16123']);
   });
 
-  testWidgets('Khata is labelled, and says it is coming soon', (tester) async {
-    final voice = FakeVoice();
-    await pumpApp(tester, voice: voice);
+  testWidgets('the second tab is labelled Gallery', (tester) async {
+    await pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('tab-khata')));
-    await tester.pumpAndSettle();
-
-    expect(location(tester), Routes.khata);
     expect(
-      voice.said,
-      containsAllInOrder([UiKeys.navKhata, UiKeys.comingSoon]),
+      find.descendant(
+        of: find.byKey(const Key('tab-gallery')),
+        matching: find.text(bn(UiKeys.navGallery)),
+      ),
+      findsOneWidget,
     );
   });
 }

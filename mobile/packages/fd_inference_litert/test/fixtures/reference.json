@@ -1,0 +1,35 @@
+{
+  "synthetic-1.jpg": {
+    "top": "brown_spot",
+    "probs": {
+      "bacterial_leaf_blight": 0.028253592550754547,
+      "brown_spot": 0.567818284034729,
+      "leaf_blast": 0.01350948866456747,
+      "tungro": 0.29551002383232117,
+      "healthy": 0.08676601946353912,
+      "not_rice_leaf": 0.008142619393765926
+    }
+  },
+  "synthetic-2.jpg": {
+    "top": "brown_spot",
+    "probs": {
+      "bacterial_leaf_blight": 0.03282208740711212,
+      "brown_spot": 0.456305593252182,
+      "leaf_blast": 0.015674877911806107,
+      "tungro": 0.40153631567955017,
+      "healthy": 0.08301252126693726,
+      "not_rice_leaf": 0.010648605413734913
+    }
+  },
+  "synthetic-3.jpg": {
+    "top": "tungro",
+    "probs": {
+      "bacterial_leaf_blight": 0.031229540705680847,
+      "brown_spot": 0.38953498005867004,
+      "leaf_blast": 0.01102815754711628,
+      "tungro": 0.4235779941082001,
+      "healthy": 0.1307196021080017,
+      "not_rice_leaf": 0.01390981487929821
+    }
+  }
+}

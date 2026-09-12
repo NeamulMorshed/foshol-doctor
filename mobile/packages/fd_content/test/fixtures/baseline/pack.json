@@ -46,6 +46,33 @@
  ],
  "problems": {
   "bacterial_leaf_blight": {
+   "description_key": "problem.blb.description",
+   "gallery": [
+    {
+     "credit": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+     "file": "images/d9b38f929212497c54c7d0b52c1933be37483f4d67d6c67c58ba289c48f42433.jpg",
+     "key": "photo.blb.1",
+     "licence": "CC BY 3.0 US"
+    },
+    {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/507dc6894d8ba1f8d8789048518853b6113c78f91f7cf71b9ea0c19e34da40ee.jpg",
+     "key": "photo.blb.2",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/d853e3d5376364e5924b8500eabef73e28154f2579d310113fddf9990caf3cf9.jpg",
+     "key": "photo.blb.3",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/ed33b32ca6b5859302ca36117d54afc244cb0805bfaa3b210951bc2457149f70.jpg",
+     "key": "photo.blb.4",
+     "licence": "CC BY 4.0"
+    }
+   ],
    "id": "bacterial_leaf_blight",
    "look_alikes": [
     {
@@ -60,6 +87,33 @@
    ]
   },
   "brown_spot": {
+   "description_key": "problem.brown_spot.description",
+   "gallery": [
+    {
+     "credit": "Donald Groth, Louisiana State University AgCenter",
+     "file": "images/0c874c066cb35bacfbb91a209aa2d507b8df0660f985672209c71347a86271d4.jpg",
+     "key": "photo.brown_spot.1",
+     "licence": "CC BY 3.0 US"
+    },
+    {
+     "credit": "William M. Brown Jr., Bugwood.org",
+     "file": "images/70e34319822226b71aff98e114207856aca7f5cb3e44339ed916ebaa8225f1aa.jpg",
+     "key": "photo.brown_spot.2",
+     "licence": "CC BY 3.0 US"
+    },
+    {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/5257c19e3b9fd077323b9754064aceaac4a1830fc1fc5432fb9a20da5cabbf81.jpg",
+     "key": "photo.brown_spot.3",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/23153595fa2377a3e0131ff2d267cf73fa592bbeaca2a9d55f9f98320b933632.jpg",
+     "key": "photo.brown_spot.4",
+     "licence": "CC BY 4.0"
+    }
+   ],
    "id": "brown_spot",
    "look_alikes": [],
    "name_key": "problem.brown_spot.name",
@@ -68,6 +122,15 @@
    ]
   },
   "tungro": {
+   "description_key": "problem.tungro.description",
+   "gallery": [
+    {
+     "credit": "Nozaki Michio (JIRCAS Photo Archive)",
+     "file": "images/4c9154a4b75d8b330cb756dc8220930d9c5982ee0641db42ef2ec7b7bbcd58dd.jpg",
+     "key": "photo.tungro.1",
+     "licence": "CC BY 2.0"
+    }
+   ],
    "id": "tungro",
    "look_alikes": [],
    "name_key": "problem.tungro.name",
@@ -118,6 +181,14 @@
     },
     "text": "নমুনা উপজেলা"
    },
+   "problem.blb.description": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ব্যাকটেরিয়াজনিত রোগ। পাতার আগা আর কিনারা থেকে হলদে-সাদা দাগ নিচের দিকে ছড়ায়, পরে পাতা শুকিয়ে যায়। বন্যা, ঝড় আর বেশি ইউরিয়ায় বাড়ে।"
+   },
    "problem.blb.name": {
     "audio": {
      "file": null,
@@ -142,6 +213,14 @@
     },
     "text": "পাতার কিনারা থেকে পানিভেজা দাগ, ঢেউখেলানো কিনারা"
    },
+   "problem.brown_spot.description": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছত্রাকজনিত রোগ। পাতায় তিলের মতো ছোট বাদামি দাগ, মাঝখানটা ধূসর। দুর্বল আর সারের অভাবে থাকা জমিতে বেশি হয়।"
+   },
    "problem.brown_spot.name": {
     "audio": {
      "file": null,
@@ -157,6 +236,14 @@
      "source": "tts-placeholder"
     },
     "text": "বাদামি গোল দাগ, মাঝখানে রিং"
+   },
+   "problem.tungro.description": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ভাইরাসজনিত রোগ, সবুজ পাতাফড়িং ছড়ায়। পাতা হলুদ-কমলা হয়, গাছ খাটো থাকে, কুশি কম হয়।"
    },
    "problem.tungro.name": {
     "audio": {
@@ -414,6 +501,54 @@
     },
     "text": "আপনার ছবিটা দেখছি"
    },
+   "ui.disease.about": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "রোগের বিবরণ"
+   },
+   "ui.disease.call_centre": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কল সেন্টারের নম্বর"
+   },
+   "ui.disease.first_steps": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এখনই যা করতে পারেন"
+   },
+   "ui.disease.matched": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছবি মিলিয়ে বাছাই করা। নিশ্চিত হতে পাতার ছবি তুলে দেখুন।"
+   },
+   "ui.disease.medicine": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ওষুধ লাগবে কি না, কল সেন্টারে জিজ্ঞেস করুন।"
+   },
+   "ui.disease.take_photo": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতার ছবি তুলে দেখুন"
+   },
    "ui.first_run.camera": {
     "audio": {
      "file": null,
@@ -485,6 +620,102 @@
      "source": "tts-placeholder"
     },
     "text": "কোন উপজেলায়?"
+   },
+   "ui.gallery.empty": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এখনো কোনো রোগের ছবি নেই"
+   },
+   "ui.gallery.intro": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছবিগুলো একটা একটা করে দেখুন। যে ছবি আপনার ফসলের মতো, সেখানে 'আমার ফসলের মতো' চাপুন। তিনটা মিললে রোগটি দেখতে পারবেন।"
+   },
+   "ui.gallery.match": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আমার ফসলের মতো"
+   },
+   "ui.gallery.need_three": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "তিনটা মিলে যাওয়া ছবি বাছাই করুন"
+   },
+   "ui.gallery.next": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পরের ছবি"
+   },
+   "ui.gallery.photo": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "রোগের ছবি"
+   },
+   "ui.gallery.previous": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আগের ছবি"
+   },
+   "ui.gallery.ready": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "তিনটা ছবি মিলেছে। এখন রোগটি দেখুন।"
+   },
+   "ui.gallery.start_over": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আবার শুরু করুন"
+   },
+   "ui.gallery.unmatch": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "মেলেনি, বাদ দিন"
+   },
+   "ui.gallery.view_disease": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "রোগটি দেখুন"
+   },
+   "ui.gallery.which": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কোনটার সাথে আপনার ফসল বেশি মেলে?"
    },
    "ui.help.call_centre": {
     "audio": {
@@ -574,6 +805,14 @@
     },
     "text": "যুক্ত করছি"
    },
+   "ui.me.khata": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আমার খাতা"
+   },
    "ui.nav.diagnose": {
     "audio": {
      "file": null,
@@ -581,6 +820,14 @@
      "source": "tts-placeholder"
     },
     "text": "রোগ দেখুন"
+   },
+   "ui.nav.gallery": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "গ্যালারি"
    },
    "ui.nav.help": {
     "audio": {
@@ -597,14 +844,6 @@
      "source": "tts-placeholder"
     },
     "text": "হোম"
-   },
-   "ui.nav.khata": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "খাতা"
    },
    "ui.nav.me": {
     "audio": {

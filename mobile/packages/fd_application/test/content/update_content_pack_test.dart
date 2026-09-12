@@ -113,6 +113,39 @@ void main() {
     expect(updates.downloaded, [packSha]);
   });
 
+  test(
+    'a photo another installed pack has is copied, not downloaded',
+    () async {
+      final photoSha = 'b' * 64;
+      final photoPath = 'images/$photoSha.jpg';
+      final photo = Uint8List.fromList([4, 5, 6]);
+      final withPhoto = FakeContentUpdates(
+        offer: PackOffer(
+          contentVersion: version,
+          manifest: jsonEncode({
+            'format': 1,
+            'content_version': version,
+            'pack_id': 'fixture-rice',
+            'version': '0.2.0',
+            'min_app_version': '0.1.0',
+            'files': [
+              {'path': 'pack.json', 'sha256': packSha, 'size': packJson.length},
+              {'path': photoPath, 'sha256': photoSha, 'size': photo.length},
+            ],
+          }),
+          signature: 'c2ln',
+        ),
+        files: {packSha: packJson, photoSha: photo},
+      );
+      final installer = InMemoryPackInstaller()
+        ..installed['fixture-rice@0.1.0'] = {photoPath: photo};
+
+      await update(withPhoto, installer)();
+
+      expect(withPhoto.downloaded, [packSha]);
+    },
+  );
+
   test('no network is not a rejection', () async {
     expect(
       await update(

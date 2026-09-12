@@ -62,7 +62,21 @@ class FirstRunScreen extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const _Question(UiKeys.firstRunCamera),
-            const Icon(Icons.photo_camera, size: 96),
+            Center(
+              child: Container(
+                width: 128,
+                height: 128,
+                decoration: BoxDecoration(
+                  color: FasolColors.of(context).accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.photo_camera,
+                  size: 64,
+                  color: FasolColors.of(context).accentStrong,
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
             BigButton(
               textKey: UiKeys.allow,

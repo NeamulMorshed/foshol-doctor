@@ -34,9 +34,16 @@ abstract final class AppConfig {
   // phone never downloads a pack update.
   static const packPublicKey = String.fromEnvironment('FASOL_PACK_PUBLIC_KEY');
 
+  // Which model bootstrap runs (Task 4, plan §S1-4). Empty means the flavor's own
+  // default; 'placeholder' forces the scripted placeholder even in dev/staging.
+  static const model = String.fromEnvironment('FASOL_MODEL');
+
   // P1b-7: dev and staging may speak TTS placeholders; prod never does.
   static bool get speaksPlaceholders => flavor != 'prod';
 
   // P1b-13: every dev and staging result carries the "test model" marker.
   static bool get showsTestModel => flavor != 'prod';
+
+  // prod never runs an ungated model (plan §S1-4); dev and staging may.
+  static bool get allowsUngatedModel => flavor != 'prod';
 }

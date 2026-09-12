@@ -26,22 +26,41 @@ class QualityScreen extends ConsumerWidget {
       body: ListView(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FasolSize.cardRadius),
             child: Image.file(
               File(photo.path),
-              height: 280,
+              // 200dp keeps "use anyway" (PRD #3) above the fold on a 600dp-tall
+              // phone.
+              height: 200,
+              // Decoded at the screen's width in pixels, not the camera's full 12 MP,
+              // for a 200dp preview.
+              cacheWidth:
+                  (MediaQuery.sizeOf(context).width *
+                          MediaQuery.devicePixelRatioOf(context))
+                      .round(),
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox(
-                height: 280,
-                child: Icon(Icons.image_not_supported_outlined, size: 64),
+              errorBuilder: (_, _, _) => SizedBox(
+                height: 200,
+                child: ColoredBox(
+                  color: FasolColors.of(context).surfaceAlt,
+                  child: const Icon(
+                    Icons.image_not_supported_outlined,
+                    size: 64,
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          SpokenText(
-            wrong,
-            style: Theme.of(context).textTheme.titleLarge,
-            speakOnTap: true,
+          const SizedBox(height: FasolSize.pad),
+          FasolCard(
+            tone: CardTone.warn,
+            icon: Icons.warning_amber_outlined,
+            speak: [wrong],
+            child: SpokenText(
+              wrong,
+              style: Theme.of(context).textTheme.titleMedium,
+              speakOnTap: true,
+            ),
           ),
           const SizedBox(height: 24),
           BigButton(
@@ -53,7 +72,7 @@ class QualityScreen extends ConsumerWidget {
               if (context.mounted) context.pushReplacement(Routes.capture);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FasolSize.gap),
           BigButton(
             key: const Key('use-anyway'),
             textKey: UiKeys.qualityUseAnyway,

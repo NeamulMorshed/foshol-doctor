@@ -14,6 +14,8 @@ import 'result_notifier.dart';
 // A candidate below this isn't worth naming as "it could also be" (flows §5.4).
 const otherPossibilityFloor = 0.1;
 
+// The prototype's confident result: the answer, then a card per section, each with a
+// speaker that says it again (phase-1c Task 6).
 class DiagnosisView extends ConsumerWidget {
   const DiagnosisView({super.key, required this.result, required this.problem});
 
@@ -39,7 +41,7 @@ class DiagnosisView extends ConsumerWidget {
 
     return SpokenScreen(
       // The answer, the plan, the warning, when to act, the cost and the save. The
-      // supporting sections play when tapped.
+      // supporting sections play when their speaker is tapped.
       lines: [
         UiKeys.resultLikely,
         problem.nameKey,
@@ -57,101 +59,168 @@ class DiagnosisView extends ConsumerWidget {
       ],
       body: ListView(
         children: [
-          if (ref.watch(showTestModelMarkerProvider)) const TestModelMarker(),
-          const SpokenText(UiKeys.resultLikely, speakOnTap: true),
-          SpokenText(
-            problem.nameKey,
-            style: Theme.of(context).textTheme.headlineMedium,
-            speakOnTap: true,
-          ),
-          const SizedBox(height: 8),
-          BandPicture(
-            filled: bandDots(inference.band),
-            labelKey: bandKey(inference.band),
-          ),
-          if (result.diagnosis.lessCertain) ...[
-            const SizedBox(height: 8),
-            const SpokenText(UiKeys.resultLessCertain, speakOnTap: true),
+          if (ref.watch(showTestModelMarkerProvider)) ...[
+            const TestModelMarker(),
+            const SizedBox(height: FasolSize.gap),
           ],
-          if (others.isNotEmpty)
-            _Section(
-              titleKey: UiKeys.resultAlsoMaybe,
+          FasolCard(
+            speak: [
+              UiKeys.resultLikely,
+              problem.nameKey,
+              bandKey(inference.band),
+            ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                for (final other in others)
-                  SpokenText(other.nameKey, speakOnTap: true),
+                const SpokenText(
+                  UiKeys.resultLikely,
+                  textAlign: TextAlign.center,
+                  speakOnTap: true,
+                ),
+                SpokenText(
+                  problem.nameKey,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
+                  speakOnTap: true,
+                ),
+                const SizedBox(height: 8),
+                BandPicture(
+                  filled: bandDots(inference.band),
+                  labelKey: bandKey(inference.band),
+                ),
+                if (result.diagnosis.lessCertain) ...[
+                  const SizedBox(height: 8),
+                  const SpokenText(
+                    UiKeys.resultLessCertain,
+                    textAlign: TextAlign.center,
+                    speakOnTap: true,
+                  ),
+                ],
               ],
             ),
-          _Section(
+          ),
+          if (others.isNotEmpty) ...[
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
+              tone: CardTone.alt,
+              titleKey: UiKeys.resultAlsoMaybe,
+              speak: [
+                UiKeys.resultAlsoMaybe,
+                for (final other in others) other.nameKey,
+              ],
+              child: _Lines([
+                for (final other in others)
+                  SpokenText(other.nameKey, speakOnTap: true),
+              ]),
+            ),
+          ],
+          const SizedBox(height: FasolSize.gap),
+          FasolCard(
             titleKey: UiKeys.resultTypicalSigns,
-            children: [
+            speak: [UiKeys.resultTypicalSigns, ...problem.typicalSignsKeys],
+            child: _Lines([
               for (final key in problem.typicalSignsKeys)
                 SpokenText(key, speakOnTap: true),
-            ],
+            ]),
           ),
-          if (problem.lookAlikes.isNotEmpty)
-            _Section(
+          if (problem.lookAlikes.isNotEmpty) ...[
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
               titleKey: UiKeys.resultRuledOut,
-              children: [
+              speak: [
+                UiKeys.resultRuledOut,
+                for (final lookAlike in problem.lookAlikes) lookAlike.whyKey,
+              ],
+              child: _Lines([
                 for (final lookAlike in problem.lookAlikes) ...[
                   if (copy.problem(lookAlike.problemId) case final other?)
                     SpokenText(
                       other.nameKey,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                       speakOnTap: true,
                     ),
                   SpokenText(lookAlike.whyKey, speakOnTap: true),
                 ],
-              ],
-            ),
-          if (treatment != null) ...[
-            _Section(
-              titleKey: UiKeys.resultPlan,
-              children: [
-                for (final (i, step) in treatment.steps.indexed)
-                  _StepRow(
-                    number: i + 1,
-                    step: step,
-                    done: result.doneSteps.contains(step.key),
-                    onDone: () =>
-                        ref.read(resultProvider.notifier).markDone(step.key),
-                  ),
-              ],
-            ),
-            // Equal visual weight to the steps: the common wrong instinct, named (PRD §10.8).
-            _Section(
-              titleKey: UiKeys.resultDoNot,
-              warning: true,
-              children: [
-                for (final key in treatment.doNotKeys)
-                  SpokenText(key, speakOnTap: true),
-              ],
-            ),
-            if (treatment.safetyKeys.isNotEmpty)
-              _Section(
-                titleKey: UiKeys.resultSafety,
-                children: [
-                  for (final key in treatment.safetyKeys)
-                    SpokenText(key, speakOnTap: true),
-                ],
-              ),
-            if (treatment.actWithinKey case final key?)
-              _Section(
-                icon: Icons.schedule,
-                children: [SpokenText(key, speakOnTap: true)],
-              ),
-            _Section(
-              icon: Icons.payments_outlined,
-              children: [SpokenText(costKey!, speakOnTap: true)],
+              ]),
             ),
           ],
-          const SizedBox(height: 16),
+          if (treatment != null) ...[
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
+              titleKey: UiKeys.resultPlan,
+              // In the order the card shows it: when to act, the steps, the cost.
+              speak: [
+                UiKeys.resultPlan,
+                if (treatment.actWithinKey case final k?) k,
+                for (final step in treatment.steps) step.key,
+                costKey!,
+              ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: FasolSize.gap,
+                children: [
+                  if (treatment.actWithinKey case final key?)
+                    StatusPill(
+                      textKey: key,
+                      icon: Icons.schedule,
+                      tone: PillTone.warn,
+                      speakOnTap: true,
+                    ),
+                  for (final (i, step) in treatment.steps.indexed)
+                    _StepRow(
+                      number: i + 1,
+                      step: step,
+                      done: result.doneSteps.contains(step.key),
+                      onDone: () =>
+                          ref.read(resultProvider.notifier).markDone(step.key),
+                    ),
+                  StatusPill(
+                    textKey: costKey!,
+                    icon: Icons.payments_outlined,
+                    tone: treatment.needsPurchase
+                        ? PillTone.gold
+                        : PillTone.accent,
+                    speakOnTap: true,
+                  ),
+                ],
+              ),
+            ),
+            // Equal visual weight to the steps: the common wrong instinct, named
+            // (PRD §10.8).
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
+              tone: CardTone.warn,
+              icon: Icons.block,
+              titleKey: UiKeys.resultDoNot,
+              speak: [UiKeys.resultDoNot, ...treatment.doNotKeys],
+              child: _Lines([
+                for (final key in treatment.doNotKeys)
+                  SpokenText(key, speakOnTap: true),
+              ]),
+            ),
+            if (treatment.safetyKeys.isNotEmpty) ...[
+              const SizedBox(height: FasolSize.gap),
+              FasolCard(
+                tone: CardTone.gold,
+                icon: Icons.health_and_safety_outlined,
+                titleKey: UiKeys.resultSafety,
+                speak: [UiKeys.resultSafety, ...treatment.safetyKeys],
+                child: _Lines([
+                  for (final key in treatment.safetyKeys)
+                    SpokenText(key, speakOnTap: true),
+                ]),
+              ),
+            ],
+          ],
+          const SizedBox(height: FasolSize.pad),
           BigButton(
             key: const Key('ask-person'),
             textKey: UiKeys.resultAskPerson,
             icon: Icons.call,
             onPressed: () => askAPerson(ref),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FasolSize.pad),
           const SavedLine(),
         ],
       ),
@@ -159,51 +228,19 @@ class DiagnosisView extends ConsumerWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({
-    this.titleKey,
-    this.icon,
-    this.warning = false,
-    required this.children,
-  });
+// A card's body: its lines, stacked.
+class _Lines extends StatelessWidget {
+  const _Lines(this.children);
 
-  final String? titleKey;
-  final IconData? icon;
-  final bool warning;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: warning ? scheme.errorContainer : null,
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (icon != null) ...[Icon(icon), const SizedBox(width: 12)],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  if (titleKey case final key?)
-                    SpokenText(
-                      key,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      speakOnTap: true,
-                    ),
-                  ...children,
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 6,
+    children: children,
+  );
 }
 
 class _StepRow extends StatelessWidget {
@@ -220,30 +257,50 @@ class _StepRow extends StatelessWidget {
   final VoidCallback onDone;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      CircleAvatar(radius: 16, child: Text(banglaDigits(number))),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SpokenText(step.key, speakOnTap: true),
-            if (step.requiresWorkerConfirmation)
-              const SpokenText(UiKeys.resultAskWorkerFirst, speakOnTap: true),
+  Widget build(BuildContext context) {
+    final c = FasolColors.of(context);
+    // A gated purchase step waits for the field worker's confirmation (Phase 2).
+    final doneControl = step.requiresWorkerConfirmation
+        ? null
+        : done
+        ? Icon(
+            Icons.check_circle,
+            key: Key('done-mark-${step.key}'),
+            color: c.accent,
+            size: 32,
+          )
+        : OutlinedButton(
+            key: Key('done-${step.key}'),
+            onPressed: onDone,
+            child: const SpokenText(UiKeys.resultStepDone),
+          );
+    return NumberedStep(
+      number: number,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SpokenText(step.key, speakOnTap: true),
+          if (step.requiresWorkerConfirmation)
+            SpokenText(
+              UiKeys.resultAskWorkerFirst,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: c.warnText),
+              speakOnTap: true,
+            ),
+          // Under the step text, not beside it: a beside placement let a long
+          // "done" label squeeze the step's Expanded text down to one glyph per
+          // line on a narrow phone (ruling R15).
+          if (doneControl != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: doneControl,
+            ),
           ],
-        ),
+        ],
       ),
-      // A gated purchase step waits for the field worker's confirmation (Phase 2).
-      if (!step.requiresWorkerConfirmation)
-        done
-            ? Icon(Icons.check_circle, key: Key('done-mark-${step.key}'))
-            : OutlinedButton(
-                key: Key('done-${step.key}'),
-                onPressed: onDone,
-                child: const SpokenText(UiKeys.resultStepDone),
-              ),
-    ],
-  );
+    );
+  }
 }

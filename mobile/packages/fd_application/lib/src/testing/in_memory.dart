@@ -381,7 +381,9 @@ final class InMemoryPackInstaller implements PackInstaller {
   @override
   Future<bool> reuse(String contentVersion, PackFile file) async {
     if (diskFails) throw const SyncFailure('disk full');
-    if (!file.path.startsWith('audio/')) return false;
+    if (!file.path.startsWith('audio/') && !file.path.startsWith('images/')) {
+      return false;
+    }
     for (final pack in installed.values) {
       if (pack[file.path] case final bytes?) {
         (_staged[contentVersion] ??= {})[file.path] = bytes;

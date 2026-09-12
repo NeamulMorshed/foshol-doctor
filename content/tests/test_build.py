@@ -113,3 +113,55 @@ def test_rebuilding_replaces_the_destination(pack, tmp_path):
 def test_cli_build_prints_the_destination(pack, tmp_path, capsys):
     assert main(["build", str(pack), "--dest", str(tmp_path / "out")]) == 0
     assert capsys.readouterr().out.strip() == str(tmp_path / "out")
+
+
+def lock(pack: Path) -> dict:
+    return yaml.safe_load((pack / "images.lock").read_text(encoding="utf-8"))
+
+
+def test_gallery_photos_are_copied_under_their_content_hash(pack, tmp_path):
+    dest = build_pack(pack, "dev", tmp_path / "out")
+    blb = built(dest)["problems"]["bacterial_leaf_blight"]
+    entry = lock(pack)["photo.blb.1"]
+    sha = entry["sha256"]
+
+    assert blb["description_key"] == "problem.blb.description"
+    assert "gallery_keys" not in blb
+    assert [photo["key"] for photo in blb["gallery"]] == [
+        "photo.blb.1",
+        "photo.blb.2",
+        "photo.blb.3",
+        "photo.blb.4",
+    ]
+    assert blb["gallery"][0] == {
+        "key": "photo.blb.1",
+        "file": f"images/{sha}.jpg",
+        "credit": entry["credit"],
+        "licence": "CC BY 3.0 US",
+    }
+    assert hashlib.sha256((dest / "images" / f"{sha}.jpg").read_bytes()).hexdigest() == sha
+    assert not (dest / "images" / "CREDITS.md").exists()
+
+
+def test_a_real_photo_comes_from_the_image_dir(pack, tmp_path):
+    data = (pack / "images" / "blb-1.jpg").read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    image_dir = tmp_path / "photos"
+    image_dir.mkdir()
+    (image_dir / f"{sha}.jpg").write_bytes(data)
+    edit(pack / "images.lock", lambda d: d["photo.blb.1"].update(source="photo"))
+    (pack / "images" / "blb-1.jpg").unlink()
+
+    dest = build_pack(pack, "dev", tmp_path / "out", image_dir=image_dir)
+
+    assert (dest / "images" / f"{sha}.jpg").read_bytes() == data
+
+
+def test_a_real_photo_missing_from_the_image_dir_fails(pack, tmp_path):
+    edit(pack / "images.lock", lambda d: d["photo.blb.1"].update(source="photo"))
+    sha = lock(pack)["photo.blb.1"]["sha256"]
+
+    with pytest.raises(BuildError) as error:
+        build_pack(pack, "dev", tmp_path / "out")
+
+    assert f"images.lock: photo.blb.1 is a photo but {sha}.jpg is missing" in error.value.errors

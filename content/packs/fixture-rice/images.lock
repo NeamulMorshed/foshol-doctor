@@ -1,0 +1,66 @@
+# Gallery photos (amendment-04). A web-placeholder is an openly licensed web photo kept
+# in images/ for development; prod refuses it (phase-2a decision P2a-3). A real photo
+# (source: photo) is fetched by sha256 from `fasol-content build --image-dir`, like audio.
+photo.blb.1:
+  sha256: d9b38f929212497c54c7d0b52c1933be37483f4d67d6c67c58ba289c48f42433
+  source: web-placeholder
+  file: images/blb-1.jpg
+  credit: "Donald Groth, Louisiana State University AgCenter, Bugwood.org"
+  licence: CC BY 3.0 US
+  url: https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg
+photo.blb.2:
+  sha256: 507dc6894d8ba1f8d8789048518853b6113c78f91f7cf71b9ea0c19e34da40ee
+  source: web-placeholder
+  file: images/blb-2.jpg
+  credit: "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)"
+  licence: CC BY 4.0
+  url: https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases
+photo.blb.3:
+  sha256: d853e3d5376364e5924b8500eabef73e28154f2579d310113fddf9990caf3cf9
+  source: web-placeholder
+  file: images/blb-3.jpg
+  credit: "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)"
+  licence: CC BY 4.0
+  url: https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases
+photo.blb.4:
+  sha256: ed33b32ca6b5859302ca36117d54afc244cb0805bfaa3b210951bc2457149f70
+  source: web-placeholder
+  file: images/blb-4.jpg
+  credit: "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)"
+  licence: CC BY 4.0
+  url: https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases
+photo.brown_spot.1:
+  sha256: 0c874c066cb35bacfbb91a209aa2d507b8df0660f985672209c71347a86271d4
+  source: web-placeholder
+  file: images/brown-spot-1.jpg
+  credit: "Donald Groth, Louisiana State University AgCenter"
+  licence: CC BY 3.0 US
+  url: https://commons.wikimedia.org/wiki/File:Cochliobolus_miyabeanus.jpg
+photo.brown_spot.2:
+  sha256: 70e34319822226b71aff98e114207856aca7f5cb3e44339ed916ebaa8225f1aa
+  source: web-placeholder
+  file: images/brown-spot-2.jpg
+  credit: "William M. Brown Jr., Bugwood.org"
+  licence: CC BY 3.0 US
+  url: https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg
+photo.brown_spot.3:
+  sha256: 5257c19e3b9fd077323b9754064aceaac4a1830fc1fc5432fb9a20da5cabbf81
+  source: web-placeholder
+  file: images/brown-spot-3.jpg
+  credit: "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)"
+  licence: CC BY 4.0
+  url: https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases
+photo.brown_spot.4:
+  sha256: 23153595fa2377a3e0131ff2d267cf73fa592bbeaca2a9d55f9f98320b933632
+  source: web-placeholder
+  file: images/brown-spot-4.jpg
+  credit: "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)"
+  licence: CC BY 4.0
+  url: https://archive.ics.uci.edu/dataset/486/rice+leaf+diseases
+photo.tungro.1:
+  sha256: 4c9154a4b75d8b330cb756dc8220930d9c5982ee0641db42ef2ec7b7bbcd58dd
+  source: web-placeholder
+  file: images/tungro-1.jpg
+  credit: "Nozaki Michio (JIRCAS Photo Archive)"
+  licence: CC BY 2.0
+  url: https://commons.wikimedia.org/wiki/File:Rice_plants_affected_by_tungro_disease1.jpg

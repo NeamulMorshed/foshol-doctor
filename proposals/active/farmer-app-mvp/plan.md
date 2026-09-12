@@ -126,13 +126,13 @@ Written in Phase 0 Task 12. Index: [`decisions/README.md`](../../../decisions/RE
 | 16 | **Follow-up and outcome** (moved from P3): local reminder → 4 picture answers → "no change" re-diagnose / "worse" escalates immediately, top priority. **One reminder, then quiet.** Consented before/after photo | **P2** |
 | 17 | Nearby alerts (targeted crop × stage × radius, **staff-approved**, no counts below k) | P3 |
 | 18 | Share with a neighbour (on-device card: **pack reference symptom image** + name + first free action + audio; preview; hosted fallback link) | P3 |
-| 19 | History (khata) grouped by field; "diagnose again" / "ask about this" | P3 |
+| 19 | History (khata, under Me since amendment-04) grouped by field; "diagnose again" / "ask about this" | P3 |
 | 20 | Implicit field records: silent create (P1); lazy name (**stored as a voice clip, never transcribed**), sowing via season/festival, **size via picture bands** (P3) | P1 / P3 |
 | 21 | Learn library + **seasonal tips cards on Home** (the return reason, PRD §9) | P3 |
 | 22 | Offline-first sync, built **before** features | P1 |
 | 23 | Full audio on every screen, enforced in CI | P1 onward |
 | 24 | Settings (language, **voice speed**, auto-play, alert radius, notifications, storage, consent) | P3 |
-| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Khata · Diagnose · Help · Me** (PRD §21) | P1 shell, P3 cards |
+| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Gallery · Diagnose · Help · Me** (PRD §21 had Khata; amendment-04) | P1 shell, P3 cards |
 | — | **"This isn't right"** (dispute) on the result screen → review queue | P2 |
 | — | **My escalated cases** under Help (sent vs waiting vs answered) | P2 |
 | — | Coming Soon states (labelled, no fake data, demand tap) | P3 (first to cut) |
@@ -733,7 +733,7 @@ Each phase gets its own `phase-N-plan.md` (bite-sized TDD tasks), written at the
 
 *Exit:* a device sends a case to the local backend and gets a placeholder result through the contract; the spike decisions are recorded.
 
-**Phase 1 — Offline vertical slice (weeks 3–6).**
+**Phase 1 — Offline vertical slice (code done before week 1; Phase 1c and the formal exit on the cheapest phone by the end of week 3, amendment-03).**
 - `fd_data` first: event store, outbox + dead-letter, sync, enrolment, tus client.
 - `fd_content` runtime: install/verify, `Catalogue`, `SpokenText`, `SpokenScreen`.
 - **Home shell + bottom nav.**
@@ -747,7 +747,7 @@ Each phase gets its own `phase-N-plan.md` (bite-sized TDD tasks), written at the
 
 *Exit:* a full diagnosis works in aeroplane mode on the cheapest phone and syncs when the network returns.
 
-**Phase 2 — Honesty layer, human backstop, outcome loop (weeks 7–10). All three must-survive features land here.**
+**Phase 2 — Honesty layer, human backstop, outcome loop (weeks 4–7, amendment-03; split into 2a, 2b and 2c by amendment-04, and 2a, the Gallery, was built before week 1, on Phase 1's lead). All three must-survive features land here.**
 - *Diagnosis:* evidence loop; incidence; abstention and out-of-scope screens (second out-of-scope → human); describe path (rule scorer, capped band); "this isn't right" dispute.
 - *Human backstop:* voice note; escalation ladder + directory (hours, closed-office rule, directions, last-verified, report wrong number) + offline dial; My escalated cases.
 - *Outcome loop:* **follow-up + outcome** (S6 design; "worse" → immediate top-priority escalation).
@@ -756,13 +756,15 @@ Each phase gets its own `phase-N-plan.md` (bite-sized TDD tasks), written at the
 
 *Exit:* every case the model can't handle reaches a named human, whose answer reaches the farmer spoken inside the case; overrides are captured as adjudicable labels; follow-ups fire after a reboot.
 
-**Phase 3 — Loops and return reasons (weeks 11–14).**
+**Phase 3 — Loops and return reasons (weeks 8–11, amendment-03).**
 - *Profiles and consent:* multi-profile chooser + "I am helping someone else"; notifications that name the farmer and switch profile; consent UI + withdrawal flow.
 - *Fields and dosing:* lazy field questions (voice-clip names, season/festival sowing, picture size bands); quantity dosing.
 - *Return reasons:* history (khata); Learn + Home tip cards; nearby alerts (distinct-field signal → staff approval → targeted, k-safe copy); share card + landing page + App Links; "worked for others" (threshold, spoken empty state).
 - *Misc:* settings (voice speed); Coming Soon. **Real audio complete by week 14.**
 
 *Exit:* the system produces a learning signal and a reason to open the app when nothing is wrong.
+
+**Phase 3.5 — UI/UX polish and usability (weeks 12–14).** See amendment-03 §7.
 
 **Phase 4 — Model v1, hardening, go-live (weeks 15–19).**
 - *Model:* model v1 through the gate (week 15) → shadow on BRAC staff devices (weeks 16–18); rollback triggers defined.
@@ -867,6 +869,7 @@ New:
 5. The inference contract adds `band` and `content_version`, and `abstain` is computed per case by DecisionPolicy (§10.3 shape preserved).
 6. **Git:** trunk-based instead of `develop` (arch doc §13).
 7. **Tips:** covered by PRD §9; "save favourite tips" deferred.
+8. **Navigation:** slot 2 is the Gallery of pack disease photos, and Khata moves under Me (amendment-04; PRD §21).
 
 ---
 

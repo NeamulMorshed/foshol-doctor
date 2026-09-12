@@ -25,7 +25,9 @@ final class VerifiedManifest {
 
   static final _contentVersion = RegExp(r'^[a-z0-9-]+@[0-9]+\.[0-9]+\.[0-9]+$');
   static final _version = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+$');
-  static final _path = RegExp(r'^(pack\.json|audio/[0-9a-f]{64}\.opus)$');
+  static final _path = RegExp(
+    r'^(pack\.json|audio/[0-9a-f]{64}\.opus|images/[0-9a-f]{64}\.jpg)$',
+  );
   static final _sha = RegExp(r'^[0-9a-f]{64}$');
 
   // Anything but a format-1 manifest, including a path outside the pack or a content
