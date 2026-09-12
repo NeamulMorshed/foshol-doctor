@@ -10,7 +10,7 @@ session_count: 0
 plan_approved: true
 current_phase: phase-1b-offline-vertical-slice
 repo: https://github.com/NeamulMorshed/foshol-doctor
-next_action: "Phase 1c (design foundations) done on feat/phase-1c, draft PR #20 (stacked on #18): prototype palette, Noto Sans Bengali with a Roboto fallback for Latin and punctuation, kit components, restyled Phase 1 screens, 16 goldens in CI. Owner to-do: the S23 checks from Tasks 4–6 (light, dark, daylight, TalkBack). The formal Phase 1 exit is phase-1b's phone checklist on the cheapest phone (A6), now on this UI. Next: phase-2-plan.md (amendment-03 calendar: weeks 4-7), building to docs/ux/reconciliation.md rows marked Phase 2"
+next_action: "Phase 1c (design foundations) done on feat/phase-1c, draft PR #20 (stacked on #18): prototype palette, Noto Sans Bengali with a Roboto fallback for Latin and punctuation, kit components, restyled Phase 1 screens, 16 goldens in CI. Owner to-do: the S23 checks from Tasks 4–6 (light, dark, daylight, TalkBack). The formal Phase 1 exit is phase-1b's phone checklist on the cheapest phone (A6), now on this UI. Next: phase-2-plan.md (amendment-03 calendar: weeks 4-7), building to docs/ux/reconciliation.md rows marked Phase 2 Also 2026-09-12: raw/fasol-doctor-source-of-truth.md (6481cee) is on docs/ux-track — per the owner, the spec for a separate build (React/Supabase/Capacitor demo), not this Flutter plan."
 open_threads:
   - "Phase 1b plan approved 2026-09-12 (all decisions P1b-1..P1b-20); executing via subagent-driven-development on branch feat/phase-1b"
   - "PR #8 merged 2026-09-12 with 0 approvals (review gate advisory on GitHub Free; SOLO_MODE on). Post-merge review welcome when a second reviewer exists"
