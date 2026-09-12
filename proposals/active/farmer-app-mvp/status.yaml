@@ -67,8 +67,10 @@ phase_plans:
   phase-1c:
     file: phase-1c-plan.md
     source: amendment-03 §5
-    status: done   # tasks 1-7 done; 16 goldens baselined from CI (150bae1); owner S23 checks from Tasks 4-6 (light, dark, daylight, TalkBack) still to run; the formal Phase 1 exit (A6) runs phase-1b's phone checklist on this UI
-    pr: https://github.com/NeamulMorshed/foshol-doctor/pull/20   # draft, stacked on #18 (docs/ux-track)
+    status: done   # tasks 1-7 done; 16 goldens baselined from CI (150bae1); final-review R20 (a superseded spoken line reported as silent) fixed in 4a5a563; owner S23 checks from Tasks 4-6 (light, dark, daylight, TalkBack) still to run; the formal Phase 1 exit (A6) runs phase-1b's phone checklist on this UI
+    pr: https://github.com/NeamulMorshed/foshol-doctor/pull/20   # merged; retargeted to main after PR #18 (docs/ux-track) merged as de7721c
+    merged_on: 2026-09-12
+    merge_commit: c416b75   # a merge commit, not squash, so #18's and #20's commits stay as written; main CI green (run 34695040541)
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
@@ -140,4 +142,4 @@ amendments:
     scope: "Connectivity and location rule (offline-first everywhere; internet and coarse, on-device-only location used only by share-with-neighbour and share-with-field-worker; ADR-0009 unchanged). Calendar option A: Phase 1c design foundations before the Phase 1 exit, Phase 2 weeks 4-7, Phase 3 weeks 8-11, new Phase 3.5 UI/UX weeks 12-14, Phase 4 unchanged (go-live 18 Jan 2027), checkpoint end of week 7. References: raw/fasol-doctor-information-architecture.md, docs/ux/reference/fasol-doctor-prototype.html, docs/ux/reconciliation.md"
     open_for_owner: [O1-brand-spelling, O2-sms-and-dashboard-post-mvp, O3-greeting-copy]
     follow_ups_after_approval: [phase-1c-plan-md, plan-md-section-12-calendar, weekly-rhythm-ux-slot]
-next: "2026-09-12: Task 15 (the last of phase-1b-plan.md's 15 tasks) implemented on branch feat/phase-1b, commit 4bd9849 — the vertical-slice widget test (RED then GREEN locally) and the fd_data end-to-end exit test (compiles, tagged integration, not run live — no backend started for this task) plus CI's e2e job publishing a signed throwaway pack for it. Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23, then the cheapest phone A6 for the formal exit), the exit test's first live run in CI on the phase PR, owner steps A14 (upload key/release environment, pack-signing keys), draft PRs #14 and #15 merging, and the merge of feat/phase-1b itself. See proposals/active/farmer-app-mvp/status.yaml -> phase_plans.phase-1b for the full breakdown."
+next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. Next: phase-2-plan.md (amendment-03 calendar, weeks 4-7), for approval before code. Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
