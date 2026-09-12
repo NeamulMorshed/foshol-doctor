@@ -163,22 +163,16 @@ void main() {
     );
   });
 
-  // Both hand-worked cases above were cross-checked (not just hand-derived)
-  // against PIL and against this exact separable-triangle-filter algorithm
-  // (aa8/_aa_axis in .worktrees/_ml-spike/resize_drift.py), reimplemented
-  // here in Dart, using the mlenv scratch interpreter:
-  //
-  //   import numpy as np
-  //   from resize_drift import aa8
-  //   a1 = (np.arange(6*4*3).reshape(4, 6, 3) * 3 % 256).astype(np.uint8)
-  //   print(list(aa8(a1, 3, 2).flatten()))
-  //   a2 = np.array([[[10,20,30],[200,150,100]],
-  //                  [[0,0,0],[255,255,255]]], dtype=np.uint8)
-  //   print(list(aa8(a2, 3, 3).flatten()))
-  //
-  // aa8 itself was separately measured within 1 pixel level of real PIL
-  // (resize_drift.py's docstring); the two golden-file cases below check
-  // that directly against real PIL output.
+  // The two hand-worked cases above are NOT checked against real PIL. Their
+  // expected values come from evaluating the controller's own `aa8`
+  // reimplementation of this exact separable-triangle-filter algorithm —
+  // `aa8`/`_aa_axis` in `.worktrees/_ml-spike/resize_drift.py`, a throwaway
+  // script that isn't part of this repo — on the same small arrays, using
+  // the mlenv scratch interpreter. `aa8` was separately measured within 1
+  // pixel level of real PIL (resize_drift.py's own docstring), so these two
+  // hand-worked expectations can themselves be off from real PIL by up to
+  // that same 1 level. The two golden-file cases below are the ones
+  // actually checked directly against real PIL output.
 
   test(
     '320x240 formula image resized to 224x224 matches PIL BILINEAR '

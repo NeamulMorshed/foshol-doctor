@@ -89,11 +89,13 @@ in isolation it moves probabilities by at most 0.0056 — consistent with
 `resize_drift.py`'s own measurement. The remaining drift is `package:image`'s
 JPEG decoder disagreeing with PIL's (libjpeg-turbo-backed) one: decoding
 the same fixture JPEG through each gives pixels that differ by up to 100
-(of 255) on some channels, with 58-62% of pixels differing by some nonzero
-amount. That decoder difference alone, run through the *reference* resize
-and model, already reproduces most of the end-to-end gap. This package has
-no pure-Dart JPEG decoder that matches libjpeg-turbo bit-for-bit available
-to it; closing this fully would mean either accepting `package:image`'s
+(of 255) on some channels — 92-94% of pixels differ in at least one
+channel, and 58-62% is the share of differing *bytes* (each channel of
+each pixel counted separately, so this is the per-byte figure, not the
+per-pixel one). That decoder difference alone, run through the *reference*
+resize and model, already reproduces most of the end-to-end gap. This
+package has no pure-Dart JPEG decoder that matches libjpeg-turbo bit-for-bit
+available to it; closing this fully would mean either accepting `package:image`'s
 decoder (as here) or decoding natively (which is what `NativeDownscaler`
 does for a different reason — speed — and would need its own on-device
 measurement, since it can't run on this host).
@@ -122,11 +124,24 @@ Latency (**debug build**, `assembleDevDebug`/Dart JIT, on `fd_lowend_2gb`;
 informational — ADR-0002 S2; the pass/fail signal is still the day-1 phone,
 S23 and the A6):
 
-| measurement | value |
-|---|---|
-| cold — a stopwatch around the first `score()` call, which also lazily opens the runner, synthetic-1.jpg | 181 ms |
-| median of 10 warm scores — the model's own `latencyMs` (downscale + run only; runner already open) | 38 ms |
-| `loadModelPack` over app assets (reads + hashes the 8.45 MB `.tflite`) | 120 ms |
+| measurement | input size | value |
+|---|---|---|
+| cold — a stopwatch around the first `score()` call, which also lazily opens the runner, synthetic-1.jpg | 320x240 | 181 ms |
+| median of 10 warm scores — the model's own `latencyMs` (downscale + run only; runner already open) | 320x240 | 38 ms |
+| `loadModelPack` over app assets (reads + hashes the 8.45 MB `.tflite`) | n/a (model file, not an image) | 120 ms |
+| cold — fresh runner + first score, scored through `NativeDownscaler` | 1600x1200 (generated) | not yet measured — see below |
+| median of 10 warm scores | 1600x1200 (generated) | not yet measured — see below |
+
+`model_litert_test.dart` (final review, item C) now also times a
+production-sized 1600x1200 generated image the same way, through
+`NativeDownscaler`, printed next to the numbers above with its input size
+stated on every line. It wasn't run this session: booting a second,
+`-read-only` `fd_lowend_2gb` instance alongside the one already running
+failed (`ERROR | Another emulator instance is running. Please close it or
+run all emulators with -read-only flag.` — the already-running instance
+wasn't itself started `-read-only`, so a second instance can't attach to
+it), and the already-running instance was left untouched rather than
+force-run through. The next run of this test will produce those numbers.
 
 An informational large-image check (a structured 1600x1200 JPEG, not a real
 photo) found `NativeDownscaler` and `ImageDownscaler` disagreeing by up to

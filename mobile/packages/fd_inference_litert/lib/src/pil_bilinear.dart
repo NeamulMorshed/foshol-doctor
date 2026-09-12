@@ -5,11 +5,14 @@ import 'rgb_image.dart';
 const _channels = 3;
 
 /// PIL-exact `Image.BILINEAR` resize: a separable, antialiasing triangle
-/// filter. Matches `ml/src/fasol_ml/reference.py`'s preprocessing (PIL) to
-/// within 1 pixel level, which keeps end-to-end probabilities within
-/// amendment-05 M8's 0.02 parity bar — plain point-sampled bilinear
-/// (`package:image`'s `Interpolation.linear`) does not antialias on shrink
-/// and was measured off by up to 0.49.
+/// filter. This resize alone matches `ml/src/fasol_ml/reference.py`'s PIL
+/// `Image.BILINEAR` within 1 pixel level (see `test/pil_bilinear_test.dart`)
+/// — plain point-sampled bilinear (`package:image`'s `Interpolation.linear`)
+/// does not antialias on shrink and was measured off by up to 0.49. This
+/// resize is not, by itself, what keeps end-to-end probabilities within
+/// amendment-05 M8's 0.02 parity bar: that also depends on the JPEG
+/// decoder, which this function never touches (see the package README's
+/// "What Step 4 found").
 ///
 /// Per axis: `scale = in / out`, `support = max(scale, 1.0)` (widened on
 /// shrink so every source pixel under an output pixel contributes), sample

@@ -124,9 +124,11 @@ final class RefusedModelPack extends ModelPackResult {
 /// `eval_report.json` says `gated: false` (never `true` in `prod` — that's
 /// how the caller enforces the production gate).
 ///
-/// Checks run cheapest-first: the four small JSON files, then the gate
-/// flag, then the (possibly multi-megabyte) model file's presence and hash,
-/// then the label/content cross-check.
+/// Checks run in a fixed order, not a cheapest-first one: the four small
+/// JSON files' presence, then the gate flag, then the model file's
+/// presence, then its hash, then the content pack's problem IDs against
+/// the model's labels. This order is fixed and tested — every caller and
+/// test can rely on which refusal a given bad pack produces.
 ///
 /// Malformed JSON, or a required field missing (or wrongly typed) in an
 /// otherwise-present file, always throws [FormatException] — never a
