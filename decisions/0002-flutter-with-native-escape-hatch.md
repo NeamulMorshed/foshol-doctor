@@ -25,11 +25,13 @@ The plan's reviewers expect native code to be needed for background sync and not
 
 Filled in by Task 14. Pass criteria are in plan §11 and are measured on the cheapest (2 GB / Android Go) phone.
 
+2026-09-12: none of S1, S4 and S5 are measured on a day-1 phone yet — the owner has deferred every phone check until Phase 1b is complete (task-15-brief.md's phone checklist, `status.yaml` → `phase_plans.phase-1b.phone_checklist`). Task 14 (amendment-02) ran S1 and S5 on the `fd_lowend_2gb` emulator only, as an informational smoke test, not the pass signal this table records:
+
 | Spike | Measured | Pass? | Decision |
 |---|---|---|---|
-| S1 — live capture coaching in Dart | — | — | — |
-| S2 — LiteRT inference on an isolate | — | — | — |
-| S3 — download size, on-disk size, 16 KB alignment | — | — | — |
-| S4 — background sync on a battery-killer OEM | — | — | — |
-| S5 — Bangla rendering and audio auto-play | — | — | — |
-| S6 — follow-up reminders surviving reboot, OEM kill and clock change | — | — | — |
+| S1 — live capture coaching in Dart | emulator only (`fd_lowend_2gb`): 27 analysed fps — informational, not the day-1-phone signal | pending | pending — day-1 phone check deferred by owner |
+| S2 — LiteRT inference on an isolate | not run — needs a stand-in `.tflite` model and 20 test photos (open thread) | pending | pending |
+| S3 — download size, on-disk size, 16 KB alignment | not run on a day-1 phone; CI's `mobile-release` job checks download size and 16 KB alignment on every tagged build (Task 12), which stands in for the build-time half | pending | pending — day-1 phone check deferred by owner |
+| S4 — background sync on a battery-killer OEM | not run — Task 11 built the WorkManager path; emulator-only so far | pending | pending — day-1 phone check deferred by owner |
+| S5 — Bangla rendering and audio auto-play | emulator only (`fd_lowend_2gb`): 182 ms median audio-start latency — informational, not the day-1-phone signal | pending | pending — day-1 phone check deferred by owner |
+| S6 — follow-up reminders surviving reboot, OEM kill and clock change | not run — no day-1 phone yet | pending | pending |

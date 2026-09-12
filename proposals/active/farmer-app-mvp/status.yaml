@@ -34,12 +34,33 @@ phase_plans:
         android_backup: "disabled in farmer_app (Phase 1b Task 6): allowBackup false, fullBackupContent false, and dataExtractionRules excluding every domain for cloud-backup and device-transfer. Auto Backup would restore the drift DB under a new device key (permanent forbidden) and copy farmer data to Google Drive (ADR 0009)"
   phase-1b:
     file: phase-1b-plan.md
-    status: approved   # 15 tasks; executing via subagent-driven-development on branch feat/phase-1b
+    status: tasks_1_15_implemented_pending_phone_and_ci_exit   # all 15 tasks' code, tests and docs done; Phase 1 exit still needs the owner's phone checklist, the exit test's first live CI run, and the branch merge
     written_on: 2026-09-12
     approved_on: 2026-09-12   # owner, in conversation: "approve all decisions, go subagent-driven" — P1b-1..P1b-20 incl. P1b-17 (plan §3 change: pack files in Postgres, not S3)
     scope: "content-pack v1 additions + fasol-content build; treatment templates + 5 frozen payloads; fd_content runtime (Catalogue, AgronomyRules); spoken UI kit + raw-string CI check; fd_platform plugin (Keystore key, sealed secrets, dialer, dev TTS); app shell + flavors; 3-tap first run; guided capture + quality screen; diagnose (placeholder model); result core with action_taken; WorkManager sync + staff enrolment + backlog badge; Sentry + signed AAB release job; backend content module + signed manifest; device pack updates; exit tests"
     phone_checkpoints: [T6 shell, T7 first run, T10 full diagnosis offline, T11 sync]   # owner's Galaxy S23 until A6's phones; formal exit on the cheapest phone
     written_without: "S4 result (emulator-only so far) — WorkManager in Dart chosen (P1b-2), Kotlin worker stays the fallback"
+    task15_exit_tests:   # Task 15, commit 4bd9849 on feat/phase-1b
+      vertical_slice: "mobile/apps/farmer_app/test/p1b_vertical_slice_test.dart — real FasolApp widget, real adapters except camera/photos/voice/dialer/WorkManager/network; first run -> guided capture -> result (spoken lines confirmed in order) -> one step done -> 6 case events + 1 media waiting -> SyncNow against a fake server drains it (pushed 6, uploaded 1, waiting 0). RED then GREEN run locally: `make pack && cd mobile/apps/farmer_app && fvm flutter test test/p1b_vertical_slice_test.dart` — 1 test passes. (RED demonstrated by a deliberate temporary mutation of the waiting() assertion, since every adapter this test needs already existed from Tasks 1-14 and the brief-literal test passed on its true first run; see task-15-report.md.)"
+      end_to_end: "mobile/packages/fd_data/test/p1b_exit_test.dart (@Tags(['integration'])) — offline diagnosis+plan+action -> restart -> real enrolment -> one sync pass against a live backend -> a signed pack 0.2.0 fetched, verified, staged under the 3 MB budget, and made active while the case keeps the pack it opened with. NOT run live: no backend was started for this task (per the controller's ruling). Confirmed compiling clean: `fvm dart analyze` in fd_data, 0 errors (2 pre-existing infos in an untouched file). Excluded from the local suite by `-x integration`; its first live run is CI's `e2e` job on the phase PR."
+      ci: "ci.yml e2e job (commit 4bd9849): now also triggers on a content-only change; a new step builds+signs a throwaway pack 0.2.0 (fasol-content build/keygen/sign, key discarded with the runner) before the backend starts, a new step publishes it (fasol-publish-pack) after the enrolment code is issued, and the Dart step (renamed 'Phase 0, 1a and 1b exit tests') now also runs p1b_exit_test.dart via the existing `dart test -t integration`. mobile-release (Task 12) untouched. actionlint clean (pre-existing SC2012 info on the unrelated brief-literal zipalign line, same as BASE). NOT yet run for real — first live run is on the phase PR."
+    phone_checklist:   # Step 5 — Bangla, network off unless noted. Owner has deferred every phone check until the phase is complete; nothing below has been attempted. S23 first; the cheapest phone (A6) run is the formal Phase 1 exit (plan §12).
+      - {item: "fresh install: three taps and under 90 s to the camera (flows §2)", status: pending}
+      - {item: "aeroplane mode: five photos walk the demo script, each answer spoken in full; ask-a-person dials the call centre offline", status: pending}
+      - {item: "every screen speaks on entry; repeat works; TTS voice uninstalled shows the sound-not-available marker", status: pending}
+      - {item: "kill the app on the result screen, reopen: opens on Home, case is on disk", status: pending}
+      - {item: "storage nearly full: warning before the camera, clear-sent-photos frees space (hard to stage on the S23; required on the cheapest phone)", status: pending}
+      - {item: "network back: backlog badge clears within 30 min; backend has every event and the photo", status: pending}
+      - {item: "swipe the app away with a backlog, bring the network back: it drains unopened", status: pending}
+      - {item: "a published pack 0.2.0 shows its new tip after a restart", status: pending}
+      - {item: "note photo-to-answer time and cold-start time", status: pending}
+      - {item: "Friday demo on the phone, network off", status: pending}
+    open_items:
+      - "the phone checklist above: the S23 now, and the cheapest phone (A6) for the formal Phase 1 exit — owner-run, deferred until the phase is complete"
+      - "p1b_exit_test.dart's first live run: CI's e2e job on the phase PR (not run yet — no backend was started for Task 15)"
+      - "owner steps A14: the Play upload key + release environment (Task 12), and the pack-signing keys (Task 13) — needed before mobile-release and a real e2e run can use non-throwaway keys"
+      - "draft PR #14 (server outbox dead-letter, branch feat/outbox-dead-letter) and draft PR #15 (retryable profile_claimed, branch feat/profile-claimed) both merge after feat/phase-1b, per the owner's decision recorded below in phase-1a.final_review_findings.owner_decisions"
+      - "the merge of feat/phase-1b into main itself"
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
@@ -103,4 +124,4 @@ amendments:
     status: approved
     approved_on: 2026-09-11            # owner, in conversation: "approved"
     scope: "Task 14 only. S1/S2/S5 may be developed on an Android Studio emulator; every Pass: threshold still requires the real day-1 phones. S3/S4/S6 unaffected."
-next: "phase-1b-plan.md approved 2026-09-12 (all decisions P1b-1..P1b-20) — executing Tasks 1-15 via subagent-driven-development on branch feat/phase-1b. PRs #1-#10 merged to main (PR #8 on 2026-09-12, 1958d88). T13 deferred: org github.com/foshol-doctor exists on Free plan, owner upgrading to Team when ready, then T13 resumes at Step 2. T14 in progress on branch spike/phase-0: S1 and S5 pass functionally on the emulator; S2 blocked on a missing .tflite model + test photos; S3/S4/S6 need the real day-1 phones. T5, T8, T10 follow the amended layout (notes at the top of each task in phase-0-plan.md)"
+next: "2026-09-12: Task 15 (the last of phase-1b-plan.md's 15 tasks) implemented on branch feat/phase-1b, commit 4bd9849 — the vertical-slice widget test (RED then GREEN locally) and the fd_data end-to-end exit test (compiles, tagged integration, not run live — no backend started for this task) plus CI's e2e job publishing a signed throwaway pack for it. Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23, then the cheapest phone A6 for the formal exit), the exit test's first live run in CI on the phase PR, owner steps A14 (upload key/release environment, pack-signing keys), draft PRs #14 and #15 merging, and the merge of feat/phase-1b itself. See proposals/active/farmer-app-mvp/status.yaml -> phase_plans.phase-1b for the full breakdown."
