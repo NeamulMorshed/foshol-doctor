@@ -29,32 +29,42 @@ Uint8List _utf8Json(Object? value) =>
     Uint8List.fromList(utf8.encode(jsonEncode(value)));
 
 // Builds a valid in-memory pack, keyed by file name, and returns a `read`
-// callback over it. `overrides` replaces individual file contents (or
-// removes them, when mapped to null) to construct each failure case.
+// callback over it. `lock`/`evalReport`/`calibration` replace those files'
+// whole JSON object (to build malformed-field cases); `overrides` replaces
+// individual file contents wholesale (or removes them, when mapped to
+// null) to construct each failure case.
 Future<Uint8List?> Function(String) _pack({
   List<String> labels = _labels,
   bool gated = true,
+  Map<String, Object?>? lock,
+  Map<String, Object?>? evalReport,
+  Map<String, Object?>? calibration,
   Map<String, Uint8List?> overrides = const {},
 }) {
   final modelBytes = Uint8List.fromList([1, 2, 3, 4, 5]);
   final files = <String, Uint8List?>{
     'labels.json': _utf8Json(labels),
-    'calibration.json': _utf8Json({
-      'temperature': 1.0,
-      'default_floor': 0.6,
-      'bands': {'very_sure': 0.85, 'fairly_sure': 0.65},
-      'class_floors': <String, Object?>{},
-      'out_of_scope_id': 'not_rice_leaf',
-    }),
-    'eval_report.json': _utf8Json({
-      'model_version': 'rice-v0.1.0',
-      'gated': gated,
-    }),
-    'model.lock': _utf8Json({
-      'file': 'model.tflite',
-      'sha256': '${sha256.convert(modelBytes)}',
-      'size': modelBytes.length,
-    }),
+    'calibration.json': _utf8Json(
+      calibration ??
+          {
+            'temperature': 1.0,
+            'default_floor': 0.6,
+            'bands': {'very_sure': 0.85, 'fairly_sure': 0.65},
+            'class_floors': <String, Object?>{},
+            'out_of_scope_id': 'not_rice_leaf',
+          },
+    ),
+    'eval_report.json': _utf8Json(
+      evalReport ?? {'model_version': 'rice-v0.1.0', 'gated': gated},
+    ),
+    'model.lock': _utf8Json(
+      lock ??
+          {
+            'file': 'model.tflite',
+            'sha256': '${sha256.convert(modelBytes)}',
+            'size': modelBytes.length,
+          },
+    ),
     'model.tflite': modelBytes,
     ...overrides,
   };
@@ -111,6 +121,57 @@ void main() {
           (r) => r.reason,
           'reason',
           const MissingFile('model.lock'),
+        ),
+      );
+    });
+
+    test('a missing eval_report.json gives MissingFile', () async {
+      final result = await loadModelPack(
+        read: _pack(overrides: {'eval_report.json': null}),
+        contentProblemIds: _contentProblemIds,
+        allowUngated: false,
+      );
+
+      expect(
+        result,
+        isA<RefusedModelPack>().having(
+          (r) => r.reason,
+          'reason',
+          const MissingFile('eval_report.json'),
+        ),
+      );
+    });
+
+    test('a missing labels.json gives MissingFile', () async {
+      final result = await loadModelPack(
+        read: _pack(overrides: {'labels.json': null}),
+        contentProblemIds: _contentProblemIds,
+        allowUngated: false,
+      );
+
+      expect(
+        result,
+        isA<RefusedModelPack>().having(
+          (r) => r.reason,
+          'reason',
+          const MissingFile('labels.json'),
+        ),
+      );
+    });
+
+    test('a missing calibration.json gives MissingFile', () async {
+      final result = await loadModelPack(
+        read: _pack(overrides: {'calibration.json': null}),
+        contentProblemIds: _contentProblemIds,
+        allowUngated: false,
+      );
+
+      expect(
+        result,
+        isA<RefusedModelPack>().having(
+          (r) => r.reason,
+          'reason',
+          const MissingFile('calibration.json'),
         ),
       );
     });
@@ -202,6 +263,106 @@ void main() {
         ),
         throwsA(isA<FormatException>()),
       );
+    });
+
+    test('a calibration.json missing "bands" throws FormatException', () async {
+      final read = _pack(
+        calibration: {
+          'temperature': 1.0,
+          'default_floor': 0.6,
+          'class_floors': <String, Object?>{},
+          'out_of_scope_id': 'not_rice_leaf',
+        },
+      );
+
+      expect(
+        () => loadModelPack(
+          read: read,
+          contentProblemIds: _contentProblemIds,
+          allowUngated: false,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('a calibration.json with a non-numeric temperature throws '
+        'FormatException', () async {
+      final read = _pack(
+        calibration: {
+          'temperature': 'hot',
+          'default_floor': 0.6,
+          'bands': {'very_sure': 0.85, 'fairly_sure': 0.65},
+        },
+      );
+
+      expect(
+        () => loadModelPack(
+          read: read,
+          contentProblemIds: _contentProblemIds,
+          allowUngated: false,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    // Each required field is validated right after decoding, before any
+    // refusal is decided — so a pack defect reads the same regardless of
+    // whether model.tflite happens to be present on this device (fix
+    // round 1, finding 2).
+    group('required fields are validated before any refusal, even when '
+        'model.tflite is absent', () {
+      void expectFormatException(Future<Uint8List?> Function(String) read) {
+        expect(
+          () => loadModelPack(
+            read: read,
+            contentProblemIds: _contentProblemIds,
+            allowUngated: false,
+          ),
+          throwsA(isA<FormatException>()),
+        );
+      }
+
+      test('model.lock missing "file"', () {
+        expectFormatException(
+          _pack(
+            lock: {'sha256': 'deadbeef', 'size': 5},
+            overrides: {'model.tflite': null},
+          ),
+        );
+      });
+
+      test('model.lock missing "sha256"', () {
+        expectFormatException(
+          _pack(
+            lock: {'file': 'model.tflite', 'size': 5},
+            overrides: {'model.tflite': null},
+          ),
+        );
+      });
+
+      test('model.lock missing "size"', () {
+        expectFormatException(
+          _pack(
+            lock: {'file': 'model.tflite', 'sha256': 'deadbeef'},
+            overrides: {'model.tflite': null},
+          ),
+        );
+      });
+
+      test('eval_report.json missing "model_version"', () {
+        expectFormatException(
+          _pack(evalReport: {'gated': true}, overrides: {'model.tflite': null}),
+        );
+      });
+
+      test('eval_report.json missing "gated"', () {
+        expectFormatException(
+          _pack(
+            evalReport: {'model_version': 'rice-v0.1.0'},
+            overrides: {'model.tflite': null},
+          ),
+        );
+      });
     });
   });
 

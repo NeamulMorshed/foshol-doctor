@@ -128,11 +128,16 @@ final class RefusedModelPack extends ModelPackResult {
 /// flag, then the (possibly multi-megabyte) model file's presence and hash,
 /// then the label/content cross-check.
 ///
-/// Malformed JSON, or a required field missing from an otherwise-present
-/// file, throws [FormatException] rather than returning a refusal — that's
-/// a build defect (a bad pack was shipped), not a device state this
-/// function is designed to handle. Task 4's bootstrap catches such
-/// exceptions and falls back to the placeholder model.
+/// Malformed JSON, or a required field missing (or wrongly typed) in an
+/// otherwise-present file, always throws [FormatException] — never a
+/// refusal — regardless of which field or file it is, and regardless of
+/// whether the model file itself happens to be present on this device.
+/// That's a build defect (a bad pack was shipped), not a device state this
+/// function is designed to handle: every required field is validated right
+/// after its file is decoded, before any refusal (`Ungated`, `MissingFile`
+/// for the model file, `HashMismatch`) is decided, so the same defect
+/// reads the same way everywhere. Task 4's bootstrap catches
+/// [FormatException] and falls back to the placeholder model.
 Future<ModelPackResult> loadModelPack({
   required Future<Uint8List?> Function(String name) read,
   required Set<String> contentProblemIds,
@@ -161,34 +166,42 @@ Future<ModelPackResult> loadModelPack({
   final lock = _decodeObject(lockBytes, 'model.lock');
   final evalReport = _decodeObject(evalBytes, 'eval_report.json');
   final labels = _decodeLabels(labelsBytes);
-  final calibration = Calibration.fromJson(
-    _decodeObject(calibrationBytes, 'calibration.json'),
-  );
+  final calibration = _decodeCalibration(calibrationBytes);
+
+  // Every required field, from every file, is validated now — before any
+  // refusal is decided — so a pack defect never depends on device state
+  // (fix round 1, finding 2).
+  final modelFileName = lock['file'];
+  if (modelFileName is! String) {
+    throw const FormatException('model.lock: "file" must be a string');
+  }
+  final expectedSha256 = lock['sha256'];
+  if (expectedSha256 is! String) {
+    throw const FormatException('model.lock: "sha256" must be a string');
+  }
+  final expectedSize = lock['size'];
+  if (expectedSize is! int) {
+    throw const FormatException('model.lock: "size" must be an int');
+  }
 
   final gated = evalReport['gated'];
   if (gated is! bool) {
     throw const FormatException('eval_report.json: "gated" must be a bool');
   }
-  if (!gated && !allowUngated) {
-    return const RefusedModelPack(Ungated());
+  final modelVersion = evalReport['model_version'];
+  if (modelVersion is! String) {
+    throw const FormatException(
+      'eval_report.json: "model_version" must be a string',
+    );
   }
 
-  final modelFileName = lock['file'];
-  if (modelFileName is! String) {
-    throw const FormatException('model.lock: "file" must be a string');
+  if (!gated && !allowUngated) {
+    return const RefusedModelPack(Ungated());
   }
 
   final modelBytes = await read(modelFileName);
   if (modelBytes == null) {
     return RefusedModelPack(MissingFile(modelFileName));
-  }
-
-  final expectedSha256 = lock['sha256'];
-  final expectedSize = lock['size'];
-  if (expectedSha256 is! String || expectedSize is! int) {
-    throw const FormatException(
-      'model.lock: "sha256" and "size" must be a string and an int',
-    );
   }
 
   final actualSha256 = '${sha256.convert(modelBytes)}';
@@ -200,13 +213,6 @@ Future<ModelPackResult> loadModelPack({
   final missingProblems = contentProblemIds.difference(labelSet);
   if (missingProblems.isNotEmpty) {
     return RefusedModelPack(LabelsMissingProblems(missingProblems));
-  }
-
-  final modelVersion = evalReport['model_version'];
-  if (modelVersion is! String) {
-    throw const FormatException(
-      'eval_report.json: "model_version" must be a string',
-    );
   }
 
   return LoadedModelPack(
@@ -229,6 +235,22 @@ Map<String, Object?> _decodeObject(Uint8List bytes, String fileName) {
     throw FormatException('$fileName: expected a JSON object');
   }
   return Map<String, Object?>.from(decoded);
+}
+
+// Calibration.fromJson (fd_domain) uses `!` and `as num`/`as Map`, which
+// throw TypeError on a missing or wrongly-typed field, and ArgumentError on
+// a bad value (e.g. a non-positive temperature). Both are build defects
+// here too — this call site is where that conversion to FormatException
+// belongs, since fd_domain's own contract isn't specific to model packs.
+Calibration _decodeCalibration(Uint8List bytes) {
+  final json = _decodeObject(bytes, 'calibration.json');
+  try {
+    return Calibration.fromJson(json);
+  } on TypeError catch (error) {
+    throw FormatException('calibration.json: $error');
+  } on ArgumentError catch (error) {
+    throw FormatException('calibration.json: $error');
+  }
 }
 
 List<String> _decodeLabels(Uint8List bytes) {
