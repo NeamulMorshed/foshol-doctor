@@ -60,4 +60,20 @@ void main() {
       expect(a.descriptionKey, isNull);
     },
   );
+
+  // PackCopy.problemIds (Task 4 controller ruling 1): the set of problem IDs
+  // the content pack has material for, so bootstrap can pass it to the model
+  // pack loader's contentProblemIds cross-check.
+  test('problemIds returns every problem key in the pack', () {
+    final copy = copyWith({
+      'bacterial_leaf_blight': problem('bacterial_leaf_blight', 0),
+      'brown_spot': problem('brown_spot', 0),
+    });
+
+    expect(copy.problemIds, {'bacterial_leaf_blight', 'brown_spot'});
+  });
+
+  test('a pack with no problems has an empty problemIds', () {
+    expect(copyWith({}).problemIds, isEmpty);
+  });
 }

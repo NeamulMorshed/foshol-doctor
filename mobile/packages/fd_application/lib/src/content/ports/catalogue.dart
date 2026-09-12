@@ -124,6 +124,10 @@ final class PackCopy {
           if (i < list.length) list[i],
     ]);
   }
+
+  // Every problem ID this pack has content for (Task 4 controller ruling 1):
+  // the model must have a label for each of these, or its pack is refused.
+  Set<String> get problemIds => _problems.keys.toSet();
 }
 
 abstract interface class Catalogue {
