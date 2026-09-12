@@ -78,4 +78,102 @@ void main() {
       expect(codec.decode(event(payload.type, payload.toJson())), payload);
     }
   });
+
+  final scores = ModelScores(
+    modelVersion: 'placeholder-0.1.0',
+    scores: {'bacterial_leaf_blight': 0.6, 'brown_spot': 0.4},
+  );
+
+  test(
+    'evidence_added leaves out scores and a full weight, so old hashes hold',
+    () {
+      const plain = EvidenceAdded(evidenceType: EvidenceType.leafCloseup);
+      expect(plain.toJson(), {'evidence_type': 'leaf_closeup'});
+      expect(plain.scored, isNull);
+
+      final scored = EvidenceAdded(
+        evidenceType: EvidenceType.lesionMargin,
+        modelScores: scores,
+        qualityWeight: 0.5,
+      );
+      expect(
+        codec.decode(event(CaseEventType.evidenceAdded, scored.toJson())),
+        scored,
+      );
+      expect(scored.scored!.qualityWeight, 0.5);
+      expect(scored.scored!.scores, scores);
+    },
+  );
+
+  test('a quality weight outside (0, 1] is a format error', () {
+    expect(
+      () => codec.decode(
+        event(CaseEventType.evidenceAdded, {
+          'evidence_type': 'leaf_closeup',
+          'quality_weight': 0,
+        }),
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('each Phase 2b payload survives a round trip', () {
+    final payloads = <CasePayload>[
+      const EvidenceSkipped(evidenceType: EvidenceType.lesionMargin),
+      IncidenceRecorded(Incidence(checked: 4, affected: 3)),
+      const IncidenceRecorded(Incidence.skipped()),
+      const ContextAnswered.part('leaf'),
+      const ContextAnswered.symptom(ContextAnswered.noSymptom),
+      const ContextAnswered.question('spread_fast', answer: false),
+      const DisputeRaised(problemId: 'brown_spot', band: ConfidenceBand.unsure),
+      FollowUpScheduled(
+        treatmentId: 'blb_standard',
+        dueOn: DateTime.utc(2026, 10, 8),
+      ),
+      const OutcomeRecorded(
+        outcome: Outcome.noChange,
+        treatmentId: 'blb_standard',
+      ),
+      const CaseOpened(
+        cropId: 'rice',
+        unionId: 'u1',
+        followsCaseId: CaseId('01920000-0000-7000-8000-0000000000c2'),
+      ),
+    ];
+    for (final payload in payloads) {
+      expect(
+        codec.decode(event(payload.type, payload.toJson())),
+        payload,
+        reason: '$payload',
+      );
+    }
+  });
+
+  test('a malformed incidence or context answer is a format error', () {
+    for (final (type, payload) in [
+      (
+        CaseEventType.incidenceRecorded,
+        {'skipped': false, 'plants_checked': 3, 'plants_affected': 4},
+      ),
+      (CaseEventType.incidenceRecorded, {'skipped': 'no'}),
+      (
+        CaseEventType.contextAnswered,
+        {'kind': 'question', 'id': 'spread_fast'},
+      ),
+      (
+        CaseEventType.contextAnswered,
+        {'kind': 'part', 'id': 'leaf', 'answer': true},
+      ),
+      (
+        CaseEventType.outcomeRecorded,
+        {'outcome': 'better', 'treatment_id': 'blb_standard'},
+      ),
+    ]) {
+      expect(
+        () => codec.decode(event(type, payload)),
+        throwsFormatException,
+        reason: '$payload',
+      );
+    }
+  });
 }

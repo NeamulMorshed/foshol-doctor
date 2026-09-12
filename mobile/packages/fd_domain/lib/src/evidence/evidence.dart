@@ -1,3 +1,5 @@
+import '../list_equality.dart';
+
 enum EvidenceType {
   leafCloseup('leaf_closeup'),
   lesionMargin('lesion_margin'),
@@ -56,10 +58,45 @@ final class ModelScores {
     ],
   );
 
+  // The evidence_added payload's model_scores (phase-2b decision P2b-2).
+  factory ModelScores.fromPayload(Map<String, Object?> json) =>
+      ModelScores.fromJson(
+        json,
+        modelVersion: switch (json['model_version']) {
+          final String version => version,
+          _ => throw const FormatException(
+            'model_scores.model_version must be a string',
+          ),
+        },
+      );
+
   final String modelVersion;
   final Map<String, double> scores;
   final List<String> observedSigns;
   final int latencyMs;
+
+  Map<String, Object?> toJson() => {
+    'model_version': modelVersion,
+    'scores': scores,
+    'observed_signs': observedSigns,
+  };
+
+  // latencyMs is a measurement, not part of the scores.
+  @override
+  bool operator ==(Object other) =>
+      other is ModelScores &&
+      other.modelVersion == modelVersion &&
+      mapEquals(other.scores, scores) &&
+      listEquals(other.observedSigns, observedSigns);
+
+  @override
+  int get hashCode => Object.hash(
+    modelVersion,
+    Object.hashAllUnordered([
+      for (final e in scores.entries) Object.hash(e.key, e.value),
+    ]),
+    Object.hashAll(observedSigns),
+  );
 }
 
 final class ScoredEvidence {

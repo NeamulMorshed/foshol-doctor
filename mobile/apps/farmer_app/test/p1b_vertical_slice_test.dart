@@ -246,10 +246,11 @@ void main() {
           CaseEventType.inferenceRecorded,
           CaseEventType.diagnosisPresented,
           CaseEventType.treatmentIssued,
+          CaseEventType.followUpScheduled,
           CaseEventType.actionTaken,
         ],
       );
-      expect(await store.waiting(), 7);
+      expect(await store.waiting(), 8);
       expect(trigger.calls, greaterThanOrEqualTo(1));
 
       // The network returns: one pass drains it.
@@ -259,7 +260,7 @@ void main() {
         upload: UploadPendingMedia(queue: store, gateway: server),
         pull: ApplyPulledEvents(gateway: server, store: store),
       )();
-      expect((report.complete, report.pushed, report.uploaded), (true, 6, 1));
+      expect((report.complete, report.pushed, report.uploaded), (true, 7, 1));
       expect(await store.waiting(), 0);
     },
   );

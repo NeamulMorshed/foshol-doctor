@@ -79,6 +79,7 @@ void main() {
         CaseEventType.caseOpened,
         CaseEventType.diagnosisPresented,
         CaseEventType.treatmentIssued,
+        CaseEventType.followUpScheduled,
       ],
     );
   });

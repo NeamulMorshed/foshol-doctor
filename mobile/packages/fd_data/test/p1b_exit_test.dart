@@ -124,7 +124,7 @@ void main() {
       db = FasolDatabase.file(dbFile);
       store = DriftCaseEventStore(db);
       addTearDown(db.close);
-      expect(await store.waiting(), 7);
+      expect(await store.waiting(), 8);
 
       // 3. Enrol, then one sync pass.
       final raw = http.Client();
@@ -167,7 +167,7 @@ void main() {
         ),
       )();
       expect(report.complete, isTrue, reason: report.unavailable);
-      expect((report.pushed, report.uploaded), (6, 1));
+      expect((report.pushed, report.uploaded), (7, 1));
       expect(await store.waiting(), 0);
 
       // 4. The signed pack 0.2.0 that CI published reaches the device.

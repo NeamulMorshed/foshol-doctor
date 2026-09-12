@@ -36,6 +36,7 @@ final class PresentResult {
       command: PresentDiagnosis(
         problemId: result.abstain ? null : result.top.problemId,
         band: result.band,
+        presentedAt: cases.clock.now(),
       ),
     );
     final state = CaseDecider.replay([

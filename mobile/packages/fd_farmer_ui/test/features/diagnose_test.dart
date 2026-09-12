@@ -27,6 +27,7 @@ void main() {
         // The result screen presents the diagnosis on entry (Task 10).
         CaseEventType.diagnosisPresented,
         CaseEventType.treatmentIssued,
+        CaseEventType.followUpScheduled,
       ],
     );
   });

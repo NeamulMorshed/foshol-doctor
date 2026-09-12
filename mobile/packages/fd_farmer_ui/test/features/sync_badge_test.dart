@@ -40,8 +40,8 @@ void main() {
       await tester.pump(const Duration(seconds: 16));
       await tester.pumpAndSettle();
 
-      // Five events (opened, evidence, inference, presented, treatment) and one photo.
-      expect(find.text('৬'), findsOneWidget);
+      // Six events (opened, evidence, inference, presented, treatment, follow-up) and one photo.
+      expect(find.text('৭'), findsOneWidget);
     },
   );
 }
