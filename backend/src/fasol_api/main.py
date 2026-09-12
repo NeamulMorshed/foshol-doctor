@@ -11,6 +11,9 @@ from fasol_api.cases.application.pull_events import PullEvents
 from fasol_api.cases.infrastructure.unit_of_work import SqlUnitOfWork
 from fasol_api.consent.application.record_consent_event import RecordConsentEvent
 from fasol_api.consent.infrastructure.unit_of_work import SqlConsentUnitOfWork
+from fasol_api.content.api.router import router as content_router
+from fasol_api.content.repository import SqlContentRepository
+from fasol_api.content.service import ContentService, load_public_key
 from fasol_api.identity.api.device_router import router as device_router
 from fasol_api.identity.application.authenticate_device import AuthenticateDevice
 from fasol_api.identity.application.enrol_device import EnrolDevice
@@ -99,10 +102,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         authenticate=app.state.authenticate_device,
         repository=SqlMediaRepository(session_factory),
     )
+    app.state.content = ContentService(
+        repository=SqlContentRepository(session_factory),
+        public_key=load_public_key(settings.pack_signing_public_key),
+    )
 
     app.include_router(sync_router)
     app.include_router(device_router)
     app.include_router(media_hooks_router)
+    app.include_router(content_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

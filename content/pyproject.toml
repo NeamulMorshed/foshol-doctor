@@ -5,6 +5,7 @@ description = "Fasol Doctor content-pack tooling. Phase 0 validates packs; build
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "cryptography==50.0.1",
     "jsonschema>=4.26.0",
     "pyyaml>=6.0.3",
 ]

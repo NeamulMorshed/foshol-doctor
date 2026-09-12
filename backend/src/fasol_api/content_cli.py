@@ -1,0 +1,44 @@
+import argparse
+import asyncio
+import json
+from pathlib import Path
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+from fasol_api.content.repository import Release, SqlContentRepository
+from fasol_api.content.service import ContentService, load_public_key
+from fasol_api.shared.domain.ids import OrganizationId
+from fasol_api.shared.infrastructure.settings import get_settings
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="fasol-publish-pack",
+        description="Publish a built, signed content pack (plan §4.4; phase-1b Task 13).",
+    )
+    parser.add_argument("built_dir", type=Path)
+    parser.add_argument("--organization-id", type=UUID, required=True)
+    args = parser.parse_args(argv)
+    release = asyncio.run(_publish(OrganizationId(args.organization_id), args.built_dir))
+    print(release.content_version)
+
+
+async def _publish(organization_id: OrganizationId, built: Path) -> Release:
+    settings = get_settings()
+    # The owner role publishes; the API's role can only read content (migration 0008).
+    engine = create_async_engine(settings.migration_database_url)
+    try:
+        service = ContentService(
+            repository=SqlContentRepository(async_sessionmaker(engine, expire_on_commit=False)),
+            public_key=load_public_key(settings.pack_signing_public_key),
+        )
+        manifest = (built / "manifest.json").read_bytes()
+        files = {
+            entry["path"]: (built / entry["path"]).read_bytes()
+            for entry in json.loads(manifest)["files"]
+        }
+        signature = (built / "manifest.sig").read_text().strip()
+        return await service.publish(organization_id, manifest, signature, files)
+    finally:
+        await engine.dispose()

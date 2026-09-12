@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # tusd calls the media hooks with this in the query string (infra/docker-compose.yml).
     tusd_hook_token: str = "local-hook-token"  # noqa: S105 -- fixed local-only sentinel, not a secret
     sentry_dsn: str | None = None
+    # Base64 raw Ed25519 public key that signs content packs (phase-1b Task 13). Unset: the
+    # manifest still serves, but nothing can be published.
+    pack_signing_public_key: str | None = None
 
 
 @lru_cache
