@@ -733,7 +733,7 @@ Each phase gets its own `phase-N-plan.md` (bite-sized TDD tasks), written at the
 
 *Exit:* a device sends a case to the local backend and gets a placeholder result through the contract; the spike decisions are recorded.
 
-**Phase 1 — Offline vertical slice (weeks 3–6; code done early, then Phase 1c and the formal exit by the end of week 3, amendment-03).**
+**Phase 1 — Offline vertical slice (code done before week 1; Phase 1c and the formal exit on the cheapest phone by the end of week 3, amendment-03).**
 - `fd_data` first: event store, outbox + dead-letter, sync, enrolment, tus client.
 - `fd_content` runtime: install/verify, `Catalogue`, `SpokenText`, `SpokenScreen`.
 - **Home shell + bottom nav.**
@@ -747,7 +747,7 @@ Each phase gets its own `phase-N-plan.md` (bite-sized TDD tasks), written at the
 
 *Exit:* a full diagnosis works in aeroplane mode on the cheapest phone and syncs when the network returns.
 
-**Phase 2 — Honesty layer, human backstop, outcome loop (weeks 4–7, amendment-03; split into 2a, 2b and 2c by amendment-04, and 2a, the Gallery, runs in weeks 1–3). All three must-survive features land here.**
+**Phase 2 — Honesty layer, human backstop, outcome loop (weeks 4–7, amendment-03; split into 2a, 2b and 2c by amendment-04, and 2a, the Gallery, was built before week 1, on Phase 1's lead). All three must-survive features land here.**
 - *Diagnosis:* evidence loop; incidence; abstention and out-of-scope screens (second out-of-scope → human); describe path (rule scorer, capped band); "this isn't right" dispute.
 - *Human backstop:* voice note; escalation ladder + directory (hours, closed-office rule, directions, last-verified, report wrong number) + offline dial; My escalated cases.
 - *Outcome loop:* **follow-up + outcome** (S6 design; "worse" → immediate top-priority escalation).

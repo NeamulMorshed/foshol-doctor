@@ -74,11 +74,16 @@ phase_plans:
   phase-2a:
     file: phase-2a-plan.md
     source: amendment-04 (the Gallery tab replaces Khata in slot 2; the owner's requirement of 2026-09-12)
-    status: done   # tasks 1-6; 6 goldens baselined from CI; phone check in Task 5's report. Next: phase-2b-plan.md (honesty layer and outcome loop on the phone)
+    status: code_complete   # tasks 1-6 done and reviewed on feat/phase-2a (PR #23, stacked on PR #22); CI green (run 34705359788). Still open: the owner's S23 check of the Gallery (exit checklist), then merging #22 and #23. Next after that: phase-2b-plan.md
     written_on: 2026-09-12
     approved_on: 2026-09-12   # owner, in conversation: approved the review plan (docs fixes F1-F11, P2a-12, P2a-13)
     open_items:
       - "F5, known limit: the phone reuses pack files only from installed updates, never from the baseline in app assets, so the first update downloads every photo again. 9 placeholders fit the 3 MB budget (PRD §19); before the A2 photos land, reuse baseline files or split photo updates"
+      - "Before the first app release that can meet a photo pack: a pre-2a app rejects images/ manifest paths and reports 'the manifest signature does not verify' before it reaches the min_app_version check. Bump AppConfig.appVersion, make fasol-content validate require min_app_version >= that version when any problem lists gallery_keys, and record the rule in ADR-0006 (final review, Important 2)"
+      - "Before the A2 photos: size and dimension checks for real source: photo images (--image-dir); one large photo would break the 3 MB update budget"
+      - "Release builds (the staging flavor) carry the CC BY placeholder photos with no on-screen credits: keep internal-track testers inside the team, or replace the photos first"
+      - "Hardening (only signing-key holders could exploit it): BuiltPack should check that a photo file matches ^images/[0-9a-f]{64}\\.jpg$, and the phone and backend manifest parsers should check that a path's hash equals its sha256"
+      - "Follow-ups: the unknown-disease fallback speaks ui.gallery.empty (it needs its own copy key); the Gallery order follows pack.json's problem map (sorted by id), not problem_ids (P2a-9's wording); the e2e test doesn't check that an update's photos exist on disk"
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
@@ -157,4 +162,4 @@ amendments:
     approved_on: 2026-09-12            # owner, in conversation, together with phase-2a-plan.md and the review's fixes (F1 and F6 touch this document)
     scope: "Slot 2 becomes the Gallery of pack disease photos (Previous/Next, mark matches, 3 marks enable View Disease, most marks wins, a tie asks); a disease details page with the call-centre number directly below the description and free steps only; Khata moves under Me (Phase 3); phone-gallery picking withdrawn; development photos are CC BY web placeholders that prod refuses. Owner's requirement and answers, 2026-09-12"
     decisions: [G1-gallery-in-slot-2, G2-photos-are-pack-content, G3-three-marks-most-wins-tie-asks, G4-not-a-diagnosis, G5-free-steps-and-call-centre, G6-no-phone-gallery, G7-web-placeholder-photos]
-next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. 2026-09-12: amendment-04 and phase-2a-plan.md approved, with review fixes F1-F11. Next: execute Phase 2a (6 tasks) on feat/phase-2a at the owner's go; then phase-2b-plan.md and phase-2c-plan.md (P2a-1). Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
+next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. 2026-09-12: Phase 2a code complete on feat/phase-2a (PR #23, stacked on PR #22), CI green; still open: the owner's S23 check of the Gallery, then merging #22 and #23. Next: phase-2b-plan.md, then phase-2c-plan.md (P2a-1). Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
