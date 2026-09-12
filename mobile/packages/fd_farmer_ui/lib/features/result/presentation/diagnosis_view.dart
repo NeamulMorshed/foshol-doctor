@@ -250,23 +250,23 @@ class _StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = FasolColors.of(context);
+    // A gated purchase step waits for the field worker's confirmation (Phase 2).
+    final doneControl = step.requiresWorkerConfirmation
+        ? null
+        : done
+        ? Icon(
+            Icons.check_circle,
+            key: Key('done-mark-${step.key}'),
+            color: c.accent,
+            size: 32,
+          )
+        : OutlinedButton(
+            key: Key('done-${step.key}'),
+            onPressed: onDone,
+            child: const SpokenText(UiKeys.resultStepDone),
+          );
     return NumberedStep(
       number: number,
-      // A gated purchase step waits for the field worker's confirmation (Phase 2).
-      trailing: step.requiresWorkerConfirmation
-          ? null
-          : done
-          ? Icon(
-              Icons.check_circle,
-              key: Key('done-mark-${step.key}'),
-              color: c.accent,
-              size: 32,
-            )
-          : OutlinedButton(
-              key: Key('done-${step.key}'),
-              onPressed: onDone,
-              child: const SpokenText(UiKeys.resultStepDone),
-            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,6 +280,16 @@ class _StepRow extends StatelessWidget {
               ).textTheme.bodyLarge?.copyWith(color: c.warnText),
               speakOnTap: true,
             ),
+          // Under the step text, not beside it: a beside placement let a long
+          // "done" label squeeze the step's Expanded text down to one glyph per
+          // line on a narrow phone (ruling R15).
+          if (doneControl != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: doneControl,
+            ),
+          ],
         ],
       ),
     );

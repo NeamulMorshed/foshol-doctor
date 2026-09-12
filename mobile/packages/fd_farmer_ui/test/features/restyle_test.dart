@@ -175,4 +175,22 @@ void main() {
 
     expect(titled(UiKeys.resultAlsoMaybe), findsOneWidget);
   });
+
+  testWidgets(
+    'a treatment step\'s "done" control sits under the step text, not '
+    'beside it, so a long label never squeezes the step onto one glyph per '
+    'line (ruling R15)',
+    (tester) async {
+      await result(tester);
+
+      final stepBottom = tester
+          .getBottomLeft(find.text(bn('treatment.blb.step.drain')))
+          .dy;
+      final doneTop = tester
+          .getTopLeft(find.byKey(const Key('done-treatment.blb.step.drain')))
+          .dy;
+
+      expect(doneTop, greaterThan(stepBottom));
+    },
+  );
 }
