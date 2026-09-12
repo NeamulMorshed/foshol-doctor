@@ -126,7 +126,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       lines: const [UiKeys.captureStorageLow],
       body: ListView(
         children: [
-          const SpokenText(UiKeys.captureStorageLow, speakOnTap: true),
+          const FasolCard(
+            tone: CardTone.gold,
+            icon: Icons.sd_storage_outlined,
+            speak: [UiKeys.captureStorageLow],
+            child: SpokenText(UiKeys.captureStorageLow, speakOnTap: true),
+          ),
           const SizedBox(height: 24),
           BigButton(
             key: const Key('clear-sent'),
@@ -134,7 +139,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             icon: Icons.delete_sweep_outlined,
             onPressed: _freeUpSpace,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FasolSize.gap),
           BigButton(
             key: const Key('continue-anyway'),
             textKey: UiKeys.captureContinueAnyway,
@@ -150,7 +155,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       lines: const [UiKeys.captureCameraDenied],
       body: ListView(
         children: [
-          const SpokenText(UiKeys.captureCameraDenied, speakOnTap: true),
+          const FasolCard(
+            tone: CardTone.warn,
+            icon: Icons.no_photography_outlined,
+            speak: [UiKeys.captureCameraDenied],
+            child: SpokenText(UiKeys.captureCameraDenied, speakOnTap: true),
+          ),
           const SizedBox(height: 24),
           BigButton(
             key: const Key('ask-person'),
@@ -158,7 +168,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             icon: Icons.call,
             onPressed: () => askAPerson(ref),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FasolSize.gap),
           BigButton(
             textKey: UiKeys.goHome,
             icon: Icons.home_outlined,
@@ -174,57 +184,83 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       body: Column(
         children: [
           Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (_phase == _Phase.camera) _camera.preview(),
-                // Where the leaf goes.
-                Center(
-                  child: FractionallySizedBox(
-                    widthFactor: 0.8,
-                    heightFactor: 0.6,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.white, width: 3),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  top: 8,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: SpokenText(
-                        _coach.hintKey,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: ColoredBox(
+                color: Colors.black,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_phase == _Phase.camera) _camera.preview(),
+                    // Where the leaf goes.
+                    Center(
+                      child: FractionallySizedBox(
+                        widthFactor: 0.8,
+                        heightFactor: 0.6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.white70,
+                              width: 2.5,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              FasolSize.buttonRadius,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    Positioned(
+                      left: FasolSize.gap,
+                      right: FasolSize.gap,
+                      top: FasolSize.gap,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(
+                            FasolSize.buttonRadius,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(FasolSize.gap),
+                          child: SpokenText(
+                            _coach.hintKey,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          BigButton(
+          const SizedBox(height: FasolSize.pad),
+          // The prototype's shutter (phase-1c decision P1c-6): round, an icon, and a
+          // label TalkBack reads. The key stays on the wrapper for the tests.
+          SizedBox.square(
             key: const Key('shutter'),
-            textKey: UiKeys.captureShutter,
-            icon: Icons.camera,
-            onPressed:
-                _phase == _Phase.camera && _coach.shutterEnabled && !_taking
-                ? _take
-                : null,
+            dimension: 76,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                shape: const CircleBorder(),
+                padding: EdgeInsets.zero,
+                minimumSize: const Size.square(76),
+              ),
+              onPressed:
+                  _phase == _Phase.camera && _coach.shutterEnabled && !_taking
+                  ? _take
+                  : null,
+              child: Icon(
+                Icons.camera,
+                size: 36,
+                semanticLabel: SpokenScope.of(
+                  context,
+                ).line(UiKeys.captureShutter).text,
+              ),
+            ),
           ),
           // Never trap someone at the camera (flows §5.2). The Phase 2 describe path
           // replaces Help here.

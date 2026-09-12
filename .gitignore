@@ -31,5 +31,14 @@ __pycache__/
 
 # generated / large
 ml/data/
+ml/.work/
 content/dist/
 mobile/apps/farmer_app/assets/packs/
+raw/*.zip
+mobile/apps/farmer_app/assets/models/*/model.tflite
+
+# Flutter golden-test failure images (phase-1c P1c-4)
+mobile/packages/*/test/**/failures/
+
+# Superpowers subagent-driven-development workspaces (ledgers, briefs, review packages): local only
+.superpowers/

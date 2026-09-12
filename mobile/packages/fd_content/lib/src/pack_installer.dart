@@ -67,10 +67,12 @@ final class DirectoryPackInstaller implements PackInstaller {
   Future<bool> isInstalled(String contentVersion) =>
       Directory(_committed(contentVersion)).exists();
 
-  // Only clips are named by their content, so only clips are shared between packs.
+  // Clips and photos are named by their content, so only they are shared between packs.
   @override
   Future<bool> reuse(String contentVersion, PackFile file) async {
-    if (!file.path.startsWith('audio/')) return false;
+    if (!file.path.startsWith('audio/') && !file.path.startsWith('images/')) {
+      return false;
+    }
     try {
       for (final pack in installedPacks(root)) {
         final source = File('${pack.root.path}/${file.path}');

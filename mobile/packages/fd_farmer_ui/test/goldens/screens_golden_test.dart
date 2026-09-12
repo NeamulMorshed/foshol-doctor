@@ -1,0 +1,177 @@
+@Tags(['golden'])
+library;
+
+import 'package:fd_domain/fd_domain.dart';
+import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
+import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/harness.dart';
+
+// Every screen state Phase 1 has, as a 390dp-wide phone shows it (phase-1c decision
+// P1c-4). The text is the harness's "bn:<key>" copy: these images guard layout, colour
+// and type. The kit golden guards real Bangla.
+const photo = CapturedPhoto(path: '/files/evidence/1.jpg', problems: []);
+
+void phone(
+  WidgetTester tester, {
+  double height = 844,
+  Brightness brightness = Brightness.light,
+}) {
+  tester.view.physicalSize = Size(390, height);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+}
+
+Future<void> snap(WidgetTester tester, String name) =>
+    expectLater(find.byType(FasolApp), matchesGoldenFile('$name.png'));
+
+Future<void> result(WidgetTester tester, Map<String, double> scores) async {
+  await pumpApp(tester, copy: resultCopy(), models: testModels(scores));
+  await go(tester, Routes.diagnose, extra: photo);
+}
+
+void main() {
+  testWidgets('first run', (tester) async {
+    phone(tester);
+    await pumpApp(tester, firstRun: true);
+    await snap(tester, 'first_run_role');
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('home, ${brightness.name}', (tester) async {
+      phone(tester, brightness: brightness);
+      await pumpApp(tester);
+      await snap(tester, 'home_${brightness.name}');
+    });
+  }
+
+  for (final (name, tab) in [
+    ('gallery_empty', 'tab-gallery'),
+    ('help', 'tab-help'),
+    ('me', 'tab-me'),
+  ]) {
+    testWidgets(name, (tester) async {
+      phone(tester);
+      await pumpApp(tester);
+      await tester.tap(find.byKey(Key(tab)));
+      await tester.pumpAndSettle();
+      await snap(tester, name);
+    });
+  }
+
+  testWidgets('camera', (tester) async {
+    phone(tester);
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('diagnose-now')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'camera');
+  });
+
+  testWidgets('storage low', (tester) async {
+    phone(tester);
+    await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));
+    await tester.tap(find.byKey(const Key('diagnose-now')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'storage_low');
+  });
+
+  testWidgets('quality check', (tester) async {
+    phone(tester);
+    await pumpApp(tester);
+    await go(
+      tester,
+      Routes.quality,
+      extra: const CapturedPhoto(
+        path: '/files/evidence/1.jpg',
+        problems: [QualityProblem.blurry],
+      ),
+    );
+    // The photo path doesn't exist: let the real file read fail, so the image is the
+    // error placeholder every time, not sometimes blank.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    await snap(tester, 'quality_blurry');
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('result, confident, ${brightness.name}', (tester) async {
+      phone(tester, height: 2600, brightness: brightness);
+      await result(tester, confidentBlb);
+      await snap(tester, 'result_confident_${brightness.name}');
+    });
+  }
+
+  for (final (name, scores) in [
+    ('result_not_sure', belowFloorScores),
+    ('result_not_rice', notRiceScores),
+    ('result_healthy', healthyScores),
+  ]) {
+    testWidgets(name, (tester) async {
+      phone(tester);
+      await result(tester, scores);
+      await snap(tester, name);
+    });
+  }
+
+  testWidgets('gallery', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await tester.tap(find.byKey(const Key('tab-gallery')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'gallery');
+  });
+
+  testWidgets('gallery, three photos marked', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await tester.tap(find.byKey(const Key('tab-gallery')));
+    await tester.pumpAndSettle();
+    for (final key in [
+      'gallery-mark',
+      'gallery-next',
+      'gallery-next',
+      'gallery-next',
+      'gallery-mark',
+      'gallery-next',
+      'gallery-mark',
+    ]) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+    await snap(tester, 'gallery_ready');
+  });
+
+  testWidgets('disease details', (tester) async {
+    phone(tester, height: 1700);
+    await pumpApp(tester, copy: galleryCopy());
+    await go(tester, Routes.disease('bacterial_leaf_blight'));
+    await snap(tester, 'disease');
+  });
+
+  testWidgets('which disease', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await go(
+      tester,
+      Routes.which,
+      extra: const ['tungro', 'bacterial_leaf_blight', 'brown_spot'],
+    );
+    await snap(tester, 'which');
+  });
+
+  testWidgets('my khata', (tester) async {
+    phone(tester);
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('tab-me')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('me-khata')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'me_khata');
+  });
+}

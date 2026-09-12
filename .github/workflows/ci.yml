@@ -24,6 +24,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       content: ${{ steps.filter.outputs.content }}
       tooling: ${{ steps.filter.outputs.tooling }}
+      ml: ${{ steps.filter.outputs.ml }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: filter
@@ -35,6 +36,7 @@ jobs:
             backend: ['backend/**', 'contracts/**', 'infra/db/**', '.github/workflows/ci.yml']
             content: ['content/**', 'contracts/content-pack/**', 'mobile/packages/fd_content/test/fixtures/**']
             tooling: ['.github/**', 'scripts/**']
+            ml: ['ml/**', '.github/workflows/ci.yml']
 
   mobile:
     needs: changes
@@ -65,7 +67,7 @@ jobs:
           for p in packages/*; do
             find "$p/test" -name '*_test.dart' 2>/dev/null | grep -q . || continue
             if grep -q 'sdk: flutter' "$p/pubspec.yaml"; then
-              (cd "$p" && flutter test) || exit 1
+              (cd "$p" && flutter test -x golden) || exit 1
             else
               (cd "$p" && dart test -x integration) || exit 1
             fi
@@ -73,6 +75,58 @@ jobs:
       - run: dart run tool/check_raw_strings.dart
       - run: flutter test
         working-directory: mobile/apps/farmer_app
+
+  # Pixel tests for the kit and the screens (phase-1c decision P1c-4): Linux only. When
+  # they fail, the new images are uploaded as `goldens-proposed`. Look at them, then
+  # commit the ones that are right.
+  goldens:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: fvm
+        working-directory: .
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - id: compare
+        continue-on-error: true
+        # Each package is compared even if an earlier one fails. Both packages have
+        # golden tests, so any non-zero exit fails, including 79 (no golden-tagged
+        # tests found): a suite that went missing is a failure, not a pass.
+        run: |
+          status=0
+          for p in packages/fd_ui_kit packages/fd_farmer_ui; do
+            (cd "$p" && flutter test --tags golden) || status=1
+          done
+          exit "$status"
+      - name: propose new baselines
+        if: steps.compare.outcome == 'failure'
+        run: |
+          for p in packages/fd_ui_kit packages/fd_farmer_ui; do
+            (cd "$p" && flutter test --tags golden --update-goldens) || exit 1
+          done
+      # The proposed baselines, and the comparison's diff images (failures/) to judge
+      # them by.
+      - if: steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: goldens-proposed
+          path: |
+            mobile/packages/*/test/goldens/*.png
+            mobile/packages/*/test/**/failures/*.png
+          if-no-files-found: warn
+      - name: fail when the goldens didn't match
+        if: steps.compare.outcome == 'failure'
+        run: exit 1
 
   # Layer rules from amendment-01 rev 2 §6.
   architecture:
@@ -226,6 +280,25 @@ jobs:
         run: |
           uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/packages/fd_content/test/fixtures/baseline
           git diff --exit-code -- ../mobile/packages/fd_content/test/fixtures
+          # A file the build adds (a new photo) isn't in git diff; git status shows it.
+          test -z "$(git status --porcelain -- ../mobile/packages/fd_content/test/fixtures)"
+
+  # Recovery, packing and preprocessing, with the base dependencies only. Actually
+  # converting ONNX to TFLite needs TensorFlow and runs on an engineer's machine
+  # (amendment-05 §6 M5; plan S1-5).
+  ml:
+    needs: changes
+    if: needs.changes.outputs.ml == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest
 
   # A signed AAB for Play (plan §5.4, §9). Tag app-vX.Y.Z on main. Uploading to Play's
   # internal track stays owner-run until the Play organisation account exists (A7).
@@ -354,7 +427,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, mobile, architecture, backend, e2e, content, tooling, pr-title]
+    needs: [changes, mobile, goldens, architecture, backend, e2e, content, ml, tooling, pr-title]
     runs-on: ubuntu-latest
     steps:
       - name: every job succeeded or was skipped

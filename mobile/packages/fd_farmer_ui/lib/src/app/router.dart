@@ -7,7 +7,10 @@ import '../../features/capture/presentation/capture_screen.dart';
 import '../../features/capture/presentation/quality_screen.dart';
 import '../../features/coming_soon/presentation/coming_soon_screen.dart';
 import '../../features/diagnose/presentation/diagnose_screen.dart';
+import '../../features/disease/presentation/disease_screen.dart';
+import '../../features/disease/presentation/which_disease_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
+import '../../features/gallery/presentation/gallery_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/me/presentation/me_screen.dart';
@@ -18,7 +21,8 @@ import 'ui_keys.dart';
 
 abstract final class Routes {
   static const home = '/home';
-  static const khata = '/khata';
+  static const gallery = '/gallery';
+  static const meKhata = '/me/khata';
   static const help = '/help';
   static const me = '/me';
   static const capture = '/capture';
@@ -26,6 +30,9 @@ abstract final class Routes {
   static const diagnose = '/diagnose';
   static const result = '/result';
   static const firstRun = '/first-run';
+  static const which = '/which';
+
+  static String disease(String problemId) => '/disease/$problemId';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -53,9 +60,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.khata,
-                builder: (_, _) =>
-                    const ComingSoonScreen(titleKey: UiKeys.navKhata),
+                path: Routes.gallery,
+                builder: (_, _) => const GalleryScreen(),
               ),
             ],
           ),
@@ -66,7 +72,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: Routes.me, builder: (_, _) => const MeScreen()),
+              GoRoute(
+                path: Routes.me,
+                builder: (_, _) => const MeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'khata',
+                    builder: (_, _) =>
+                        const ComingSoonScreen(titleKey: UiKeys.meKhata),
+                  ),
+                ],
+              ),
             ],
           ),
         ],
@@ -83,6 +99,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             DiagnoseScreen(photo: state.extra! as CapturedPhoto),
       ),
       GoRoute(path: Routes.result, builder: (_, _) => const ResultScreen()),
+      GoRoute(
+        path: '/disease/:problemId',
+        builder: (_, state) =>
+            DiseaseScreen(problemId: state.pathParameters['problemId']!),
+      ),
+      GoRoute(
+        path: Routes.which,
+        builder: (_, state) =>
+            WhichDiseaseScreen(problemIds: state.extra! as List<String>),
+      ),
     ],
   );
   ref.onDispose(() {

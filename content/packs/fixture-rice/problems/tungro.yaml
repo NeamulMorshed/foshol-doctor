@@ -2,3 +2,5 @@ id: tungro
 name_key: problem.tungro.name
 typical_signs_keys: [problem.tungro.sign.yellow_orange]
 look_alikes: []
+description_key: problem.tungro.description
+gallery_keys: [photo.tungro.1]

@@ -2,3 +2,5 @@ id: brown_spot
 name_key: problem.brown_spot.name
 typical_signs_keys: [problem.brown_spot.sign.rings]
 look_alikes: []
+description_key: problem.brown_spot.description
+gallery_keys: [photo.brown_spot.1, photo.brown_spot.2, photo.brown_spot.3, photo.brown_spot.4]

@@ -1,6 +1,7 @@
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../platform/capture_camera.dart';
@@ -8,6 +9,7 @@ import '../platform/dialer.dart';
 import '../platform/evidence_photos.dart';
 import '../platform/sync_trigger.dart';
 import '../platform/telemetry.dart';
+import 'pack_photo.dart';
 
 // Every port and device service a screen needs. farmer_app's bootstrap binds them
 // (amendment-01 rev 2 §3.1); tests override them with fakes.
@@ -22,6 +24,11 @@ final activeCopyProvider = Provider<PackCopy>((ref) => _unbound('PackCopy'));
 final voiceProvider = Provider<Voice>((ref) => _unbound('Voice'));
 
 final dialerProvider = Provider<Dialer>((ref) => _unbound('Dialer'));
+
+// How a screen shows a pack photo (phase-2a decision P2a-8). Tests swap in a plain box.
+final packPhotoProvider = Provider<Widget Function(Uri uri)>(
+  (ref) => packPhoto,
+);
 
 final profileStoreProvider = Provider<ProfileStore>(
   (ref) => _unbound('ProfileStore'),

@@ -185,4 +185,47 @@ void main() {
       expect(PackAgronomyRules(s).activeVersion, baselineVersion);
     },
   );
+
+  test('problems carry a description and their gallery photos', () async {
+    final blb = (await copyOf(shelf)).problem('bacterial_leaf_blight')!;
+
+    expect(blb.descriptionKey, 'problem.blb.description');
+    expect(
+      [for (final p in blb.photos) p.key],
+      ['photo.blb.1', 'photo.blb.2', 'photo.blb.3', 'photo.blb.4'],
+    );
+    expect(blb.photos.first.problemId, 'bacterial_leaf_blight');
+    expect(
+      blb.photos.first.imageUri.path,
+      matches(RegExp(r'/images/[0-9a-f]{64}\.jpg$')),
+    );
+    expect(blb.photos.first.credit, endsWith('(CC BY 3.0 US)'));
+  });
+
+  test('every gallery photo the baseline lists is in the fixture', () async {
+    final copy = await copyOf(shelf);
+
+    expect(copy.gallery, hasLength(9));
+    for (final photo in copy.gallery) {
+      expect(
+        File.fromUri(photo.imageUri).existsSync(),
+        isTrue,
+        reason: photo.key,
+      );
+    }
+  });
+
+  test('the gallery takes each disease in turn', () async {
+    final copy = await copyOf(shelf);
+
+    expect(
+      [for (final p in copy.gallery.take(4)) p.problemId],
+      [
+        'bacterial_leaf_blight',
+        'brown_spot',
+        'tungro',
+        'bacterial_leaf_blight',
+      ],
+    );
+  });
 }

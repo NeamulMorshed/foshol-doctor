@@ -2,7 +2,7 @@
 // the raw-string check (Task 4) keeps screens from using anything else.
 abstract final class UiKeys {
   static const navHome = 'ui.nav.home';
-  static const navKhata = 'ui.nav.khata';
+  static const navGallery = 'ui.nav.gallery';
   static const navDiagnose = 'ui.nav.diagnose';
   static const navHelp = 'ui.nav.help';
   static const navMe = 'ui.nav.me';
@@ -66,6 +66,25 @@ abstract final class UiKeys {
   static const bandDontKnow = 'ui.band.dont_know';
   static const helpIntro = 'ui.help.intro';
   static const helpCallCentre = 'ui.help.call_centre';
+  static const galleryPhoto = 'ui.gallery.photo';
+  static const galleryWhich = 'ui.gallery.which';
+  static const galleryEmpty = 'ui.gallery.empty';
+  static const diseaseMatched = 'ui.disease.matched';
+  static const diseaseAbout = 'ui.disease.about';
+  static const diseaseCallCentre = 'ui.disease.call_centre';
+  static const diseaseFirstSteps = 'ui.disease.first_steps';
+  static const diseaseMedicine = 'ui.disease.medicine';
+  static const diseaseTakePhoto = 'ui.disease.take_photo';
+  static const galleryIntro = 'ui.gallery.intro';
+  static const galleryPrevious = 'ui.gallery.previous';
+  static const galleryNext = 'ui.gallery.next';
+  static const galleryMatch = 'ui.gallery.match';
+  static const galleryUnmatch = 'ui.gallery.unmatch';
+  static const galleryNeedThree = 'ui.gallery.need_three';
+  static const galleryReady = 'ui.gallery.ready';
+  static const galleryViewDisease = 'ui.gallery.view_disease';
+  static const galleryStartOver = 'ui.gallery.start_over';
+  static const meKhata = 'ui.me.khata';
   static const meConnect = 'ui.me.connect';
   static const meConnected = 'ui.me.connected';
   static const meCode = 'ui.me.code';
@@ -74,7 +93,7 @@ abstract final class UiKeys {
 
   static const all = [
     navHome,
-    navKhata,
+    navGallery,
     navDiagnose,
     navHelp,
     navMe,
@@ -138,6 +157,25 @@ abstract final class UiKeys {
     bandDontKnow,
     helpIntro,
     helpCallCentre,
+    galleryPhoto,
+    galleryWhich,
+    galleryEmpty,
+    diseaseMatched,
+    diseaseAbout,
+    diseaseCallCentre,
+    diseaseFirstSteps,
+    diseaseMedicine,
+    diseaseTakePhoto,
+    galleryIntro,
+    galleryPrevious,
+    galleryNext,
+    galleryMatch,
+    galleryUnmatch,
+    galleryNeedThree,
+    galleryReady,
+    galleryViewDisease,
+    galleryStartOver,
+    meKhata,
     meConnect,
     meConnected,
     meCode,

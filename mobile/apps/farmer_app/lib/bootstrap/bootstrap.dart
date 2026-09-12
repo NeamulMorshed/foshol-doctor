@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fd_application/fd_application.dart';
@@ -6,11 +7,14 @@ import 'package:fd_data/fd_data.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_inference/fd_inference.dart';
+import 'package:fd_inference_litert/fd_inference_litert.dart';
 import 'package:fd_platform/fd_platform.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'asset_pack_source.dart';
 import 'config.dart';
@@ -45,7 +49,19 @@ Future<Widget> bootstrap() async {
     organizationId: const OrganizationId(AppConfig.organizationId),
     deviceId: await DeviceIdentity.load(db),
   );
-  final models = StaticModelRegistry(await loadPlaceholderModel(rootBundle));
+  final models = await loadModels(
+    rootBundle,
+    contentProblemIds: copy.problemIds,
+    flavor: AppConfig.flavor,
+    override: AppConfig.model,
+    allowUngated: AppConfig.allowsUngatedModel,
+  );
+  // Opens the runner and pays its load cost once, off the startup path
+  // (Task 4, plan §S1-4); a failure here is reported but never blocks
+  // startup, and the first real `score` call just retries the open.
+  SchedulerBinding.instance.addPostFrameCallback((_) {
+    unawaited(_warmUpActiveModel(models));
+  });
 
   final enrolment = DeviceEnrolmentService(
     client: EnrolmentClient(
@@ -92,4 +108,22 @@ Future<Widget> bootstrap() async {
     ],
     child: const FasolApp(),
   );
+}
+
+// Opens the active model's runner ahead of the first real diagnosis, so
+// that call doesn't also pay the load cost (plan §S1-4). A failure here is
+// reported like any other fallback (S1-4) — never fatal: the app keeps
+// running, and the first `score` call just retries the open itself.
+Future<void> _warmUpActiveModel(ModelRegistry models) async {
+  try {
+    final installed = await models.forVersion(models.activeVersion);
+    final model = installed?.model;
+    if (model is LiteRtDiagnosisModel) {
+      await model.warmUp();
+    }
+  } catch (e) {
+    final reason = 'model warm-up failed: $e';
+    Sentry.captureMessage(reason, level: SentryLevel.warning);
+    debugPrint(reason);
+  }
 }

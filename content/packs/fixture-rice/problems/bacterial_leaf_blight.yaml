@@ -5,3 +5,5 @@ look_alikes:
   - problem_id: brown_spot
     why_key: problem.blb.ruled_out.brown_spot
 treatment_id: blb_standard
+description_key: problem.blb.description
+gallery_keys: [photo.blb.1, photo.blb.2, photo.blb.3, photo.blb.4]

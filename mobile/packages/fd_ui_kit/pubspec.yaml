@@ -17,3 +17,12 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # Noto Sans Bengali, SIL OFL 1.1 (phase-1c decision P1c-2). Checksums: fonts/SHA256SUMS.
+  fonts:
+    - family: NotoSansBengali
+      fonts:
+        - asset: fonts/NotoSansBengali-Regular.ttf
+        - asset: fonts/NotoSansBengali-SemiBold.ttf
+          weight: 600
+  assets:
+    - fonts/OFL.txt

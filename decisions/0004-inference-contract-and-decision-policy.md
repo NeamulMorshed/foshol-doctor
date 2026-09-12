@@ -28,3 +28,4 @@
   - `DecisionPolicy` landed in Task 7.
   - `ModelRegistry.forVersion` returns a model together with its pack's calibration, and each case uses the model version it opened with (Task 10).
   - `DiagnoseEvidence` decides on one photo until the Phase 2 evidence loop stores raw scores per photo.
+  - `fd_inference_litert` implements `DiagnosisModel` (amendment-05).

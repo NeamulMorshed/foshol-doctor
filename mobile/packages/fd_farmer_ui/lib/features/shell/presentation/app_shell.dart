@@ -5,53 +5,84 @@ import 'package:go_router/go_router.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
-// Home · Khata · Diagnose · Help · Me (PRD §21). Diagnose is oversized, in the centre,
-// and opens the camera directly (flows §5.1); it is not a tab.
+// Home · Gallery · Diagnose · Help · Me (amendment-04; PRD §21 had Khata). Diagnose is a
+// centre that opens the camera directly (flows §5.1); it isn't a tab. The prototype's
+// bar (`.bottomnav`), with 56dp targets (reconciliation C10).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: shell,
-    bottomNavigationBar: SafeArea(
-      child: Row(
-        children: [
-          _Tab('tab-home', Icons.home_outlined, UiKeys.navHome, shell, 0),
-          _Tab(
-            'tab-khata',
-            Icons.menu_book_outlined,
-            UiKeys.navKhata,
-            shell,
-            1,
-          ),
-          Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: FilledButton(
-                key: const Key('tab-diagnose'),
-                style: const ButtonStyle(
-                  minimumSize: WidgetStatePropertyAll(Size.fromHeight(72)),
+  Widget build(BuildContext context) {
+    final c = FasolColors.of(context);
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border(top: BorderSide(color: c.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _Tab('tab-home', Icons.home_outlined, UiKeys.navHome, shell, 0),
+                _Tab(
+                  'tab-gallery',
+                  Icons.photo_library_outlined,
+                  UiKeys.navGallery,
+                  shell,
+                  1,
                 ),
-                onPressed: () => context.push(Routes.capture),
-                child: const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.photo_camera, size: 32),
-                    SpokenText(UiKeys.navDiagnose),
-                  ],
-                ),
-              ),
+                const Expanded(child: _DiagnoseButton()),
+                _Tab('tab-help', Icons.support_agent, UiKeys.navHelp, shell, 2),
+                _Tab('tab-me', Icons.person_outline, UiKeys.navMe, shell, 3),
+              ],
             ),
           ),
-          _Tab('tab-help', Icons.support_agent, UiKeys.navHelp, shell, 2),
-          _Tab('tab-me', Icons.person_outline, UiKeys.navMe, shell, 3),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _DiagnoseButton extends StatelessWidget {
+  const _DiagnoseButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = FasolColors.of(context);
+    final label = SpokenScope.of(context).line(UiKeys.navDiagnose).text;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: 64,
+          child: FilledButton(
+            key: const Key('tab-diagnose'),
+            style: FilledButton.styleFrom(
+              shape: const CircleBorder(),
+              padding: EdgeInsets.zero,
+              minimumSize: const Size.square(64),
+            ),
+            onPressed: () => context.push(Routes.capture),
+            child: Icon(Icons.photo_camera, size: 30, semanticLabel: label),
+          ),
+        ),
+        const SizedBox(height: 4),
+        SpokenText(
+          UiKeys.navDiagnose,
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: c.accentStrong),
+        ),
+      ],
+    );
+  }
 }
 
 class _Tab extends StatelessWidget {
@@ -65,19 +96,27 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = shell.currentIndex == branch;
-    final color = selected ? Theme.of(context).colorScheme.primary : null;
+    final c = FasolColors.of(context);
+    final color = shell.currentIndex == branch ? c.accentStrong : c.inkSoft;
     return Expanded(
       child: InkWell(
         key: Key(id),
+        borderRadius: BorderRadius.circular(FasolSize.buttonRadius),
         onTap: () => shell.goBranch(branch),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: FasolSize.primaryTap),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: color),
-              SpokenText(textKey, style: TextStyle(color: color, fontSize: 14)),
+              const SizedBox(height: 2),
+              SpokenText(
+                textKey,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: color),
+              ),
             ],
           ),
         ),

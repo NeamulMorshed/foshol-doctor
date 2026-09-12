@@ -53,7 +53,7 @@ final class BuiltPack {
         for (final MapEntry(key: id, value: p) in _map(
           json['problems'],
         ).entries)
-          id: _problem(id, _map(p)),
+          id: _problem(id, _map(p), source),
       },
       lines: {
         for (final MapEntry(key: language, value: entries) in _map(
@@ -109,7 +109,11 @@ final class BuiltPack {
         followUpDays: t['follow_up_days']! as int,
       );
 
-  static ProblemCopy _problem(String id, Map<String, Object?> p) => ProblemCopy(
+  static ProblemCopy _problem(
+    String id,
+    Map<String, Object?> p,
+    PackSource source,
+  ) => ProblemCopy(
     problemId: id,
     nameKey: p['name_key']! as String,
     typicalSignsKeys: _strings(p['typical_signs_keys']),
@@ -118,6 +122,16 @@ final class BuiltPack {
         LookAlike(
           problemId: _map(l)['problem_id']! as String,
           whyKey: _map(l)['why_key']! as String,
+        ),
+    ],
+    descriptionKey: p['description_key'] as String?,
+    photos: [
+      for (final photo in (p['gallery'] as List?) ?? const [])
+        GalleryPhoto(
+          key: _map(photo)['key']! as String,
+          problemId: id,
+          imageUri: source.imageUri(_map(photo)['file']! as String),
+          credit: '${_map(photo)['credit']} (${_map(photo)['licence']})',
         ),
     ],
   );

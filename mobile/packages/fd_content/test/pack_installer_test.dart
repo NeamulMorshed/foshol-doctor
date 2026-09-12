@@ -230,4 +230,28 @@ void main() {
       );
     },
   );
+
+  test(
+    'a photo an installed pack already has is copied, not downloaded',
+    () async {
+      final photo = [9, 9, 9];
+      final photoPath = 'images/${sha256.convert(photo)}.jpg';
+      final first = {'pack.json': await packJson('0.2.0'), photoPath: photo};
+      await install(await signer.offer('0.2.0', first), first);
+
+      final second = await signer.offer('0.3.0', {
+        'pack.json': await packJson('0.3.0'),
+        photoPath: photo,
+      });
+      final manifest = (await installer.verify(second))!;
+
+      expect(
+        await installer.reuse(
+          second.contentVersion,
+          manifest.files.singleWhere((f) => f.path == photoPath),
+        ),
+        isTrue,
+      );
+    },
+  );
 }
