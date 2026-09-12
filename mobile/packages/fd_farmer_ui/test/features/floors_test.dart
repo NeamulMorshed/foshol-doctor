@@ -6,9 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
 
-// Every screen state meets the accessibility floors (reconciliation C10): 48dp targets,
-// labelled targets, and 4.5:1 text (phase-1c decision P1c-8). Semantics are on before
-// the screen is reached, so the guidelines see the real tree.
+// Every screen state meets the tap-target floors (48dp, labelled) with Flutter's
+// guidelines (reconciliation C10, phase-1c decision P1c-8). Semantics are on before the
+// screen is reached, so the guidelines see the real tree. The 4.5:1 text-contrast floor
+// is enforced exactly on the colour tokens instead, by fd_ui_kit's tokens_test and
+// theme_test: textContrastGuideline samples rendered pixels and fails on
+// anti-aliasing — it failed every screen state on Linux CI and gave false positives on
+// macOS, for text that is provably 4.5:1+ by the tokens themselves.
 Future<void> expectFloorsAfter(
   WidgetTester tester,
   Future<void> Function() reach,
@@ -17,7 +21,6 @@ Future<void> expectFloorsAfter(
   await reach();
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
   handle.dispose();
 }
 
