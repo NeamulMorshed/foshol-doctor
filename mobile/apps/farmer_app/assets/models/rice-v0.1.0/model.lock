@@ -1,0 +1,22 @@
+{
+  "file": "model.tflite",
+  "sha256": "a0410ab45e1a2a9c9f0b398a735309ceb1d27baef41f7178c72726edea7eb7a9",
+  "size": 8447092,
+  "variant": "float16",
+  "input": [
+    1,
+    224,
+    224,
+    3
+  ],
+  "output": [
+    1,
+    6
+  ],
+  "source_zip_sha256": "bc56aec9160ff43efec4c1b128971ea173f97a487757c75592dc7c8d87635b16",
+  "onnx_sha256": "079c253847407cdddf27ff1211b8b6a8d7eb0a20239c2dd2b22d141a389fb7ae",
+  "converter": {
+    "onnx2tf": "1.28.8",
+    "tensorflow": "2.19.1"
+  }
+}
