@@ -53,6 +53,8 @@ internal object Secrets {
             )
             generateKey()
         }
+        // Durable (final re-review N3). If it throws, the key stays; it is never deleted
+        // here, and the next call that finds the alias back-fills the marker.
         KeyMarker.write(marker)
         return key
     }
@@ -75,6 +77,7 @@ internal object Secrets {
 
     // Written to a temp file and renamed over the old one, so a crash never leaves half a
     // token pair.
+    // Making the AES key here is safe only while device_tokens is the one sealed secret (N4).
     fun write(context: Context, name: String, plain: ByteArray) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key(context, create = true))

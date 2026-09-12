@@ -231,7 +231,9 @@ jobs:
   # internal track stays owner-run until the Play organisation account exists (A7).
   mobile-release:
     needs: ci-ok
-    if: startsWith(github.ref, 'refs/tags/app-v')
+    # pr-title is always skipped on a push, and a skipped ancestor skips this job unless its
+    # if: checks ci-ok's result itself.
+    if: ${{ !cancelled() && needs.ci-ok.result == 'success' && startsWith(github.ref, 'refs/tags/app-v') }}
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -250,6 +252,19 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # paths-filter sees no changes on a tag of a main commit, so this run tests nothing:
+      # the test evidence is main's, whose PR CI ran every job.
+      - name: the tagged commit is on main
+        run: |
+          if ! git rev-parse --verify --quiet refs/remotes/origin/main > /dev/null; then
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::release tags must point at a commit on main ($GITHUB_REF_NAME is at $(git rev-parse HEAD), which is not)"
+            exit 1
+          fi
       - id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
