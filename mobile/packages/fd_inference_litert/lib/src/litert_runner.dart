@@ -9,16 +9,10 @@ import 'tensor_runner.dart';
 ///
 /// Never enables NNAPI or a GPU/NPU delegate (plan §S1-2): XNNPACK only.
 final class LiteRtRunner implements TensorRunner {
-  LiteRtRunner._(
-    this._interpreter,
-    this._isolateInterpreter,
-    this._inputShape,
-    this._outputSize,
-  );
+  LiteRtRunner._(this._interpreter, this._isolateInterpreter, this._outputSize);
 
   final Interpreter _interpreter;
   final IsolateInterpreter _isolateInterpreter;
-  final List<int> _inputShape;
   final int _outputSize;
 
   static Future<LiteRtRunner> fromBytes(
@@ -34,21 +28,24 @@ final class LiteRtRunner implements TensorRunner {
     final isolateInterpreter = await IsolateInterpreter.create(
       address: interpreter.address,
     );
-    final inputShape = interpreter.getInputTensor(0).shape;
     final outputShape = interpreter.getOutputTensor(0).shape;
     final outputSize = outputShape.fold(1, (a, b) => a * b);
-    return LiteRtRunner._(
-      interpreter,
-      isolateInterpreter,
-      inputShape,
-      outputSize,
-    );
+    return LiteRtRunner._(interpreter, isolateInterpreter, outputSize);
   }
 
   @override
   Future<List<double>> run(Float32List input) async {
     final output = Float32List(_outputSize);
-    await _isolateInterpreter.run(input.reshape<double>(_inputShape), output);
+    // A raw Uint8List view of the same bytes: flutter_litert's tensor
+    // machinery copies it into the input tensor with one memcpy, and
+    // passing it as one flat, unboxed buffer means the isolate boundary
+    // copies bytes rather than deep-copying 150,528 boxed doubles (plan's
+    // <800ms warm latency budget).
+    final bytes = input.buffer.asUint8List(
+      input.offsetInBytes,
+      input.lengthInBytes,
+    );
+    await _isolateInterpreter.run(bytes, output);
     return output;
   }
 

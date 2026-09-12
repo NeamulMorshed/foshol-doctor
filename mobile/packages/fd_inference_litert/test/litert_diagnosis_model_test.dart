@@ -124,9 +124,10 @@ void main() {
     await model.warmUp();
     await model.score(input);
     await model.score(input);
+    await model.score(input);
 
     expect(opens, 1);
-    // warmUp's own zero-tensor run, plus the two explicit scores.
-    expect(runner.runCount, 3);
+    // warmUp's own zero-tensor run, plus the three explicit scores.
+    expect(runner.runCount, 4);
   });
 }

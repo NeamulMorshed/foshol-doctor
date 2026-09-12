@@ -7,6 +7,7 @@ export 'src/litert_diagnosis_model.dart';
 export 'src/litert_runner.dart';
 export 'src/native_downscaler.dart';
 export 'src/nhwc_tensor.dart';
+export 'src/pil_bilinear.dart';
 export 'src/rgb_image.dart';
 export 'src/softmax.dart';
 export 'src/tensor_runner.dart';
