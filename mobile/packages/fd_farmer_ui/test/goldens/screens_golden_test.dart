@@ -50,7 +50,7 @@ void main() {
   }
 
   for (final (name, tab) in [
-    ('khata', 'tab-khata'),
+    ('gallery_empty', 'tab-gallery'),
     ('help', 'tab-help'),
     ('me', 'tab-me'),
   ]) {
@@ -118,4 +118,60 @@ void main() {
       await snap(tester, name);
     });
   }
+
+  testWidgets('gallery', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await tester.tap(find.byKey(const Key('tab-gallery')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'gallery');
+  });
+
+  testWidgets('gallery, three photos marked', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await tester.tap(find.byKey(const Key('tab-gallery')));
+    await tester.pumpAndSettle();
+    for (final key in [
+      'gallery-mark',
+      'gallery-next',
+      'gallery-next',
+      'gallery-next',
+      'gallery-mark',
+      'gallery-next',
+      'gallery-mark',
+    ]) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+    await snap(tester, 'gallery_ready');
+  });
+
+  testWidgets('disease details', (tester) async {
+    phone(tester, height: 1700);
+    await pumpApp(tester, copy: galleryCopy());
+    await go(tester, Routes.disease('bacterial_leaf_blight'));
+    await snap(tester, 'disease');
+  });
+
+  testWidgets('which disease', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: galleryCopy());
+    await go(
+      tester,
+      Routes.which,
+      extra: const ['tungro', 'bacterial_leaf_blight', 'brown_spot'],
+    );
+    await snap(tester, 'which');
+  });
+
+  testWidgets('my khata', (tester) async {
+    phone(tester);
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('tab-me')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('me-khata')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'me_khata');
+  });
 }
