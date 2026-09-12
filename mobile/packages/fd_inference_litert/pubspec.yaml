@@ -1,0 +1,25 @@
+name: fd_inference_litert
+description: LiteRT diagnosis model adapter for Fasol Doctor — decodes a photo, runs the ML team's rice model, and returns softmax scores behind the DiagnosisModel port.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fd_application:
+    path: ../fd_application
+  fd_domain:
+    path: ../fd_domain
+  flutter_litert: 3.8.0
+  image: 4.8.0
+  flutter_image_compress: 2.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
