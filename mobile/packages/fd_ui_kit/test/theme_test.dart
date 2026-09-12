@@ -38,6 +38,24 @@ void main() {
     }
   });
 
+  test(
+    'Latin, digits and punctuation the Bangla font lacks fall back to Roboto',
+    () {
+      final text = fasolTheme().textTheme;
+      for (final style in [
+        text.bodyLarge,
+        text.bodyMedium,
+        text.bodySmall,
+        text.titleMedium,
+        text.labelLarge,
+        text.headlineMedium,
+      ]) {
+        expect(style!.fontFamilyFallback, isNotEmpty);
+        expect(style.fontFamilyFallback!.last, endsWith('Roboto'));
+      }
+    },
+  );
+
   test('buttons are at least 48dp; the filled one 56dp', () {
     final theme = fasolTheme();
     expect(minHeight(theme.filledButtonTheme.style), greaterThanOrEqualTo(56));

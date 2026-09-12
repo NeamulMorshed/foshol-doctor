@@ -17,6 +17,15 @@ Future<void> loadFasolFonts({required String kitRoot}) async {
     await _load('MaterialIcons', [
       '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]);
+    // fasolTheme's fontFamilyFallback resolves (via the theme's package: prefix) to
+    // 'packages/fd_ui_kit/Roboto': Latin letters, ASCII digits and punctuation the
+    // bundled Bangla font lacks (ruling R14).
+    final materialFonts = '$flutterRoot/bin/cache/artifacts/material_fonts';
+    await _load('packages/fd_ui_kit/Roboto', [
+      '$materialFonts/Roboto-Regular.ttf',
+      '$materialFonts/Roboto-Medium.ttf',
+      '$materialFonts/Roboto-Bold.ttf',
+    ]);
   }
 }
 

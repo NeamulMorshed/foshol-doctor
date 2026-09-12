@@ -5,6 +5,10 @@ import 'tokens.dart';
 // The kit's bundled Bangla font (phase-1c decision P1c-2).
 const fasolFontFamily = 'NotoSansBengali';
 
+// Noto Sans Bengali covers Bengali only; Latin letters, ASCII digits and punctuation
+// such as – and — fall back to Roboto, Android's system font (ruling R14).
+const fasolFontFallback = ['Roboto'];
+
 // Large type and big touch targets for first-time smartphone users, in the prototype's
 // palette (amendment-03 §5). Body text never goes below 16sp (reconciliation C10).
 ThemeData fasolTheme({Brightness brightness = Brightness.light}) {
@@ -41,6 +45,7 @@ ThemeData fasolTheme({Brightness brightness = Brightness.light}) {
   final base = ThemeData(
     colorScheme: scheme,
     fontFamily: fasolFontFamily,
+    fontFamilyFallback: fasolFontFallback,
     package: 'fd_ui_kit',
     scaffoldBackgroundColor: c.ground,
   );
