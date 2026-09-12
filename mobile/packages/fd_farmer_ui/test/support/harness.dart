@@ -195,6 +195,29 @@ const confidentBlb = {
   'not_rice_leaf': 0.01,
 };
 
+// The other answers the result screen can give (flows §5.9–5.10).
+const belowFloorScores = {
+  'bacterial_leaf_blight': 0.3,
+  'brown_spot': 0.28,
+  'tungro': 0.22,
+  'healthy': 0.12,
+  'not_rice_leaf': 0.08,
+};
+const notRiceScores = {
+  'not_rice_leaf': 0.7,
+  'bacterial_leaf_blight': 0.1,
+  'brown_spot': 0.1,
+  'tungro': 0.05,
+  'healthy': 0.05,
+};
+const healthyScores = {
+  'healthy': 0.92,
+  'bacterial_leaf_blight': 0.04,
+  'brown_spot': 0.02,
+  'tungro': 0.01,
+  'not_rice_leaf': 0.01,
+};
+
 ModelRegistry testModels([Map<String, double> scores = confidentBlb]) =>
     InMemoryModelRegistry(
       activeVersion: 'placeholder-0.1.0',

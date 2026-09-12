@@ -76,4 +76,27 @@ void main() {
       await tester.pumpAndSettle();
     }),
   );
+
+  for (final (name, scores) in [
+    ('a confident result', confidentBlb),
+    ('not sure', belowFloorScores),
+    ('not a rice leaf', notRiceScores),
+    ('healthy', healthyScores),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester, copy: resultCopy(), models: testModels(scores));
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: const CapturedPhoto(
+            path: '/files/evidence/1.jpg',
+            problems: [],
+          ),
+        );
+      }),
+    );
+  }
 }

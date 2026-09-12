@@ -97,4 +97,74 @@ void main() {
       CardTone.warn,
     );
   });
+
+  const photo = CapturedPhoto(path: '/files/evidence/1.jpg', problems: []);
+
+  Finder titled(String titleKey) =>
+      find.byWidgetPredicate((w) => w is FasolCard && w.titleKey == titleKey);
+
+  Future<void> result(
+    WidgetTester tester, {
+    Map<String, double> scores = confidentBlb,
+    FakeVoice? voice,
+  }) async {
+    tallScreen(tester);
+    await pumpApp(
+      tester,
+      voice: voice,
+      copy: resultCopy(),
+      models: testModels(scores),
+    );
+    await go(tester, Routes.diagnose, extra: photo);
+  }
+
+  testWidgets(
+    'the result: a plan card with steps and pills, and a do-not card of equal weight',
+    (tester) async {
+      await result(tester);
+
+      expect(
+        tester.widget<FasolCard>(titled(UiKeys.resultPlan)).tone,
+        CardTone.plain,
+      );
+      expect(
+        tester.widget<FasolCard>(titled(UiKeys.resultDoNot)).tone,
+        CardTone.warn,
+      );
+      expect(find.byType(NumberedStep), findsNWidgets(3));
+      expect(
+        find.widgetWithText(StatusPill, bn('treatment.blb.act_within')),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(StatusPill, bn(UiKeys.resultCostPurchase)),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets("a result card's speaker says that section again", (
+    tester,
+  ) async {
+    final voice = FakeVoice();
+    await result(tester, voice: voice);
+    voice.said.clear();
+
+    await tester.tap(
+      find.descendant(
+        of: titled(UiKeys.resultDoNot),
+        matching: find.byType(SpeakButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(voice.said, [UiKeys.resultDoNot, 'treatment.blb.do_not.urea']);
+  });
+
+  testWidgets('"not sure" is one quiet card, with no plan', (tester) async {
+    await result(tester, scores: belowFloorScores);
+
+    expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
+    expect(find.byType(NumberedStep), findsNothing);
+  });
 }
