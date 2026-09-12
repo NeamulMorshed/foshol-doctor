@@ -125,10 +125,15 @@ def build_lock(
     source_zip_sha256: str,
     onnx_sha256: str,
     converter: dict[str, str],
+    file_name: str | None = None,
 ) -> ModelLock:
+    """Hashes `model_path` as it is on disk right now. `file_name` overrides the
+    recorded file name -- for building the lock from a working file (e.g.
+    `model_float16.tflite`) before it's copied into the pack as `model.tflite`.
+    """
     data = model_path.read_bytes()
     return ModelLock(
-        file=model_path.name,
+        file=file_name or model_path.name,
         sha256=hashlib.sha256(data).hexdigest(),
         size=len(data),
         variant=variant,

@@ -169,39 +169,48 @@ def _install_command(args: argparse.Namespace) -> int:
     tflite_path = args.work_dir / f"model_{args.variant}.tflite"
     convert(onnx_path, tflite_path, variant=args.variant)
 
-    packlib.write_pack(classes, args.version, args.dest)  # also creates args.dest
-    model_path = args.dest / "model.tflite"
-    shutil.copy2(tflite_path, model_path)
-
+    # Built and (in verify mode) checked entirely in the work directory: --dest is
+    # never touched until we know the build is one we actually want to ship. A
+    # rebuild that doesn't match the committed model.lock must never land a bad
+    # model.tflite (or a mismatched labels.json/calibration.json/eval_report.json)
+    # where the next `flutter build` would bundle it.
     manifest = json.loads((args.work_dir / "source.json").read_text(encoding="utf-8"))
     lock = packlib.build_lock(
-        model_path,
+        tflite_path,
         variant=args.variant,
         input=MODEL_INPUT_SHAPE,
         output=[1, len(classes)],
         source_zip_sha256=manifest["source_zip_sha256"],
         onnx_sha256=onnx_sha256,
         converter={"onnx2tf": onnx2tf_version(), "tensorflow": tensorflow_version()},
+        file_name="model.tflite",
     )
 
     lock_path = args.dest / "model.lock"
+    if not args.write_lock:
+        if not lock_path.exists():
+            print(
+                f"error: {lock_path} doesn't exist yet -- run with --write-lock first",
+                file=sys.stderr,
+            )
+            return 1
+        existing = packlib.load_lock(lock_path)
+        try:
+            packlib.verify_lock(tflite_path, existing)
+        except packlib.LockMismatch as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+
+    # Verification (or --write-lock) passed: now it's safe to stage the pack.
+    args.dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(tflite_path, args.dest / "model.tflite")
+    packlib.write_pack(classes, args.version, args.dest)
+
     if args.write_lock:
         packlib.write_lock(lock, args.dest)
         print(f"model.lock written: sha256={lock.sha256} size={lock.size}")
-        return 0
-
-    if not lock_path.exists():
-        print(
-            f"error: {lock_path} doesn't exist yet -- run with --write-lock first", file=sys.stderr
-        )
-        return 1
-    existing = packlib.load_lock(lock_path)
-    try:
-        packlib.verify_lock(model_path, existing)
-    except packlib.LockMismatch as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
-    print(f"model.lock verified: sha256={lock.sha256} size={lock.size}")
+    else:
+        print(f"model.lock verified: sha256={lock.sha256} size={lock.size}")
     return 0
 
 

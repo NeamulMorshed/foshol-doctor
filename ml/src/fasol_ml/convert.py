@@ -54,7 +54,7 @@ def tensorflow_version() -> str:
 def _sample_batch(size: int = 224, count: int = _SAMPLE_COUNT) -> np.ndarray:
     """NHWC float32 in [0, 1], stacked -- the shape onnx2tf's own sample data takes."""
     images = [
-        np.asarray(synthetic_image(seed, size=size), dtype=np.float32) / 255.0
+        np.asarray(synthetic_image(seed, width=size, height=size), dtype=np.float32) / 255.0
         for seed in range(count)
     ]
     return np.stack(images, axis=0)

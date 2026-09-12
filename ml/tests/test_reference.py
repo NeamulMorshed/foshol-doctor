@@ -4,7 +4,7 @@ base dependencies only -- onnxruntime is only needed to run the model itself."""
 import numpy as np
 from PIL import Image
 
-from fasol_ml.reference import preprocess, synthetic_image
+from fasol_ml.reference import _generate_fixtures_with, preprocess, synthetic_image
 
 
 def test_preprocess_matches_hand_computed_values_on_a_2x2_image():
@@ -49,11 +49,48 @@ def test_preprocess_applies_exif_orientation():
 
 
 def test_synthetic_image_is_deterministic_for_a_seed():
-    a = np.asarray(synthetic_image(42, size=32))
-    b = np.asarray(synthetic_image(42, size=32))
-    c = np.asarray(synthetic_image(43, size=32))
+    a = np.asarray(synthetic_image(42, width=40, height=32))
+    b = np.asarray(synthetic_image(42, width=40, height=32))
+    c = np.asarray(synthetic_image(43, width=40, height=32))
 
     np.testing.assert_array_equal(a, b)
     assert not np.array_equal(a, c)
-    assert a.shape == (32, 32, 3)
+    assert a.shape == (32, 40, 3)  # PIL/numpy: (height, width, channels)
     assert a.dtype == np.uint8
+
+
+def test_synthetic_image_is_structured_not_flat_noise():
+    # A real photo has spatial structure a preprocessing bug can disturb (a
+    # channel swap, a rotation); flat per-pixel noise mostly averages that
+    # disturbance away. The red channel should correlate strongly with the x
+    # position (a gradient), not look like independent random noise -- the small
+    # off-centre block doesn't move the correlation much.
+    width, height = 64, 48
+    pixels = np.asarray(synthetic_image(7, width=width, height=height), dtype=np.float64)
+    x = np.tile(np.arange(width), (height, 1))
+    correlation = np.corrcoef(pixels[:, :, 0].ravel(), x.ravel())[0, 1]
+    assert correlation > 0.8
+
+
+def test_generate_fixtures_computes_from_the_saved_jpeg_not_the_in_memory_image(tmp_path):
+    # Regression: reference.json must reflect exactly what ships (the JPEG on
+    # disk, compression included), not the pre-compression in-memory image --
+    # otherwise a correct Task 2/5 implementation, which only ever sees the saved
+    # file, fails parity against this reference.
+    captured_tensors = []
+
+    def fake_infer(nchw):
+        captured_tensors.append(nchw)
+        return np.zeros(2, dtype=np.float32)
+
+    _generate_fixtures_with(fake_infer, ["a", "b"], tmp_path, count=1, seed=123)
+
+    saved_image = Image.open(tmp_path / "synthetic-1.jpg")
+    expected_from_saved_file = preprocess(saved_image).transpose(0, 3, 1, 2)
+    pre_save_image = synthetic_image(123, width=320, height=240)
+    tensor_from_pre_save_image = preprocess(pre_save_image).transpose(0, 3, 1, 2)
+
+    np.testing.assert_array_equal(captured_tensors[0], expected_from_saved_file)
+    # JPEG (lossy) compression means the saved file never round-trips exactly --
+    # if this ever became equal, the fixture generator stopped saving as JPEG.
+    assert not np.array_equal(captured_tensors[0], tensor_from_pre_save_image)

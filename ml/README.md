@@ -53,8 +53,17 @@ keeps 100% top-1 agreement with ONNX. Int8 needs a real calibration set the ML t
 hasn't sent yet (owner item O5), so it isn't produced here.
 
 Two conversions on the machine that built this pack were byte-identical, so with the
-pinned converter versions in `model.lock`, rebuilding is exact. If your `install
---write-lock` produces a different sha256, that's fine -- the lock records *your*
-hash -- but then run `fasol-ml parity` against a folder of real photos and confirm
-9/9 top-1 agreement with ONNX and a max probability difference of 0.02 or less
-before trusting it.
+pinned converter versions in `model.lock`, rebuilding is exact.
+
+A different sha256 is acceptable in **exactly one** situation: you ran `install
+--write-lock` yourself (you're establishing a new lock, not checking an existing
+one) *and* you then ran `fasol-ml parity` against a folder of real photos and got
+9/9 top-1 agreement with ONNX and a max probability difference of 0.02 or less.
+Only then does the lock get to record *your* hash.
+
+A plain `install` (no `--write-lock`) whose hash differs from the committed
+`model.lock` is **not** "probably fine" -- it is a failure. It means this machine's
+rebuild doesn't match what's checked in, and the mismatch must be resolved (pin
+drift, a different platform, a stale `.work/`) before the result is trusted or
+shipped. That's the whole point of `install` without `--write-lock`: it exits
+non-zero exactly so a bad rebuild can't quietly become `assets/models/rice-v0.1.0/model.tflite`.

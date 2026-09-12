@@ -177,6 +177,81 @@ def test_install_records_the_onnx_hash_from_before_conversion_mutates_it(tmp_pat
     assert lock["onnx_sha256"] == hashlib.sha256(onnx_bytes).hexdigest()
 
 
+def test_install_verify_mode_does_not_stage_a_mismatched_build(tmp_path, monkeypatch):
+    # Regression: a rebuild that doesn't match the committed model.lock (a
+    # converter-version drift) must never land model.tflite or the JSON files in
+    # --dest -- the next `flutter build` would otherwise bundle the bad model.
+    classes = ["a", "b"]
+    onnx_bytes = b"onnx-bytes"
+    zip_path = tmp_path / "stage1.zip"
+    _make_zip(
+        zip_path,
+        [("classes.json", json.dumps(classes).encode()), ("fasol_doctor.onnx", onnx_bytes)],
+    )
+
+    # A committed lock for a build that no longer reproduces -- dest holds only
+    # model.lock, the way a fresh checkout would (model.tflite is gitignored).
+    dest = tmp_path / "assets"
+    dest.mkdir()
+    good_lock = {
+        "file": "model.tflite",
+        "sha256": hashlib.sha256(b"expected-good-bytes").hexdigest(),
+        "size": len(b"expected-good-bytes"),
+        "variant": "float16",
+        "input": [1, 224, 224, 3],
+        "output": [1, 2],
+        "source_zip_sha256": "x" * 64,
+        "onnx_sha256": hashlib.sha256(onnx_bytes).hexdigest(),
+        "converter": {"onnx2tf": "1.28.8", "tensorflow": "2.19.1"},
+    }
+    (dest / "model.lock").write_text(json.dumps(good_lock))
+
+    def fake_convert_drifted(onnx_path, dest_path, *, variant):
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        dest_path.write_bytes(b"different-bytes-this-build")  # doesn't match good_lock
+        return dest_path
+
+    monkeypatch.setattr("fasol_ml.convert.convert", fake_convert_drifted)
+    monkeypatch.setattr("fasol_ml.convert.onnx2tf_version", lambda: "1.28.8")
+    monkeypatch.setattr("fasol_ml.convert.tensorflow_version", lambda: "2.19.1")
+
+    rc = main(["install", str(zip_path), "--dest", str(dest), "--work-dir", str(tmp_path / "work")])
+
+    assert rc == 1
+    assert not (dest / "model.tflite").exists()
+    assert not (dest / "labels.json").exists()
+    assert not (dest / "calibration.json").exists()
+    assert not (dest / "eval_report.json").exists()
+    # The committed lock itself is untouched.
+    assert json.loads((dest / "model.lock").read_text()) == good_lock
+
+
+def test_install_verify_mode_fails_clearly_when_lock_is_missing(tmp_path, monkeypatch):
+    classes = ["a", "b"]
+    onnx_bytes = b"onnx-bytes"
+    zip_path = tmp_path / "stage1.zip"
+    _make_zip(
+        zip_path,
+        [("classes.json", json.dumps(classes).encode()), ("fasol_doctor.onnx", onnx_bytes)],
+    )
+
+    def fake_convert(onnx_path, dest_path, *, variant):
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        dest_path.write_bytes(b"some-bytes")
+        return dest_path
+
+    monkeypatch.setattr("fasol_ml.convert.convert", fake_convert)
+    monkeypatch.setattr("fasol_ml.convert.onnx2tf_version", lambda: "1.28.8")
+    monkeypatch.setattr("fasol_ml.convert.tensorflow_version", lambda: "2.19.1")
+
+    dest = tmp_path / "assets"  # no model.lock here at all
+
+    rc = main(["install", str(zip_path), "--dest", str(dest), "--work-dir", str(tmp_path / "work")])
+
+    assert rc == 1
+    assert not (dest / "model.tflite").exists()
+
+
 def test_unknown_command_is_a_usage_error(capsys):
     try:
         main(["bogus"])

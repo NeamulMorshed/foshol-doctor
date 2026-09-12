@@ -69,6 +69,27 @@ def test_write_pack_writes_all_three_json_files(tmp_path):
     }
 
 
+def test_build_lock_can_record_a_canonical_file_name(tmp_path):
+    # install builds the tflite file under a working name (e.g. model_float16.tflite)
+    # and verifies it before ever copying it into the pack as model.tflite -- the
+    # lock's "file" field must say "model.tflite" regardless of that working name.
+    model_path = tmp_path / "model_float16.tflite"
+    model_path.write_bytes(b"a" * 100)
+
+    lock = build_lock(
+        model_path,
+        variant="float16",
+        input=[1, 224, 224, 3],
+        output=[1, 6],
+        source_zip_sha256="s" * 64,
+        onnx_sha256="o" * 64,
+        converter=CONVERTER,
+        file_name="model.tflite",
+    )
+
+    assert lock.file == "model.tflite"
+
+
 def test_verify_lock_raises_on_a_different_sha256(tmp_path):
     model_path = tmp_path / "model.tflite"
     model_path.write_bytes(b"a" * 100)
