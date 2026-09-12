@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
-import 'dart:math';
+import 'dart:math' hide log;
 
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_content/fd_content.dart';
@@ -12,6 +13,27 @@ import 'package:http/http.dart' as http;
 import 'config.dart';
 import 'platform_credential_store.dart';
 import 'platform_device_key.dart';
+
+// Null when raw is empty, or isn't a usable Ed25519 public key: a phone without a key
+// should never download a pack, and a bad key must disable pack updates only, never
+// sync as a whole (Task 14 review fix). A top-level function so it's testable without
+// building the rest of the graph.
+List<int>? decodePackPublicKey(String raw) {
+  if (raw.isEmpty) return null;
+  try {
+    final key = base64Decode(raw);
+    if (key.length != 32) {
+      throw FormatException('wrong length: ${key.length} bytes');
+    }
+    return key;
+  } on FormatException catch (error) {
+    log(
+      'FASOL_PACK_PUBLIC_KEY is not a usable Ed25519 key, pack updates are off: $error',
+      name: 'fasol.sync',
+    );
+    return null;
+  }
+}
 
 // One sync pass's graph, built in WorkManager's background isolate (P1b-2). It opens the
 // same database file as the app; WAL and busy_timeout keep either side from failing on
@@ -78,16 +100,17 @@ final class SyncGraph {
       // uniqueness guarantee needed, just enough entropy that two engines racing to open
       // WorkManager's periodic and one-off tasks never collide (Task 11 review finding 1).
       '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 31)}',
-      AppConfig.packPublicKey.isEmpty
-          ? null
-          : UpdateContentPack(
-              updates: ManifestClient(baseUrl: api, httpClient: authed),
-              installer: DirectoryPackInstaller(
-                Directory('$files/packs'),
-                publicKey: base64Decode(AppConfig.packPublicKey),
-              ),
-              appVersion: AppConfig.appVersion,
-            ),
+      switch (decodePackPublicKey(AppConfig.packPublicKey)) {
+        null => null,
+        final key => UpdateContentPack(
+          updates: ManifestClient(baseUrl: api, httpClient: authed),
+          installer: DirectoryPackInstaller(
+            Directory('$files/packs'),
+            publicKey: key,
+          ),
+          appVersion: AppConfig.appVersion,
+        ),
+      },
     );
   }
 
@@ -111,7 +134,20 @@ final class SyncGraph {
     if (!await _lease.acquire(_leaseHolder)) return null;
     try {
       final report = await _syncNow();
-      await _updatePack?.call();
+      // Push and pull already ran: a pack failure — a bad signature, a full disk, or
+      // anything else — must never fail the pass, or WorkManager retries the whole
+      // thing, including events and media that already succeeded (Task 14 review
+      // finding 1).
+      try {
+        await _updatePack?.call();
+      } catch (error, stackTrace) {
+        log(
+          'pack update failed, will retry next pass: $error',
+          name: 'fasol.sync',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
       return report;
     } finally {
       await _lease.release(_leaseHolder);

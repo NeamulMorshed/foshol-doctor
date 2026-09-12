@@ -1,18 +1,4 @@
-// Orders "major.minor.patch" versions of packs and of the app (plan §4.4).
-int compareVersions(String a, String b) {
-  final left = _parts(a);
-  final right = _parts(b);
-  for (var i = 0; i < 3; i++) {
-    final c = left[i].compareTo(right[i]);
-    if (c != 0) return c;
-  }
-  return 0;
-}
-
-List<int> _parts(String version) {
-  final parts = version.split('.');
-  if (parts.length != 3) {
-    throw FormatException('not a major.minor.patch version: $version');
-  }
-  return [for (final p in parts) int.parse(p)];
-}
+// compareVersions lives in fd_domain now — fd_application needs it too for the
+// min_app_version check, and there is only one copy (Task 14 review fix). Re-exported
+// here so fd_content's own public API is unchanged.
+export 'package:fd_domain/fd_domain.dart' show compareVersions;

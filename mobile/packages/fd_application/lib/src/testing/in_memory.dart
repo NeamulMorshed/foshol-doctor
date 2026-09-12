@@ -330,10 +330,18 @@ final class FakeContentUpdates implements ContentUpdates {
 
 // The real signature and hash checks are fd_content's; these flags stand in for them.
 final class InMemoryPackInstaller implements PackInstaller {
-  InMemoryPackInstaller({this.trusts = true, this.rejectsFiles = false});
+  InMemoryPackInstaller({
+    this.trusts = true,
+    this.rejectsFiles = false,
+    this.diskFails = false,
+  });
 
   final bool trusts;
   final bool rejectsFiles;
+
+  // Stands in for a FileSystemException the real installer would throw as a
+  // SyncFailure (Task 14 review fix).
+  final bool diskFails;
 
   // Content version → path → bytes.
   final installed = <String, Map<String, Uint8List>>{};
@@ -349,6 +357,7 @@ final class InMemoryPackInstaller implements PackInstaller {
 
   @override
   Future<bool> reuse(String contentVersion, PackFile file) async {
+    if (diskFails) throw const SyncFailure('disk full');
     if (!file.path.startsWith('audio/')) return false;
     for (final pack in installed.values) {
       if (pack[file.path] case final bytes?) {
@@ -365,12 +374,15 @@ final class InMemoryPackInstaller implements PackInstaller {
     PackFile file,
     Uint8List bytes,
   ) async {
+    if (diskFails) throw const SyncFailure('disk full');
     if (rejectsFiles || bytes.length != file.size) return false;
     (_staged[contentVersion] ??= {})[file.path] = bytes;
     return true;
   }
 
   @override
-  Future<void> commit(String contentVersion, PackOffer offer) async =>
-      installed[contentVersion] = _staged.remove(contentVersion) ?? {};
+  Future<void> commit(String contentVersion, PackOffer offer) async {
+    if (diskFails) throw const SyncFailure('disk full');
+    installed[contentVersion] = _staged.remove(contentVersion) ?? {};
+  }
 }

@@ -13,8 +13,17 @@ import 'pack_source.dart';
 //   <root>/.staging/<content_version>/ a pack being downloaded
 // A pack moves into place only when every file is there and checked.
 final class DirectoryPackInstaller implements PackInstaller {
+  // Checked eagerly: a wrong-length key would otherwise throw ArgumentError from
+  // inside Ed25519().verify on every sync pass instead of failing once, here, at
+  // startup (Task 14 review fix).
   DirectoryPackInstaller(this.root, {required List<int> publicKey})
-    : _publicKey = SimplePublicKey(publicKey, type: KeyPairType.ed25519);
+    : _publicKey = publicKey.length == 32
+          ? SimplePublicKey(publicKey, type: KeyPairType.ed25519)
+          : throw ArgumentError.value(
+              publicKey.length,
+              'publicKey.length',
+              'an Ed25519 public key is 32 bytes',
+            );
 
   static const _staging = '.staging';
 
@@ -30,6 +39,10 @@ final class DirectoryPackInstaller implements PackInstaller {
           DirectoryPackSource(dir),
   ];
 
+  // offer.signature is unsigned server input: a bad base64 string is a
+  // FormatException, and a signature that decodes but isn't 64 bytes is a StateError
+  // from inside the Ed25519 check (Task 14 review fix). Either way, it just doesn't
+  // verify.
   @override
   Future<VerifiedManifest?> verify(PackOffer offer) async {
     try {
@@ -43,6 +56,10 @@ final class DirectoryPackInstaller implements PackInstaller {
       return verified ? VerifiedManifest.parse(offer.manifest) : null;
     } on FormatException {
       return null;
+    } on ArgumentError {
+      return null;
+    } on StateError {
+      return null;
     }
   }
 
@@ -54,16 +71,20 @@ final class DirectoryPackInstaller implements PackInstaller {
   @override
   Future<bool> reuse(String contentVersion, PackFile file) async {
     if (!file.path.startsWith('audio/')) return false;
-    for (final pack in installedPacks(root)) {
-      final source = File('${pack.root.path}/${file.path}');
-      if (await source.exists()) {
-        final target = File('${_staged(contentVersion)}/${file.path}');
-        await target.parent.create(recursive: true);
-        await source.copy(target.path);
-        return true;
+    try {
+      for (final pack in installedPacks(root)) {
+        final source = File('${pack.root.path}/${file.path}');
+        if (await source.exists()) {
+          final target = File('${_staged(contentVersion)}/${file.path}');
+          await target.parent.create(recursive: true);
+          await source.copy(target.path);
+          return true;
+        }
       }
+      return false;
+    } on FileSystemException catch (error) {
+      throw SyncFailure('pack storage: ${error.message}');
     }
-    return false;
   }
 
   @override
@@ -76,18 +97,26 @@ final class DirectoryPackInstaller implements PackInstaller {
         '${sha256.convert(bytes)}' != file.sha256) {
       return false;
     }
-    final target = File('${_staged(contentVersion)}/${file.path}');
-    await target.parent.create(recursive: true);
-    await target.writeAsBytes(bytes, flush: true);
-    return true;
+    try {
+      final target = File('${_staged(contentVersion)}/${file.path}');
+      await target.parent.create(recursive: true);
+      await target.writeAsBytes(bytes, flush: true);
+      return true;
+    } on FileSystemException catch (error) {
+      throw SyncFailure('pack storage: ${error.message}');
+    }
   }
 
   @override
   Future<void> commit(String contentVersion, PackOffer offer) async {
-    final staged = Directory(_staged(contentVersion));
-    await File('${staged.path}/manifest.json').writeAsString(offer.manifest);
-    await File('${staged.path}/manifest.sig').writeAsString(offer.signature);
-    await staged.rename(_committed(contentVersion));
+    try {
+      final staged = Directory(_staged(contentVersion));
+      await File('${staged.path}/manifest.json').writeAsString(offer.manifest);
+      await File('${staged.path}/manifest.sig').writeAsString(offer.signature);
+      await staged.rename(_committed(contentVersion));
+    } on FileSystemException catch (error) {
+      throw SyncFailure('pack storage: ${error.message}');
+    }
   }
 
   String _staged(String contentVersion) =>

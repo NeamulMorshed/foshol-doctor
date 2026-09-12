@@ -12,21 +12,27 @@ final clipPath = 'audio/$clipSha.opus';
 final packJson = Uint8List.fromList(utf8.encode('{"format":1}'));
 final clip = Uint8List.fromList([1, 2, 3]);
 
-String manifest({String path = 'pack.json', String contentVersion = version}) =>
-    jsonEncode({
-      'format': 1,
-      'content_version': contentVersion,
-      'pack_id': 'fixture-rice',
-      'version': '0.2.0',
-      'min_app_version': '0.1.0',
-      'files': [
-        {'path': path, 'sha256': packSha, 'size': packJson.length},
-        {'path': clipPath, 'sha256': clipSha, 'size': clip.length},
-      ],
-    });
+String manifest({
+  String path = 'pack.json',
+  String contentVersion = version,
+  String minAppVersion = '0.1.0',
+}) => jsonEncode({
+  'format': 1,
+  'content_version': contentVersion,
+  'pack_id': 'fixture-rice',
+  'version': '0.2.0',
+  'min_app_version': minAppVersion,
+  'files': [
+    {'path': path, 'sha256': packSha, 'size': packJson.length},
+    {'path': clipPath, 'sha256': clipSha, 'size': clip.length},
+  ],
+});
 
-PackOffer offer() =>
-    PackOffer(contentVersion: version, manifest: manifest(), signature: 'c2ln');
+PackOffer offer({String minAppVersion = '0.1.0'}) => PackOffer(
+  contentVersion: version,
+  manifest: manifest(minAppVersion: minAppVersion),
+  signature: 'c2ln',
+);
 
 UpdateContentPack update(ContentUpdates updates, PackInstaller installer) =>
     UpdateContentPack(
@@ -117,10 +123,31 @@ void main() {
     );
   });
 
+  test('a disk error gives PackUpdateUnavailable', () async {
+    final installer = InMemoryPackInstaller(diskFails: true);
+
+    expect(await update(updates, installer)(), isA<PackUpdateUnavailable>());
+    expect(installer.installed, isEmpty);
+  });
+
+  test('a min_app_version newer than this app gives PackRejected', () async {
+    final tooNew = FakeContentUpdates(
+      offer: offer(minAppVersion: '9.9.9'),
+      files: {packSha: packJson, clipSha: clip},
+    );
+
+    expect(
+      await update(tooNew, InMemoryPackInstaller())(),
+      isA<PackRejected>(),
+    );
+    expect(tooNew.downloaded, isEmpty);
+  });
+
   group('VerifiedManifest.parse', () {
     test('reads the pack files', () {
       final parsed = VerifiedManifest.parse(manifest());
       expect(parsed.contentVersion, version);
+      expect(parsed.minAppVersion, '0.1.0');
       expect([for (final f in parsed.files) f.path], ['pack.json', clipPath]);
     });
 
@@ -134,6 +161,13 @@ void main() {
     test('refuses a content version that could name a directory', () {
       expect(
         () => VerifiedManifest.parse(manifest(contentVersion: '../x@1.0.0')),
+        throwsFormatException,
+      );
+    });
+
+    test('refuses a min_app_version that is not major.minor.patch', () {
+      expect(
+        () => VerifiedManifest.parse(manifest(minAppVersion: '9')),
         throwsFormatException,
       );
     });

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:cryptography/cryptography.dart';
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_application/testing.dart';
 import 'package:fd_content/fd_content.dart';
 import 'package:test/test.dart';
 
@@ -90,6 +91,51 @@ void main() {
     }
     await installer.commit(offer.contentVersion, offer);
   }
+
+  test('a key of the wrong length fails at construction', () {
+    expect(
+      () => DirectoryPackInstaller(root, publicKey: List.filled(31, 0)),
+      throwsArgumentError,
+    );
+  });
+
+  test(
+    'a signature that is not 64 bytes gives PackRejected, not a crash',
+    () async {
+      final offer = await signer.offer('0.2.0', {
+        'pack.json': await packJson('0.2.0'),
+      });
+      final truncated = PackOffer(
+        contentVersion: offer.contentVersion,
+        manifest: offer.manifest,
+        signature: base64Encode(base64Decode(offer.signature).sublist(0, 63)),
+      );
+
+      expect(await installer.verify(truncated), isNull);
+      expect(
+        await UpdateContentPack(
+          updates: FakeContentUpdates(offer: truncated),
+          installer: installer,
+          appVersion: '0.1.0',
+        )(),
+        isA<PackRejected>(),
+      );
+    },
+  );
+
+  test('a disk error becomes a SyncFailure, not a crash', () async {
+    final offer = await signer.offer('0.2.0', {
+      'pack.json': await packJson('0.2.0'),
+    });
+    final [file] = (await installer.verify(offer))!.files;
+    // .staging must be a directory; as a plain file, staging can't create it.
+    await File('${root.path}/.staging').writeAsString('not a directory');
+
+    await expectLater(
+      installer.put(offer.contentVersion, file, await packJson('0.2.0')),
+      throwsA(isA<SyncFailure>()),
+    );
+  });
 
   test("a signed offer verifies; another key's does not", () async {
     final files = {'pack.json': await packJson('0.2.0')};

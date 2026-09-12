@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_domain/fd_domain.dart';
 
 import 'built_pack.dart';
 import 'pack_source.dart';
-import 'versions.dart';
 
 // The packs installed on this device: the baseline from app assets plus any updates
 // (Task 14). A new case opens with the newest pack this app can read; an old case keeps
@@ -28,22 +28,35 @@ final class PackShelf {
     );
   }
 
+  // The first source is the baseline that ships with the app: it must always parse, so
+  // its error surfaces (the app can't run without a pack). Any other source is an
+  // installed update a server bug could have staged badly; it is skipped, not fatal
+  // (Task 14 review fix).
   static Future<PackShelf> open(
     List<PackSource> sources, {
     required String appVersion,
     String language = 'bn',
-  }) async => PackShelf(
-    [
-      for (final source in sources)
-        BuiltPack.parse(
-          jsonDecode(await source.readString('pack.json'))
-              as Map<String, Object?>,
-          source,
-        ),
-    ],
-    appVersion: appVersion,
-    language: language,
-  );
+  }) async {
+    final packs = <BuiltPack>[];
+    for (final (i, source) in sources.indexed) {
+      try {
+        packs.add(
+          BuiltPack.parse(
+            jsonDecode(await source.readString('pack.json'))
+                as Map<String, Object?>,
+            source,
+          ),
+        );
+      } catch (error) {
+        if (i == 0) rethrow;
+        log(
+          'installed pack $i is unreadable, skipped: $error',
+          name: 'fasol.content',
+        );
+      }
+    }
+    return PackShelf(packs, appVersion: appVersion, language: language);
+  }
 
   final String language;
   late final BuiltPack active;

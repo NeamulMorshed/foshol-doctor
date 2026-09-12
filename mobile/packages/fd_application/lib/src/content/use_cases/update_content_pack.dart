@@ -1,3 +1,5 @@
+import 'package:fd_domain/fd_domain.dart';
+
 import '../../sync/ports/sync_gateway.dart';
 import '../ports/content_updates.dart';
 import '../ports/pack_installer.dart';
@@ -54,6 +56,11 @@ final class UpdateContentPack {
       final manifest = await installer.verify(offer);
       if (manifest == null || manifest.contentVersion != offer.contentVersion) {
         return const PackRejected('the manifest signature does not verify');
+      }
+      if (compareVersions(manifest.minAppVersion, appVersion) > 0) {
+        return PackRejected(
+          'needs app ${manifest.minAppVersion}, this app is $appVersion',
+        );
       }
       var downloaded = 0;
       for (final file in manifest.files) {

@@ -174,4 +174,15 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test(
+    'a corrupt installed pack is skipped; the baseline stays active',
+    () async {
+      final corrupt = await variant((p) => {...p, 'format': 2});
+
+      final s = await PackShelf.open([baseline, corrupt], appVersion: '0.1.0');
+
+      expect(PackAgronomyRules(s).activeVersion, baselineVersion);
+    },
+  );
 }

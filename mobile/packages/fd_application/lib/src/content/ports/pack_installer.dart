@@ -19,10 +19,12 @@ final class PackFile {
 final class VerifiedManifest {
   VerifiedManifest({
     required this.contentVersion,
+    required this.minAppVersion,
     required List<PackFile> files,
   }) : files = List.unmodifiable(files);
 
   static final _contentVersion = RegExp(r'^[a-z0-9-]+@[0-9]+\.[0-9]+\.[0-9]+$');
+  static final _version = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+$');
   static final _path = RegExp(r'^(pack\.json|audio/[0-9a-f]{64}\.opus)$');
   static final _sha = RegExp(r'^[0-9a-f]{64}$');
 
@@ -38,6 +40,10 @@ final class VerifiedManifest {
         !_contentVersion.hasMatch(contentVersion)) {
       throw FormatException('bad content_version: $contentVersion');
     }
+    final minAppVersion = json['min_app_version'];
+    if (minAppVersion is! String || !_version.hasMatch(minAppVersion)) {
+      throw FormatException('bad min_app_version: $minAppVersion');
+    }
     final files = [
       for (final entry in (json['files'] as List?) ?? const [])
         switch (entry) {
@@ -52,10 +58,17 @@ final class VerifiedManifest {
         },
     ];
     if (files.isEmpty) throw const FormatException('a manifest lists files');
-    return VerifiedManifest(contentVersion: contentVersion, files: files);
+    return VerifiedManifest(
+      contentVersion: contentVersion,
+      minAppVersion: minAppVersion,
+      files: files,
+    );
   }
 
   final String contentVersion;
+
+  // Checked against the app's own version before any file is downloaded.
+  final String minAppVersion;
   final List<PackFile> files;
 }
 
