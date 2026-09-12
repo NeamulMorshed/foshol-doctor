@@ -135,6 +135,15 @@ const testPackKeys = [
   'loc.fixture_union_2',
   'ask.lesion_margin',
   'ask.leaf_closeup',
+  'describe.part.leaf',
+  'describe.part.whole_plant',
+  'describe.symptom.margin_streaks',
+  'describe.symptom.brown_spots',
+  'describe.symptom.yellow_orange',
+  'describe.symptom.stunted',
+  'describe.q.spread_fast',
+  'describe.q.neighbours_affected',
+  'describe.q.rain_or_flood',
 ];
 
 // Every line's text is "bn:<key>", so tests find copy without knowing Bangla.
@@ -168,6 +177,7 @@ PackCopy testCopy({
   },
   problems: problems,
   images: {'photo.blb.1': photoUri('blb.1'), 'photo.blb.2': photoUri('blb.2')},
+  describe: testDescribeCopy(),
 );
 
 const testProfile = FarmerProfile(
@@ -330,6 +340,7 @@ AgronomyRules testRules() => FakeAgronomyRules(
       treatments: [testBlbTreatment],
       asks: [testMarginAsk],
       defaultAsk: testLeafAsk,
+      describe: testDescribeRules,
       problemIds: const [
         'bacterial_leaf_blight',
         'brown_spot',
@@ -339,6 +350,124 @@ AgronomyRules testRules() => FakeAgronomyRules(
       ],
     ),
   },
+);
+
+// The fixture pack's describe rules (content/packs/fixture-rice/describe/rules.yaml).
+final testDescribeRules = DescribeRules(
+  floor: 0.5,
+  fairlySureAt: 0.65,
+  symptoms: [
+    DescribeSymptom(
+      id: 'margin_streaks',
+      part: 'leaf',
+      scores: const {
+        'bacterial_leaf_blight': 0.6,
+        'brown_spot': 0.15,
+        'tungro': 0.15,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'brown_spots',
+      part: 'leaf',
+      scores: const {
+        'brown_spot': 0.6,
+        'bacterial_leaf_blight': 0.2,
+        'tungro': 0.1,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'yellow_orange',
+      part: 'leaf',
+      scores: const {
+        'tungro': 0.6,
+        'bacterial_leaf_blight': 0.15,
+        'brown_spot': 0.15,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'stunted',
+      part: 'whole_plant',
+      scores: const {
+        'tungro': 0.7,
+        'bacterial_leaf_blight': 0.1,
+        'brown_spot': 0.1,
+        'healthy': 0.1,
+      },
+    ),
+  ],
+  questions: [
+    DescribeQuestion(
+      id: 'spread_fast',
+      yes: const {'bacterial_leaf_blight': 1.5, 'tungro': 1.3},
+      no: const {'brown_spot': 1.3, 'healthy': 1.2},
+    ),
+    DescribeQuestion(
+      id: 'neighbours_affected',
+      yes: const {
+        'bacterial_leaf_blight': 1.3,
+        'tungro': 1.5,
+        'brown_spot': 1.2,
+      },
+      no: const {'healthy': 1.5},
+    ),
+    DescribeQuestion(
+      id: 'rain_or_flood',
+      yes: const {'bacterial_leaf_blight': 1.6},
+      no: const {'brown_spot': 1.2},
+    ),
+  ],
+);
+
+DescribeCopy testDescribeCopy() => DescribeCopy(
+  parts: const [
+    DescribePartCopy(
+      id: 'leaf',
+      nameKey: 'describe.part.leaf',
+      icon: DescribeIcon.leaf,
+    ),
+    DescribePartCopy(
+      id: 'whole_plant',
+      nameKey: 'describe.part.whole_plant',
+      icon: DescribeIcon.wholePlant,
+    ),
+  ],
+  symptoms: [
+    DescribeSymptomCopy(
+      id: 'margin_streaks',
+      part: 'leaf',
+      nameKey: 'describe.symptom.margin_streaks',
+      imageUri: photoUri('blb.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'brown_spots',
+      part: 'leaf',
+      nameKey: 'describe.symptom.brown_spots',
+      imageUri: photoUri('brown_spot.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'yellow_orange',
+      part: 'leaf',
+      nameKey: 'describe.symptom.yellow_orange',
+      imageUri: photoUri('tungro.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'stunted',
+      part: 'whole_plant',
+      nameKey: 'describe.symptom.stunted',
+      imageUri: photoUri('tungro.1'),
+    ),
+  ],
+  questions: const [
+    DescribeQuestionCopy(id: 'spread_fast', key: 'describe.q.spread_fast'),
+    DescribeQuestionCopy(
+      id: 'neighbours_affected',
+      key: 'describe.q.neighbours_affected',
+    ),
+    DescribeQuestionCopy(id: 'rain_or_flood', key: 'describe.q.rain_or_flood'),
+  ],
 );
 
 const testDevice = DeviceContext(

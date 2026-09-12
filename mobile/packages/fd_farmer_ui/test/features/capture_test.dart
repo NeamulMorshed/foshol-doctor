@@ -8,6 +8,8 @@ import '../support/harness.dart';
 Future<void> openCamera(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('diagnose-now')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('start-photo')));
+  await tester.pumpAndSettle();
 }
 
 // Frames arrive a little apart, as a camera sends them.
@@ -189,18 +191,22 @@ void main() {
     expect(photos.discarded, isEmpty);
   });
 
-  testWidgets('camera denied: one sentence, and a person to ask', (
-    tester,
-  ) async {
-    final dialer = FakeDialer();
-    camera = FakeCaptureCamera(startsWith: CameraStart.denied);
-    await pump(tester, dialer: dialer);
-    await openCamera(tester);
+  testWidgets(
+    'camera denied: what is lost, then the describe path, and a person',
+    (tester) async {
+      final dialer = FakeDialer();
+      camera = FakeCaptureCamera(startsWith: CameraStart.denied);
+      await pump(tester, dialer: dialer);
+      await openCamera(tester);
 
-    expect(voice.said.last, UiKeys.captureCameraDenied);
-    await tester.tap(find.byKey(const Key('ask-person')));
-    expect(dialer.dialled, ['16123']);
-  });
+      expect(voice.said.last, UiKeys.captureDeniedDescribe);
+      await tester.tap(find.byKey(const Key('ask-person')));
+      expect(dialer.dialled, ['16123']);
+      await tester.tap(find.byKey(const Key('describe-instead')));
+      await tester.pumpAndSettle();
+      expect(location(tester), Routes.describe);
+    },
+  );
 
   testWidgets(
     'low storage warns before the camera; clearing sent photos opens it',
@@ -219,15 +225,16 @@ void main() {
     },
   );
 
-  testWidgets('"I can\'t take a photo" is always there, and leads to help', (
-    tester,
-  ) async {
-    await pump(tester);
-    await openCamera(tester);
+  testWidgets(
+    '"I can\'t take a photo" is always there, and leads to the describe path',
+    (tester) async {
+      await pump(tester);
+      await openCamera(tester);
 
-    await tester.tap(find.byKey(const Key('cant-take-photo')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cant-take-photo')));
+      await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.help);
-  });
+      expect(location(tester), Routes.describe);
+    },
+  );
 }

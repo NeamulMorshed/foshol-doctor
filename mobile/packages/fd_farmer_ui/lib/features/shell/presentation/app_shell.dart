@@ -6,7 +6,7 @@ import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
 // Home · Gallery · Diagnose · Help · Me (amendment-04; PRD §21 had Khata). Diagnose is a
-// centre that opens the camera directly (flows §5.1); it isn't a tab. The prototype's
+// raised centre that asks how to show the plant (row 7); it isn't a tab. The prototype's
 // bar (`.bottomnav`), with 56dp targets (reconciliation C10).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -69,7 +69,7 @@ class _DiagnoseButton extends StatelessWidget {
               padding: EdgeInsets.zero,
               minimumSize: const Size.square(64),
             ),
-            onPressed: () => context.push(Routes.capture),
+            onPressed: () => context.push(Routes.start),
             child: Icon(Icons.photo_camera, size: 30, semanticLabel: label),
           ),
         ),

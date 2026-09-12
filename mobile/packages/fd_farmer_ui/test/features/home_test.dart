@@ -15,12 +15,12 @@ void main() {
     expect(find.text(bn(UiKeys.homeDiagnoseNow)), findsOneWidget);
   });
 
-  testWidgets('Diagnose Now opens the camera', (tester) async {
+  testWidgets('Diagnose Now asks how to show the plant', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.byKey(const Key('diagnose-now')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.capture);
+    expect(location(tester), Routes.start);
   });
 }

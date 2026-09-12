@@ -126,6 +126,16 @@ final diagnosePhotoProvider = Provider(
   ),
 );
 
+final describeCaseProvider = Provider(
+  (ref) => DescribeCase(
+    profiles: ref.watch(profileStoreProvider),
+    ids: ref.watch(idGeneratorProvider),
+    cases: ref.watch(handleCaseCommandProvider),
+    rules: ref.watch(agronomyRulesProvider),
+    models: ref.watch(modelRegistryProvider),
+  ),
+);
+
 final presentResultProvider = Provider(
   (ref) => PresentResult(
     cases: ref.watch(handleCaseCommandProvider),

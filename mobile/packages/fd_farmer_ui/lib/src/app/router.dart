@@ -10,6 +10,7 @@ import '../../features/coming_soon/presentation/coming_soon_screen.dart';
 import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/disease/presentation/disease_screen.dart';
 import '../../features/disease/presentation/which_disease_screen.dart';
+import '../../features/describe/presentation/describe_screen.dart';
 import '../../features/dispute/presentation/dispute_screen.dart';
 import '../../features/evidence/presentation/provisional_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
@@ -21,6 +22,7 @@ import '../../features/me/presentation/me_screen.dart';
 import '../../features/result/presentation/other_answers.dart';
 import '../../features/result/presentation/result_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
+import '../../features/start/presentation/start_screen.dart';
 import 'providers.dart';
 import 'ui_keys.dart';
 
@@ -40,6 +42,8 @@ abstract final class Routes {
   static const which = '/which';
   static const dispute = '/dispute';
   static const otherCrop = '/other-crop';
+  static const start = '/start';
+  static const describe = '/describe';
 
   static String disease(String problemId) => '/disease/$problemId';
 }
@@ -136,6 +140,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.otherCrop,
         builder: (_, _) => const OtherCropScreen(),
       ),
+      GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
+      GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
     ],
   );
   ref.onDispose(() {

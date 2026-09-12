@@ -113,6 +113,16 @@ abstract final class UiKeys {
   static const incidenceSkip = 'ui.incidence.skip';
   static const resultWidespread = 'ui.result.widespread';
   static const resultProvisional = 'ui.result.provisional';
+  static const startQuestion = 'ui.start.question';
+  static const startPhoto = 'ui.start.photo';
+  static const startDescribe = 'ui.start.describe';
+  static const describePart = 'ui.describe.part';
+  static const describeSymptom = 'ui.describe.symptom';
+  static const describeNone = 'ui.describe.none';
+  static const describeYes = 'ui.describe.yes';
+  static const describeNo = 'ui.describe.no';
+  static const describeLowerCeiling = 'ui.describe.lower_ceiling';
+  static const captureDeniedDescribe = 'ui.capture.denied_describe';
   static const incidencePlants = [
     'ui.incidence.plant_1',
     'ui.incidence.plant_2',
@@ -257,6 +267,16 @@ abstract final class UiKeys {
     incidenceSkip,
     resultWidespread,
     resultProvisional,
+    startQuestion,
+    startPhoto,
+    startDescribe,
+    describePart,
+    describeSymptom,
+    describeNone,
+    describeYes,
+    describeNo,
+    describeLowerCeiling,
+    captureDeniedDescribe,
     ...incidencePlants,
     ...incidenceSentences,
     ...urgencies,

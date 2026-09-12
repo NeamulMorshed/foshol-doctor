@@ -40,7 +40,7 @@ class HomeScreen extends StatelessWidget {
           key: const Key('diagnose-now'),
           textKey: UiKeys.homeDiagnoseNow,
           icon: Icons.photo_camera,
-          onPressed: () => context.push(Routes.capture),
+          onPressed: () => context.push(Routes.start),
         ),
       ],
     ),

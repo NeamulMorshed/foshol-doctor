@@ -54,8 +54,38 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.byKey(const Key('diagnose-now')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
+      await tester.pumpAndSettle();
     }),
   );
+
+  testWidgets(
+    'the Diagnose choice',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  for (final taps in [
+    <String>[],
+    ['part-leaf'],
+    ['part-leaf', 'symptom-margin_streaks'],
+  ]) {
+    testWidgets(
+      'the describe path after ${taps.length} answers',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester);
+        await go(tester, Routes.describe);
+        for (final key in taps) {
+          await tester.tap(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+        }
+      }),
+    );
+  }
 
   testWidgets(
     'the quality check',
@@ -77,6 +107,8 @@ void main() {
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));
       await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
       await tester.pumpAndSettle();
     }),
   );

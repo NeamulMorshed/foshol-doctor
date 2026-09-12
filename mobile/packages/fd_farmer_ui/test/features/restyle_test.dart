@@ -69,6 +69,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('diagnose-now')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start-photo')));
+    await tester.pumpAndSettle();
 
     final shutter = tester.widget<FilledButton>(
       find.descendant(

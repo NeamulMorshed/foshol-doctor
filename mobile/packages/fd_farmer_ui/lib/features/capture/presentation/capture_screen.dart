@@ -160,20 +160,28 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     ),
     _Phase.denied => SpokenScreen(
       key: const ValueKey('denied'),
-      lines: const [UiKeys.captureCameraDenied],
+      lines: const [UiKeys.captureDeniedDescribe],
       body: ListView(
         children: [
           const FasolCard(
             tone: CardTone.warn,
             icon: Icons.no_photography_outlined,
-            speak: [UiKeys.captureCameraDenied],
-            child: SpokenText(UiKeys.captureCameraDenied, speakOnTap: true),
+            speak: [UiKeys.captureDeniedDescribe],
+            child: SpokenText(UiKeys.captureDeniedDescribe, speakOnTap: true),
           ),
           const SizedBox(height: 24),
+          BigButton(
+            key: const Key('describe-instead'),
+            textKey: UiKeys.startDescribe,
+            icon: Icons.list_alt,
+            onPressed: () => context.pushReplacement(Routes.describe),
+          ),
+          const SizedBox(height: FasolSize.gap),
           BigButton(
             key: const Key('ask-person'),
             textKey: UiKeys.resultAskPerson,
             icon: Icons.call,
+            primary: false,
             onPressed: () => askAPerson(ref),
           ),
           const SizedBox(height: FasolSize.gap),
@@ -274,11 +282,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               ),
             ),
           ),
-          // Never trap someone at the camera (flows §5.2). The Phase 2 describe path
-          // replaces Help here.
+          // Never trap someone at the camera (flows §5.2): the describe path
+          // (phase-1b deviation 7).
           TextButton(
             key: const Key('cant-take-photo'),
-            onPressed: () => context.go(Routes.help),
+            onPressed: () => context.pushReplacement(Routes.describe),
             child: const SpokenText(UiKeys.captureCant),
           ),
         ],

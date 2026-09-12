@@ -39,6 +39,14 @@ class DisputeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: FasolSize.gap),
         BigButton(
+          key: const Key('describe-instead'),
+          textKey: UiKeys.startDescribe,
+          icon: Icons.list_alt,
+          primary: false,
+          onPressed: () => context.pushReplacement(Routes.describe),
+        ),
+        const SizedBox(height: FasolSize.gap),
+        BigButton(
           key: const Key('go-home'),
           textKey: UiKeys.goHome,
           icon: Icons.home_outlined,

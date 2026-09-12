@@ -21,15 +21,13 @@ void main() {
     }
   });
 
-  testWidgets('Diagnose in the bar opens the camera, not a tab', (
-    tester,
-  ) async {
+  testWidgets('Diagnose in the bar asks how to show the plant', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.byKey(const Key('tab-diagnose')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.capture);
+    expect(location(tester), Routes.start);
   });
 
   testWidgets('Help dials the call centre from the pack', (tester) async {

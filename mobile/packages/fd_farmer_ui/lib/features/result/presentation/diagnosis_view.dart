@@ -27,6 +27,7 @@ class DiagnosisView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inference = result.diagnosis.result;
+    final described = DescribeScorer.isDescribed(inference);
     final copy = result.copy;
     final treatment = result.treatment;
     final others = [
@@ -48,6 +49,7 @@ class DiagnosisView extends ConsumerWidget {
         UiKeys.resultLikely,
         problem.nameKey,
         bandKey(inference.band),
+        if (described) UiKeys.describeLowerCeiling,
         if (result.diagnosis.lessCertain) UiKeys.resultLessCertain,
         if (result.provisional) UiKeys.resultProvisional,
         if (result.incidence case final incidence?) ...[
@@ -95,6 +97,14 @@ class DiagnosisView extends ConsumerWidget {
                   filled: bandDots(inference.band),
                   labelKey: bandKey(inference.band),
                 ),
+                if (described) ...[
+                  const SizedBox(height: 8),
+                  const SpokenText(
+                    UiKeys.describeLowerCeiling,
+                    textAlign: TextAlign.center,
+                    speakOnTap: true,
+                  ),
+                ],
                 if (result.diagnosis.lessCertain) ...[
                   const SizedBox(height: 8),
                   const SpokenText(
@@ -114,6 +124,15 @@ class DiagnosisView extends ConsumerWidget {
               ],
             ),
           ),
+          if (described) ...[
+            const SizedBox(height: FasolSize.gap),
+            BigButton(
+              key: const Key('ask-person'),
+              textKey: UiKeys.resultAskPerson,
+              icon: Icons.call,
+              onPressed: () => askAPerson(ref),
+            ),
+          ],
           if (others.isNotEmpty) ...[
             const SizedBox(height: FasolSize.gap),
             FasolCard(
@@ -256,12 +275,13 @@ class DiagnosisView extends ConsumerWidget {
             ],
           ],
           const SizedBox(height: FasolSize.pad),
-          BigButton(
-            key: const Key('ask-person'),
-            textKey: UiKeys.resultAskPerson,
-            icon: Icons.call,
-            onPressed: () => askAPerson(ref),
-          ),
+          if (!described)
+            BigButton(
+              key: const Key('ask-person'),
+              textKey: UiKeys.resultAskPerson,
+              icon: Icons.call,
+              onPressed: () => askAPerson(ref),
+            ),
           const SizedBox(height: FasolSize.gap),
           BigButton(
             key: const Key('not-right'),
