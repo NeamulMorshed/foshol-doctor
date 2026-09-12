@@ -64,23 +64,20 @@ final class InferenceResult {
         'unsupported inference contract: ${json['contract_version']}',
       );
     }
-    final reason = json['abstain_reason'];
     return InferenceResult(
-      modelVersion: json['model_version']! as String,
-      contentVersion: json['content_version']! as String,
-      candidates: [
-        for (final c in json['candidates']! as List)
-          Candidate(
-            (c as Map)['problem_id']! as String,
-            (c['score']! as num).toDouble(),
-          ),
-      ],
-      band: ConfidenceBand.fromWire(json['band']! as String),
-      abstainReason: reason == null
-          ? null
-          : AbstainReason.fromWire(reason as String),
-      observedSigns: (json['observed_signs']! as List).cast<String>(),
-      evidenceCount: json['evidence_count']! as int,
+      modelVersion: _string(json, 'model_version'),
+      contentVersion: _string(json, 'content_version'),
+      candidates: [for (final c in _list(json, 'candidates')) _candidate(c)],
+      band: ConfidenceBand.fromWire(_string(json, 'band')),
+      abstainReason: switch (json['abstain_reason']) {
+        null => null,
+        final String reason => AbstainReason.fromWire(reason),
+        _ => throw const FormatException(
+          'payload field "abstain_reason" must be a string or null',
+        ),
+      },
+      observedSigns: _strings(json, 'observed_signs'),
+      evidenceCount: _int(json, 'evidence_count'),
     );
   }
 
@@ -134,3 +131,41 @@ final class InferenceResult {
     evidenceCount,
   );
 }
+
+String _string(Map<String, Object?> json, String key) => switch (json[key]) {
+  final String value => value,
+  _ => throw FormatException('payload field "$key" must be a string'),
+};
+
+int _int(Map<String, Object?> json, String key) => switch (json[key]) {
+  final int value => value,
+  _ => throw FormatException('payload field "$key" must be an integer'),
+};
+
+List<Object?> _list(Map<String, Object?> json, String key) =>
+    switch (json[key]) {
+      final List<Object?> value => value,
+      _ => throw FormatException('payload field "$key" must be a list'),
+    };
+
+List<String> _strings(Map<String, Object?> json, String key) =>
+    switch (json[key]) {
+      final List<Object?> list when list.every((e) => e is String) =>
+        list.cast<String>(),
+      _ => throw FormatException(
+        'payload field "$key" must be a list of strings',
+      ),
+    };
+
+Candidate _candidate(Object? json) => switch (json) {
+  final Map m => Candidate(
+    _string(m.cast<String, Object?>(), 'problem_id'),
+    switch (m['score']) {
+      final num score => score.toDouble(),
+      _ => throw const FormatException(
+        'candidate field "score" must be a number',
+      ),
+    },
+  ),
+  _ => throw const FormatException('each candidate must be an object'),
+};

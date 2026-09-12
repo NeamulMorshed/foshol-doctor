@@ -176,4 +176,51 @@ void main() {
       );
     }
   });
+
+  test('a malformed inference_recorded payload is a format error', () {
+    Map<String, Object?> valid() => {
+      'contract_version': '1.0.0',
+      'model_version': 'placeholder-0.1.0',
+      'content_version': 'fixture-rice@0.1.0',
+      'candidates': [
+        {'problem_id': 'bacterial_leaf_blight', 'score': 0.6},
+      ],
+      'band': 'unsure',
+      'abstain': false,
+      'abstain_reason': null,
+      'observed_signs': <String>[],
+      'evidence_count': 1,
+    };
+
+    // A sanity check: the valid payload above decodes cleanly.
+    codec.decode(event(CaseEventType.inferenceRecorded, valid()));
+
+    for (final (reason, payload) in [
+      ('missing model_version', valid()..remove('model_version')),
+      ('candidates not a list', valid()..['candidates'] = 'not-a-list'),
+      (
+        'a candidate without problem_id',
+        valid()
+          ..['candidates'] = [
+            {'score': 0.6},
+          ],
+      ),
+      (
+        'a candidate whose score is a string',
+        valid()
+          ..['candidates'] = [
+            {'problem_id': 'bacterial_leaf_blight', 'score': 'high'},
+          ],
+      ),
+      ('an unknown band', valid()..['band'] = 'kinda_sure'),
+      ('missing evidence_count', valid()..remove('evidence_count')),
+      ('a newer contract_version', valid()..['contract_version'] = '2.0.0'),
+    ]) {
+      expect(
+        () => codec.decode(event(CaseEventType.inferenceRecorded, payload)),
+        throwsFormatException,
+        reason: reason,
+      );
+    }
+  });
 }
