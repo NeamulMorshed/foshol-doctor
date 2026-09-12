@@ -1,3 +1,5 @@
+import 'package:fd_domain/fd_domain.dart';
+import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
@@ -56,5 +58,43 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
+  });
+
+  testWidgets('the shutter is a round camera button, labelled for TalkBack', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('diagnose-now')));
+    await tester.pumpAndSettle();
+
+    final shutter = tester.widget<FilledButton>(
+      find.descendant(
+        of: find.byKey(const Key('shutter')),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(shutter.style!.shape!.resolve(<WidgetState>{}), isA<CircleBorder>());
+    expect(find.bySemanticsLabel(bn(UiKeys.captureShutter)), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('the quality check names the problem on a warning card', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await go(
+      tester,
+      Routes.quality,
+      extra: const CapturedPhoto(
+        path: '/files/evidence/1.jpg',
+        problems: [QualityProblem.blurry],
+      ),
+    );
+
+    expect(
+      tester.widget<FasolCard>(find.byType(FasolCard)).tone,
+      CardTone.warn,
+    );
   });
 }

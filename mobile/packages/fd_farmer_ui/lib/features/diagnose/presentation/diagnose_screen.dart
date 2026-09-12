@@ -67,14 +67,19 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
         lines: const [UiKeys.diagnoseFailed],
         body: ListView(
           children: [
-            const SpokenText(UiKeys.diagnoseFailed, speakOnTap: true),
+            const FasolCard(
+              tone: CardTone.warn,
+              icon: Icons.error_outline,
+              speak: [UiKeys.diagnoseFailed],
+              child: SpokenText(UiKeys.diagnoseFailed, speakOnTap: true),
+            ),
             const SizedBox(height: 24),
             BigButton(
               textKey: UiKeys.resultTryAgain,
               icon: Icons.photo_camera,
               onPressed: () => context.pushReplacement(Routes.capture),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FasolSize.gap),
             BigButton(
               textKey: UiKeys.resultAskPerson,
               icon: Icons.call,
@@ -91,12 +96,29 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SpokenText(UiKeys.diagnoseLooking),
-          const SizedBox(height: 24),
-          AnimatedBuilder(
-            animation: _progress,
-            builder: (_, _) =>
-                LinearProgressIndicator(value: _progress.value, minHeight: 12),
+          FasolCard(
+            tone: CardTone.alt,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SpokenText(
+                  UiKeys.diagnoseLooking,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: FasolSize.pad),
+                AnimatedBuilder(
+                  animation: _progress,
+                  builder: (_, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: _progress.value,
+                      minHeight: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -1,3 +1,6 @@
+import 'package:fd_domain/fd_domain.dart';
+import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
+import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,4 +43,37 @@ void main() {
       }),
     );
   }
+
+  testWidgets(
+    'the camera',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
+    'the quality check',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await go(
+        tester,
+        Routes.quality,
+        extra: const CapturedPhoto(
+          path: '/files/evidence/1.jpg',
+          problems: [QualityProblem.blurry],
+        ),
+      );
+    }),
+  );
+
+  testWidgets(
+    'storage low',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
 }
