@@ -1,3 +1,5 @@
+import 'package:fd_domain/fd_domain.dart';
+
 // Every ui.* key the screens speak. farmer_app's pack test proves the pack has each one;
 // the raw-string check (Task 4) keeps screens from using anything else.
 abstract final class UiKeys {
@@ -90,6 +92,51 @@ abstract final class UiKeys {
   static const meCode = 'ui.me.code';
   static const meConnecting = 'ui.me.connecting';
   static const meConnectFailed = 'ui.me.connect_failed';
+  static const provisionalFirstLook = 'ui.provisional.first_look';
+  static const askOneMore = 'ui.ask.one_more';
+  static const askExample = 'ui.ask.example';
+  static const askTake = 'ui.ask.take';
+  static const askEnough = 'ui.ask.enough';
+  static const askCertainty = 'ui.ask.certainty';
+  static const incidenceIntro = 'ui.incidence.intro';
+  static const incidenceYes = 'ui.incidence.yes';
+  static const incidenceNo = 'ui.incidence.no';
+  static const incidenceDone = 'ui.incidence.done';
+  static const incidenceSkip = 'ui.incidence.skip';
+  static const resultWidespread = 'ui.result.widespread';
+  static const resultProvisional = 'ui.result.provisional';
+  static const incidencePlants = [
+    'ui.incidence.plant_1',
+    'ui.incidence.plant_2',
+    'ui.incidence.plant_3',
+    'ui.incidence.plant_4',
+  ];
+  // One recorded sentence per answer, because the pack has no digit clips (P2a-7).
+  static const incidenceSentences = [
+    'ui.incidence.0_of_3',
+    'ui.incidence.1_of_3',
+    'ui.incidence.2_of_3',
+    'ui.incidence.3_of_3',
+    'ui.incidence.0_of_4',
+    'ui.incidence.1_of_4',
+    'ui.incidence.2_of_4',
+    'ui.incidence.3_of_4',
+    'ui.incidence.4_of_4',
+  ];
+  static const urgencies = [
+    'ui.urgency.spreading',
+    'ui.urgency.some_plants',
+    'ui.urgency.not_spreading',
+    'ui.urgency.monitor',
+  ];
+
+  // The question for the nth plant, counting from 1.
+  static String incidencePlant(int n) => 'ui.incidence.plant_$n';
+
+  static String incidenceSentence(Incidence incidence) =>
+      'ui.incidence.${incidence.affected}_of_${incidence.checked}';
+
+  static String urgency(Urgency urgency) => 'ui.urgency.${urgency.wire}';
 
   static const all = [
     navHome,
@@ -181,5 +228,21 @@ abstract final class UiKeys {
     meCode,
     meConnecting,
     meConnectFailed,
+    provisionalFirstLook,
+    askOneMore,
+    askExample,
+    askTake,
+    askEnough,
+    askCertainty,
+    incidenceIntro,
+    incidenceYes,
+    incidenceNo,
+    incidenceDone,
+    incidenceSkip,
+    resultWidespread,
+    resultProvisional,
+    ...incidencePlants,
+    ...incidenceSentences,
+    ...urgencies,
   ];
 }

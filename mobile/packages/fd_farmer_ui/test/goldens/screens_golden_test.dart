@@ -32,6 +32,7 @@ Future<void> snap(WidgetTester tester, String name) =>
 Future<void> result(WidgetTester tester, Map<String, double> scores) async {
   await pumpApp(tester, copy: resultCopy(), models: testModels(scores));
   await go(tester, Routes.diagnose, extra: photo);
+  await settleToResult(tester);
 }
 
 void main() {

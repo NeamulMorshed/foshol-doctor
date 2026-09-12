@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.byKey(const Key('shutter')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.result);
+    expect(location(tester), Routes.incidence);
     expect(photos.kept, ['/files/evidence/1.jpg']);
     expect(camera.stops, greaterThanOrEqualTo(1));
   });
@@ -185,7 +185,7 @@ void main() {
     await tester.tap(find.byKey(const Key('use-anyway')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.result);
+    expect(location(tester), Routes.incidence);
     expect(photos.discarded, isEmpty);
   });
 

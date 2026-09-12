@@ -11,6 +11,8 @@ final class ResultState {
     required this.copy,
     required this.treatment,
     required this.doneSteps,
+    this.incidence,
+    this.provisional = false,
   });
 
   final PhotoDiagnosed diagnosis;
@@ -20,11 +22,19 @@ final class ResultState {
   final TreatmentTemplate? treatment;
   final Set<String> doneSteps;
 
+  // How widespread; null when it wasn't asked (not a named answer, or described).
+  final Incidence? incidence;
+
+  // The farmer stopped the loop before "very sure" (flows §5.5).
+  final bool provisional;
+
   ResultState withDone(String stepKey) => ResultState(
     diagnosis: diagnosis,
     copy: copy,
     treatment: treatment,
     doneSteps: {...doneSteps, stepKey},
+    incidence: incidence,
+    provisional: provisional,
   );
 }
 
@@ -52,6 +62,8 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       copy: copy,
       treatment: shown.treatment,
       doneSteps: shown.doneSteps,
+      incidence: shown.incidence,
+      provisional: shown.provisional,
     );
   }
 

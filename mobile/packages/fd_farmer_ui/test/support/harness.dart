@@ -133,6 +133,8 @@ const testPackKeys = [
   'loc.fixture_upazila',
   'loc.fixture_union_1',
   'loc.fixture_union_2',
+  'ask.lesion_margin',
+  'ask.leaf_closeup',
 ];
 
 // Every line's text is "bn:<key>", so tests find copy without knowing Bangla.
@@ -165,6 +167,7 @@ PackCopy testCopy({
       key: CopyLine(key: key, text: 'bn:$key'),
   },
   problems: problems,
+  images: {'photo.blb.1': photoUri('blb.1'), 'photo.blb.2': photoUri('blb.2')},
 );
 
 const testProfile = FarmerProfile(
@@ -228,6 +231,63 @@ const lookAlikeScores = {
   'not_rice_leaf': 0.02,
 };
 
+// A second look at the lesion margin that settles a look-alike: with lookAlikeScores it
+// combines to BLB at about 0.90, "very sure".
+const sharpScores = {
+  'bacterial_leaf_blight': 0.98,
+  'brown_spot': 0.005,
+  'tungro': 0.005,
+  'healthy': 0.005,
+  'not_rice_leaf': 0.005,
+};
+
+// The fixture pack's asks (content/packs/fixture-rice/rules/evidence_policy.yaml).
+final testMarginAsk = EvidenceAsk(
+  evidenceType: EvidenceType.lesionMargin,
+  promptKey: 'ask.lesion_margin',
+  exampleKey: 'photo.blb.2',
+  between: {'bacterial_leaf_blight', 'brown_spot'},
+);
+final testLeafAsk = EvidenceAsk(
+  evidenceType: EvidenceType.leafCloseup,
+  promptKey: 'ask.leaf_closeup',
+  exampleKey: 'photo.blb.1',
+);
+
+// Answers each photo with the next scores in turn, then repeats the last.
+final class InTurnModel implements DiagnosisModel {
+  InTurnModel(this.answers);
+
+  final List<Map<String, double>> answers;
+  var _next = 0;
+
+  @override
+  String get modelVersion => 'placeholder-0.1.0';
+
+  @override
+  Future<ModelScores> score(ModelInput input) async {
+    final i = _next < answers.length ? _next : answers.length - 1;
+    _next++;
+    return ModelScores(modelVersion: modelVersion, scores: answers[i]);
+  }
+}
+
+ModelRegistry testModelsInTurn(List<Map<String, double>> answers) =>
+    InMemoryModelRegistry(
+      activeVersion: 'placeholder-0.1.0',
+      installed: {
+        'placeholder-0.1.0': InstalledModel(
+          model: InTurnModel(answers),
+          calibration: const Calibration(
+            temperature: 1,
+            defaultFloor: 0.5,
+            verySureAt: 0.85,
+            fairlySureAt: 0.65,
+          ),
+        ),
+      },
+    );
+
 ModelRegistry testModels([Map<String, double> scores = confidentBlb]) =>
     InMemoryModelRegistry(
       activeVersion: 'placeholder-0.1.0',
@@ -266,8 +326,17 @@ AgronomyRules testRules() => FakeAgronomyRules(
   activeVersion: 'fixture-rice@0.1.0',
   packs: {
     'fixture-rice@0.1.0': CaseRules(
-      modelEligible: {EvidenceType.leafCloseup},
+      modelEligible: {EvidenceType.leafCloseup, EvidenceType.lesionMargin},
       treatments: [testBlbTreatment],
+      asks: [testMarginAsk],
+      defaultAsk: testLeafAsk,
+      problemIds: const [
+        'bacterial_leaf_blight',
+        'brown_spot',
+        'tungro',
+        'healthy',
+        'not_rice_leaf',
+      ],
     ),
   },
 );
@@ -363,6 +432,21 @@ String location(WidgetTester tester) {
   return last is ImperativeRouteMatch
       ? last.matchedLocation
       : configuration.uri.path;
+}
+
+// Walks the photo flow's in-between screens the quickest way: "থাক" at an ask, and
+// skip incidence (phase-2b Task 7).
+Future<void> settleToResult(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    final key = switch (location(tester)) {
+      Routes.provisional => 'ask-enough',
+      Routes.incidence => 'incidence-skip',
+      _ => null,
+    };
+    if (key == null) return;
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
 }
 
 String bn(String key) => 'bn:$key';

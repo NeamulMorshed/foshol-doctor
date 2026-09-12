@@ -69,7 +69,9 @@ class QualityScreen extends ConsumerWidget {
             icon: Icons.replay,
             onPressed: () async {
               await ref.read(evidencePhotosProvider).discard(photo.path);
-              if (context.mounted) context.pushReplacement(Routes.capture);
+              if (context.mounted) {
+                context.pushReplacement(Routes.capture, extra: photo.request);
+              }
             },
           ),
           const SizedBox(height: FasolSize.gap),

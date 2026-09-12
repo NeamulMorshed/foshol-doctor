@@ -100,9 +100,40 @@ void main() {
             problems: [],
           ),
         );
+        await settleToResult(tester);
       }),
     );
   }
+
+  testWidgets(
+    'the provisional answer and its ask',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(
+        tester,
+        copy: resultCopy(),
+        models: testModels(lookAlikeScores),
+      );
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+    }),
+  );
+
+  testWidgets(
+    'incidence',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+    }),
+  );
 
   for (final problemId in ['bacterial_leaf_blight', 'brown_spot']) {
     testWidgets(

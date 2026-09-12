@@ -118,6 +118,7 @@ void main() {
       models: testModels(scores),
     );
     await go(tester, Routes.diagnose, extra: photo);
+    await settleToResult(tester);
   }
 
   testWidgets(

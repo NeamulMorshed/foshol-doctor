@@ -1,9 +1,11 @@
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../src/app/ask_a_person.dart';
+import '../../../src/app/pack_photo.dart';
 import '../../../src/app/providers.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
@@ -14,7 +16,9 @@ import 'captured_photo.dart';
 enum _Phase { checking, storageLow, starting, camera, denied }
 
 class CaptureScreen extends ConsumerStatefulWidget {
-  const CaptureScreen({super.key});
+  const CaptureScreen({super.key, this.request});
+
+  final CaptureRequest? request;
 
   @override
   ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
@@ -87,7 +91,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       if (!mounted) return;
       context.pushReplacement(
         problems.isEmpty ? Routes.diagnose : Routes.quality,
-        extra: CapturedPhoto(path: kept, problems: problems),
+        extra: CapturedPhoto(
+          path: kept,
+          problems: problems,
+          request: widget.request,
+        ),
       );
     } catch (_) {
       // A disabled shutter with a spoken reason beats a rejected photo afterwards
@@ -180,9 +188,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     ),
     _Phase.starting || _Phase.camera => SpokenScreen(
       key: const ValueKey('camera'),
-      lines: const [UiKeys.captureShowLeaf],
+      lines: [widget.request?.ask?.promptKey ?? UiKeys.captureShowLeaf],
       body: Column(
         children: [
+          if (widget.request?.ask case final ask?) ...[
+            _AskExample(ask),
+            const SizedBox(height: FasolSize.gap),
+          ],
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
@@ -273,4 +285,40 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       ),
     ),
   };
+}
+
+// The shot being asked for, with its example photograph (flows §5.5; phase-1b
+// deviation 8).
+class _AskExample extends ConsumerWidget {
+  const _AskExample(this.ask);
+
+  final EvidenceAsk ask;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final example = ref.watch(activeCopyProvider).imageUri(ask.exampleKey);
+    return FasolCard(
+      key: const Key('ask-example'),
+      tone: CardTone.alt,
+      speak: [ask.promptKey],
+      child: Row(
+        children: [
+          if (example != null) ...[
+            SizedBox(width: 96, child: PackPhotoFrame(example, height: 96)),
+            const SizedBox(width: FasolSize.gap),
+          ],
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SpokenText(UiKeys.askExample),
+                SpokenText(ask.promptKey, speakOnTap: true),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

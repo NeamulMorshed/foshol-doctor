@@ -47,6 +47,11 @@ class DiagnosisView extends ConsumerWidget {
         problem.nameKey,
         bandKey(inference.band),
         if (result.diagnosis.lessCertain) UiKeys.resultLessCertain,
+        if (result.provisional) UiKeys.resultProvisional,
+        if (result.incidence case final incidence?) ...[
+          if (!incidence.skipped) UiKeys.incidenceSentence(incidence),
+          UiKeys.urgency(incidence.urgency),
+        ],
         if (treatment != null) ...[
           UiKeys.resultPlan,
           for (final step in treatment.steps) step.key,
@@ -96,6 +101,14 @@ class DiagnosisView extends ConsumerWidget {
                     speakOnTap: true,
                   ),
                 ],
+                if (result.provisional) ...[
+                  const SizedBox(height: 8),
+                  const SpokenText(
+                    UiKeys.resultProvisional,
+                    textAlign: TextAlign.center,
+                    speakOnTap: true,
+                  ),
+                ],
               ],
             ),
           ),
@@ -111,6 +124,33 @@ class DiagnosisView extends ConsumerWidget {
               child: _Lines([
                 for (final other in others)
                   SpokenText(other.nameKey, speakOnTap: true),
+              ]),
+            ),
+          ],
+          if (result.incidence case final incidence?) ...[
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
+              key: const Key('widespread'),
+              titleKey: UiKeys.resultWidespread,
+              speak: [
+                UiKeys.resultWidespread,
+                if (!incidence.skipped) UiKeys.incidenceSentence(incidence),
+                UiKeys.urgency(incidence.urgency),
+              ],
+              child: _Lines([
+                if (!incidence.skipped)
+                  SpokenText(
+                    UiKeys.incidenceSentence(incidence),
+                    speakOnTap: true,
+                  ),
+                StatusPill(
+                  textKey: UiKeys.urgency(incidence.urgency),
+                  icon: Icons.trending_up,
+                  tone: incidence.urgency == Urgency.spreading
+                      ? PillTone.warn
+                      : PillTone.gold,
+                  speakOnTap: true,
+                ),
               ]),
             ),
           ],

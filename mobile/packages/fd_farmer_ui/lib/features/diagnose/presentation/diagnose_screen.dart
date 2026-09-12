@@ -1,4 +1,5 @@
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,18 +39,41 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
   }
 
   Future<void> _run() async {
+    final request = widget.photo.request;
     final outcome = await ref.read(diagnosePhotoProvider)(
       imagePath: widget.photo.path,
       qualityProblems: widget.photo.problems,
+      evidenceType: request?.evidenceType ?? EvidenceType.leafCloseup,
+      caseId: request?.caseId,
+      followsCaseId: request?.followsCaseId,
     );
     if (!mounted) return;
     switch (outcome) {
       case PhotoDiagnosed():
         ref.read(telemetryProvider).photoToAnswer(_sincePhoto.elapsed);
         ref.read(currentDiagnosisProvider.notifier).set(outcome);
-        context.pushReplacement(Routes.result);
+        await _next(outcome.caseId);
       case PhotoFailed():
         setState(() => _failed = true);
+    }
+  }
+
+  // The first answer is never gated (PRD §10.4): an ask, incidence, or the result.
+  Future<void> _next(CaseId caseId) async {
+    DiagnosisStep step = const ShowResult();
+    try {
+      step = await ref.read(nextDiagnosisStepProvider)(caseId);
+    } catch (_) {
+      // The result screen says what it can (F9).
+    }
+    if (!mounted) return;
+    switch (step) {
+      case AskForMore(:final ask):
+        context.pushReplacement(Routes.provisional, extra: ask);
+      case CheckIncidence():
+        context.pushReplacement(Routes.incidence);
+      case ShowResult():
+        context.pushReplacement(Routes.result);
     }
   }
 

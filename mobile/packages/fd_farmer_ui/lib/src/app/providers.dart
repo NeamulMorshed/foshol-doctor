@@ -133,6 +133,21 @@ final presentResultProvider = Provider(
   ),
 );
 
+final readCaseProvider = Provider(
+  (ref) => ReadCase(
+    store: ref.watch(caseEventStoreProvider),
+    rules: ref.watch(agronomyRulesProvider),
+    models: ref.watch(modelRegistryProvider),
+  ),
+);
+
+final nextDiagnosisStepProvider = Provider(
+  (ref) => NextDiagnosisStep(
+    read: ref.watch(readCaseProvider),
+    models: ref.watch(modelRegistryProvider),
+  ),
+);
+
 // dev and staging mark every result as coming from a test model (P1b-13).
 final showTestModelMarkerProvider = Provider<bool>((ref) => false);
 
