@@ -1,5 +1,6 @@
 from typing import Any
 
+import sentry_sdk
 from arq import cron
 from arq.connections import RedisSettings
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -13,6 +14,10 @@ BATCH = 500
 
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
+    if settings.sentry_dsn:
+        # The dispatcher logs a dead-lettered outbox message as an error; Sentry makes it
+        # an alert. The API process initialises its own (main.py).
+        sentry_sdk.init(dsn=settings.sentry_dsn, environment=settings.env)
     worker_engine = create_async_engine(settings.worker_database_url)
     app_engine = create_async_engine(settings.database_url)
     ctx["engines"] = [worker_engine, app_engine]
