@@ -9,12 +9,13 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import javax.crypto.AEADBadTagException
 
-// The key that sealed a secret can no longer decrypt it — lost, and the fresh key
-// Secrets.key() generated in its place doesn't match the ciphertext (Task 11 review
-// round 3: AndroidKeyStoreSpi.engineGetKey wraps every other key-loading failure,
-// including a merely temporary one, in UnrecoverableKeyException, and this device
-// never invalidates the key on user auth, so neither of those ever means the secret is
-// really gone). Distinct from the plugin's ordinary "fd_platform" error code so
+// A sealed secret can't be opened for good: the key present doesn't match its
+// ciphertext (a write replaced a key that was really gone), or its key is missing and
+// no marker says this install ever made one (final review C1). Task 11 review round 3:
+// AndroidKeyStoreSpi.engineGetKey wraps every other key-loading failure, including a
+// merely temporary one, in UnrecoverableKeyException, and this device never
+// invalidates the key on user auth, so neither of those ever means the secret is
+// really gone. Distinct from the plugin's ordinary "fd_platform" error code so
 // PlatformCredentialStore can tell "this secret is gone for good" from "try again".
 private class SecretUnreadableException(cause: Throwable) : Exception(cause)
 
@@ -42,8 +43,10 @@ class FdPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             when (call.method) {
                 "filesDir" -> result.success(context.filesDir.absolutePath)
                 "freeBytes" -> result.success(StatFs(context.filesDir.absolutePath).availableBytes)
-                "devicePublicKey" -> result.success(DeviceKeys.publicKeyDer())
-                "deviceSign" -> result.success(DeviceKeys.sign(call.argument<ByteArray>("message")!!))
+                "devicePublicKey" -> result.success(DeviceKeys.publicKeyDer(context))
+                "deviceSign" -> result.success(
+                    DeviceKeys.sign(context, call.argument<ByteArray>("message")!!),
+                )
                 "readSecret" -> result.success(readSecret(secretName(call)))
                 "writeSecret" -> {
                     Secrets.write(context, secretName(call), call.argument<ByteArray>("bytes")!!)
@@ -81,15 +84,18 @@ class FdPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
-    // Only a failed decrypt (the lost-key case: getKey returns null, key() generates a
-    // fresh one, and it can't open ciphertext sealed by the old one) is its own distinct
-    // outcome (Task 11 review round 3). Every other exception — including
-    // UnrecoverableKeyException, which AndroidKeyStoreSpi.engineGetKey uses as its
-    // general wrapper for any key-loading failure, temporary ones included — falls
-    // through to the plugin's ordinary "fd_platform" error, unchanged.
+    // Only a failed decrypt under the key present (Task 11 review round 3), and a missing
+    // key that this install never recorded making (final review C1), are their own
+    // distinct outcome. Every other exception — including UnrecoverableKeyException,
+    // which AndroidKeyStoreSpi.engineGetKey uses as its general wrapper for any
+    // key-loading failure, temporary ones included, and the error Secrets throws for a
+    // key it made but can't see now — falls through to the plugin's ordinary
+    // "fd_platform" error, unchanged.
     private fun readSecret(name: String): ByteArray? = try {
         Secrets.read(context, name)
     } catch (e: AEADBadTagException) {
+        throw SecretUnreadableException(e)
+    } catch (e: SealingKeyMissingException) {
         throw SecretUnreadableException(e)
     }
 

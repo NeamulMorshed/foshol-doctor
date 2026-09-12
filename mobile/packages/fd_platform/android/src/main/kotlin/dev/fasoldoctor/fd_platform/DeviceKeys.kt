@@ -1,5 +1,6 @@
 package dev.fasoldoctor.fd_platform
 
+import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyPairGenerator
@@ -9,33 +10,49 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 // The device's enrolment key: ECDSA P-256 in the Android Keystore, never exported
-// (decision P1a-2). Made on first use.
+// (decision P1a-2). Made once, on this install's first use, and never replaced: the
+// backend holds its public key, and refuses a known device id with any other key
+// ("device_taken") for good (final review C1).
 internal object DeviceKeys {
     private const val ALIAS = "fasol_device_key"
 
+    // On keystore1 (API 24-30) containsAlias reports false on a transient daemon error,
+    // and keystore2 may too, so "alias absent" can't tell "never made" from "can't see it
+    // right now". The marker file can: it is written once the pair exists, and is wiped
+    // with the key itself (app data cleared, uninstall; backup is off, so it is never
+    // restored alone).
     @Synchronized
-    private fun ensure(): KeyStore {
+    private fun ensure(context: Context): KeyStore {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        if (!store.containsAlias(ALIAS)) {
-            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore").apply {
-                initialize(
-                    KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
-                        .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                        .setDigests(KeyProperties.DIGEST_SHA256)
-                        .build(),
-                )
-                generateKeyPair()
-            }
+        val marker = KeyMarker.file(context, "device_key")
+        if (store.containsAlias(ALIAS)) {
+            // Back-fills an install whose key predates the marker, or whose marker write
+            // failed.
+            KeyMarker.backFill(marker)
+            return store
         }
+        check(!marker.exists()) { "the device key is made, but the Keystore can't see it now" }
+        // First run: no key has ever been made on this install.
+        KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore").apply {
+            initialize(
+                KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
+                    .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                    .setDigests(KeyProperties.DIGEST_SHA256)
+                    .build(),
+            )
+            generateKeyPair()
+        }
+        KeyMarker.write(marker)
         return store
     }
 
     // SubjectPublicKeyInfo, DER.
-    fun publicKeyDer(): ByteArray = ensure().getCertificate(ALIAS).publicKey.encoded
+    fun publicKeyDer(context: Context): ByteArray =
+        ensure(context).getCertificate(ALIAS).publicKey.encoded
 
     // SHA256withECDSA, DER.
-    fun sign(message: ByteArray): ByteArray {
-        val key = ensure().getKey(ALIAS, null) as PrivateKey
+    fun sign(context: Context, message: ByteArray): ByteArray {
+        val key = ensure(context).getKey(ALIAS, null) as PrivateKey
         return Signature.getInstance("SHA256withECDSA").run {
             initSign(key)
             update(message)
