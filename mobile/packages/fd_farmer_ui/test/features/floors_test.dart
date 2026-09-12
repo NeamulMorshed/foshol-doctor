@@ -343,4 +343,55 @@ void main() {
       await go(tester, Routes.otherCrop);
     }),
   );
+
+  for (final outcome in [null, ...Outcome.values]) {
+    testWidgets(
+      'the follow-up, ${outcome?.wire ?? 'asking'}',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        final store = InMemoryCaseEventStore();
+        final ids = SequentialIds();
+        final caseId = await treatedCase(
+          store,
+          ids,
+          DateTime.utc(2026, 9, 28, 8),
+        );
+        await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+        await go(tester, Routes.followUp(caseId));
+        if (outcome != null) {
+          await tester.tap(find.byKey(Key('outcome-${outcome.wire}')));
+          await tester.pumpAndSettle();
+        }
+      }),
+    );
+  }
+
+  testWidgets(
+    'home with a follow-up due',
+    (tester) => expectFloorsAfter(tester, () async {
+      final store = InMemoryCaseEventStore();
+      final ids = SequentialIds();
+      await treatedCase(store, ids, DateTime.utc(2026, 9, 28, 8));
+      await pumpApp(
+        tester,
+        store: store,
+        ids: ids,
+        clock: MutableClock()..time = DateTime.utc(2026, 10, 1, 3),
+      );
+    }),
+  );
+
+  testWidgets(
+    'the result with a reminder card asking to allow',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+      await settleToResult(tester);
+    }),
+  );
 }

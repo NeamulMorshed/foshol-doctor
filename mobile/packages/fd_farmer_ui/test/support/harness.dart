@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:fd_application/fd_application.dart';
@@ -126,6 +127,70 @@ final class MutableClock implements Clock {
   DateTime now() => time;
 
   void pass(Duration d) => time = time.add(d);
+}
+
+final class FakeNotificationPermission implements NotificationPermission {
+  FakeNotificationPermission({
+    this.isGranted = false,
+    this.grantsOnRequest = true,
+  });
+
+  bool isGranted;
+  final bool grantsOnRequest;
+  var requests = 0;
+
+  @override
+  Future<bool> granted() async => isGranted;
+
+  @override
+  Future<bool> request() async {
+    requests++;
+    isGranted = grantsOnRequest;
+    return isGranted;
+  }
+}
+
+final class FakeFollowUpTaps implements FollowUpTaps {
+  FakeFollowUpTaps({this.launched});
+
+  final CaseId? launched;
+  final _taps = StreamController<CaseId>.broadcast();
+
+  void tap(CaseId caseId) => _taps.add(caseId);
+
+  @override
+  Future<CaseId?> launchedWith() async => launched;
+
+  @override
+  Stream<CaseId> get taps => _taps.stream;
+}
+
+// A treated case, as the result screen leaves it: due three days after `at`.
+Future<CaseId> treatedCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  DateTime at,
+) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  final caseId = ids.newCaseId();
+  for (final command in [
+    const OpenCase(cropId: 'rice', unionId: 'fixture-union-1'),
+    PresentDiagnosis(
+      problemId: 'bacterial_leaf_blight',
+      band: ConfidenceBand.verySure,
+      presentedAt: at,
+    ),
+  ]) {
+    await cases(caseId: caseId, profileId: testProfile.id, command: command);
+  }
+  return caseId;
 }
 
 const testPackKeys = [
@@ -495,6 +560,9 @@ Future<void> pumpApp(
   FakeSyncTrigger? syncTrigger,
   String enrolmentCode = '',
   FakeTelemetry? telemetry,
+  FakeReminderScheduler? reminders,
+  FakeNotificationPermission? permission,
+  FakeFollowUpTaps? followUpTaps,
 }) async {
   final packCopy = copy ?? testCopy();
   final profileStore = profiles ?? InMemoryProfileStore();
@@ -532,6 +600,14 @@ Future<void> pumpApp(
         syncTriggerProvider.overrideWithValue(syncTrigger ?? FakeSyncTrigger()),
         enrolmentCodeProvider.overrideWithValue(enrolmentCode),
         if (telemetry != null) telemetryProvider.overrideWithValue(telemetry),
+        reminderSchedulerProvider.overrideWithValue(
+          reminders ?? FakeReminderScheduler(),
+        ),
+        notificationPermissionProvider.overrideWithValue(
+          permission ?? FakeNotificationPermission(),
+        ),
+        if (followUpTaps != null)
+          followUpTapsProvider.overrideWithValue(followUpTaps),
       ],
       child: const FasolApp(),
     ),

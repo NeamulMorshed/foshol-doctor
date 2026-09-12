@@ -123,6 +123,20 @@ abstract final class UiKeys {
   static const describeNo = 'ui.describe.no';
   static const describeLowerCeiling = 'ui.describe.lower_ceiling';
   static const captureDeniedDescribe = 'ui.capture.denied_describe';
+  static const followUpQuestion = 'ui.follow_up.question';
+  static const followUpResolved = 'ui.follow_up.resolved';
+  static const followUpImproving = 'ui.follow_up.improving';
+  static const followUpNoChange = 'ui.follow_up.no_change';
+  static const followUpWorse = 'ui.follow_up.worse';
+  static const followUpWillRemind = 'ui.follow_up.will_remind';
+  static const outcomeResolved = 'ui.outcome.resolved';
+  static const outcomeImproving = 'ui.outcome.improving';
+  static const outcomeNoChange = 'ui.outcome.no_change';
+  static const outcomeWorse = 'ui.outcome.worse';
+  static const homeFollowUpDue = 'ui.home.follow_up_due';
+  static const notifyTitle = 'ui.notify.title';
+  static const notifyBody = 'ui.notify.body';
+  static const notifyChannel = 'ui.notify.channel';
   static const incidencePlants = [
     'ui.incidence.plant_1',
     'ui.incidence.plant_2',
@@ -155,6 +169,12 @@ abstract final class UiKeys {
       'ui.incidence.${incidence.affected}_of_${incidence.checked}';
 
   static String urgency(Urgency urgency) => 'ui.urgency.${urgency.wire}';
+
+  static String followUpAnswer(Outcome outcome) =>
+      'ui.follow_up.${outcome.wire}';
+
+  static String outcomeResponse(Outcome outcome) =>
+      'ui.outcome.${outcome.wire}';
 
   static const all = [
     navHome,
@@ -277,6 +297,20 @@ abstract final class UiKeys {
     describeNo,
     describeLowerCeiling,
     captureDeniedDescribe,
+    followUpQuestion,
+    followUpResolved,
+    followUpImproving,
+    followUpNoChange,
+    followUpWorse,
+    followUpWillRemind,
+    outcomeResolved,
+    outcomeImproving,
+    outcomeNoChange,
+    outcomeWorse,
+    homeFollowUpDue,
+    notifyTitle,
+    notifyBody,
+    notifyChannel,
     ...incidencePlants,
     ...incidenceSentences,
     ...urgencies,

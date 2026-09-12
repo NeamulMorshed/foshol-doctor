@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/capture_camera.dart';
 import '../platform/dialer.dart';
 import '../platform/evidence_photos.dart';
+import '../platform/follow_up_taps.dart';
+import '../platform/notification_permission.dart';
 import '../platform/sync_trigger.dart';
 import '../platform/telemetry.dart';
 import 'pack_photo.dart';
@@ -181,3 +183,45 @@ final syncTriggerProvider = Provider<SyncTrigger>(
 final enrolmentCodeProvider = Provider<String>((ref) => '');
 
 final telemetryProvider = Provider<Telemetry>((ref) => const NoTelemetry());
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const _NoReminders(),
+);
+
+// One per app, so rebuilds queue behind each other (F7).
+final rebuildRemindersProvider = Provider(
+  (ref) => RebuildReminders(
+    store: ref.watch(caseEventStoreProvider),
+    scheduler: ref.watch(reminderSchedulerProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+// This farmer's due follow-ups: the Home card (row 5).
+final dueFollowUpsProvider = FutureProvider.autoDispose<List<FollowUpCase>>((
+  ref,
+) async {
+  final profile = ref.watch(activeProfileProvider);
+  if (profile == null) return const [];
+  return DueFollowUps(
+    store: ref.watch(caseEventStoreProvider),
+    clock: ref.watch(clockProvider),
+  )(profile.id);
+});
+
+final notificationPermissionProvider = Provider<NotificationPermission>(
+  (ref) => const NoNotificationPermission(),
+);
+
+final followUpTapsProvider = Provider<FollowUpTaps>(
+  (ref) => const NoFollowUpTaps(),
+);
+
+// Until farmer_app binds local notifications, nothing is scheduled; the Home card still
+// shows each due follow-up (F6).
+final class _NoReminders implements ReminderScheduler {
+  const _NoReminders();
+
+  @override
+  Future<bool> replaceAll(List<FollowUpReminder> reminders) async => false;
+}

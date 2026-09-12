@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fd_application/fd_application.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,9 @@ final class ResultState {
     this.outOfScopeCount = 0,
     this.moreAsk,
     this.disputed = false,
+    this.newFollowUp,
+    this.offerReminders = false,
+    this.remindCardOpen = false,
   });
 
   final PhotoDiagnosed diagnosis;
@@ -38,7 +43,19 @@ final class ResultState {
   final EvidenceAsk? moreAsk;
   final bool disputed;
 
-  ResultState copyWith({Set<String>? doneSteps, bool? disputed}) => ResultState(
+  // Set when this result scheduled the case's follow-up.
+  final FollowUpScheduled? newFollowUp;
+
+  // Reminders were off when the follow-up was scheduled: the result says so, once
+  // (flows §0.6). Fixed for the screen's life, so its lines are spoken once.
+  final bool offerReminders;
+  final bool remindCardOpen;
+
+  ResultState copyWith({
+    Set<String>? doneSteps,
+    bool? disputed,
+    bool? remindCardOpen,
+  }) => ResultState(
     diagnosis: diagnosis,
     copy: copy,
     treatment: treatment,
@@ -48,6 +65,9 @@ final class ResultState {
     outOfScopeCount: outOfScopeCount,
     moreAsk: moreAsk,
     disputed: disputed ?? this.disputed,
+    newFollowUp: newFollowUp,
+    offerReminders: offerReminders,
+    remindCardOpen: remindCardOpen ?? this.remindCardOpen,
   );
 }
 
@@ -76,6 +96,8 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
     final step = diagnosis.result.abstainReason == AbstainReason.belowClassFloor
         ? await ref.read(nextDiagnosisStepProvider)(diagnosis.caseId)
         : null;
+    final offer = shown.newFollowUp != null && !await _remindersGranted();
+    if (shown.newFollowUp != null) unawaited(_rebuildReminders());
     return ResultState(
       diagnosis: diagnosis,
       copy: copy,
@@ -86,6 +108,9 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       outOfScopeCount: snapshot.state.outOfScopeCount,
       moreAsk: step is ShowResult ? step.moreAsk : null,
       disputed: shown.disputed,
+      newFollowUp: shown.newFollowUp,
+      offerReminders: offer,
+      remindCardOpen: offer,
     );
   }
 
@@ -127,6 +152,48 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       return recorded;
     } finally {
       _disputing = false;
+    }
+  }
+
+  // Closing the card (synchronously, below, before any await) is the permanent guard —
+  // like `dispute()`'s `disputed` check above; `_remindersBusy` only covers the
+  // in-flight window before that write lands (F1).
+  var _remindersBusy = false;
+
+  Future<void> allowReminders() async {
+    final current = state.requireValue;
+    if (!current.remindCardOpen || _remindersBusy) return;
+    _remindersBusy = true;
+    state = AsyncData(current.copyWith(remindCardOpen: false));
+    try {
+      await ref.read(notificationPermissionProvider).request();
+    } catch (_) {
+      // The Home card carries the follow-up anyway (F6).
+    } finally {
+      unawaited(_rebuildReminders());
+      _remindersBusy = false;
+    }
+  }
+
+  void notNow() {
+    final current = state.requireValue;
+    if (!current.remindCardOpen) return;
+    state = AsyncData(current.copyWith(remindCardOpen: false));
+  }
+
+  Future<bool> _remindersGranted() async {
+    try {
+      return await ref.read(notificationPermissionProvider).granted();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _rebuildReminders() async {
+    try {
+      await ref.read(rebuildRemindersProvider)();
+    } catch (_) {
+      // Rebuilt again on the next app open (plan §3.2).
     }
   }
 }

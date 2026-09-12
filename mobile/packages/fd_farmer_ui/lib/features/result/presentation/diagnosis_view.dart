@@ -64,6 +64,7 @@ class DiagnosisView extends ConsumerWidget {
           ?treatment.actWithinKey,
           ?costKey,
         ],
+        if (result.offerReminders) UiKeys.followUpWillRemind,
         UiKeys.resultSaved,
       ],
       body: ListView(
@@ -295,6 +296,37 @@ class DiagnosisView extends ConsumerWidget {
               }
             },
           ),
+          if (result.remindCardOpen) ...[
+            const SizedBox(height: FasolSize.pad),
+            FasolCard(
+              key: const Key('remind-card'),
+              tone: CardTone.alt,
+              icon: Icons.notifications_active_outlined,
+              speak: const [UiKeys.followUpWillRemind],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: FasolSize.gap,
+                children: [
+                  const SpokenText(UiKeys.followUpWillRemind, speakOnTap: true),
+                  BigButton(
+                    key: const Key('remind-allow'),
+                    textKey: UiKeys.allow,
+                    icon: Icons.notifications_active,
+                    onPressed: () =>
+                        ref.read(resultProvider.notifier).allowReminders(),
+                  ),
+                  BigButton(
+                    key: const Key('remind-not-now'),
+                    textKey: UiKeys.notNow,
+                    icon: Icons.notifications_off_outlined,
+                    primary: false,
+                    onPressed: () => ref.read(resultProvider.notifier).notNow(),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: FasolSize.pad),
           const SavedLine(),
         ],

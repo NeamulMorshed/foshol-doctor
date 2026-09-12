@@ -14,6 +14,7 @@ import '../../features/describe/presentation/describe_screen.dart';
 import '../../features/dispute/presentation/dispute_screen.dart';
 import '../../features/evidence/presentation/provisional_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
+import '../../features/follow_up/presentation/follow_up_screen.dart';
 import '../../features/gallery/presentation/gallery_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -46,6 +47,8 @@ abstract final class Routes {
   static const describe = '/describe';
 
   static String disease(String problemId) => '/disease/$problemId';
+
+  static String followUp(CaseId caseId) => '/follow-up/$caseId';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -142,6 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
       GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
+      GoRoute(
+        path: '/follow-up/:caseId',
+        builder: (_, state) =>
+            FollowUpScreen(caseId: CaseId(state.pathParameters['caseId']!)),
+      ),
     ],
   );
   ref.onDispose(() {

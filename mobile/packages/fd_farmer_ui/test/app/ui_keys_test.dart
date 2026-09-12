@@ -18,6 +18,10 @@ void main() {
               Incidence(checked: checked, affected: affected),
             ),
         for (final urgency in Urgency.values) UiKeys.urgency(urgency),
+        for (final outcome in Outcome.values) ...[
+          UiKeys.followUpAnswer(outcome),
+          UiKeys.outcomeResponse(outcome),
+        ],
       ];
 
       expect(UiKeys.all, containsAll(built));
