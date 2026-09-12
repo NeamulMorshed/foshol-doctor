@@ -19,7 +19,7 @@ class SyncBadge extends StatelessWidget {
     return IconButton(
       key: const Key('sync-badge'),
       tooltip: scope.line(lineKey).text,
-      onPressed: () => scope.voice.say(scope.line(lineKey)),
+      onPressed: () => scope.play([lineKey]),
       icon: Badge(
         label: Text(banglaDigits(waiting)),
         child: Icon(

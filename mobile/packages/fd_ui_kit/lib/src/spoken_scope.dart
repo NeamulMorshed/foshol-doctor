@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'speech_sequencer.dart';
 import 'spoken_line.dart';
 import 'voice.dart';
 
@@ -27,6 +28,18 @@ class SpokenScope extends InheritedWidget {
   // An unknown key shows itself and can't sound. The pack test (Task 6) keeps that from
   // shipping.
   SpokenLine line(String key) => lookup(key) ?? SpokenLine(key: key, text: key);
+
+  // One sequencer per voice, so every scope over it (and every rebuild) shares the one
+  // sequence in flight.
+  static final _sequencers = Expando<SpeechSequencer>();
+
+  SpeechSequencer get sequencer =>
+      _sequencers[voice] ??= SpeechSequencer(voice);
+
+  // Says [keys] in order, cancelling whatever sequence was playing. False if a line
+  // couldn't sound.
+  Future<bool> play(List<String> keys, {Object? owner}) =>
+      sequencer.play(keys, line: line, owner: owner);
 
   @override
   bool updateShouldNotify(SpokenScope oldWidget) =>

@@ -22,12 +22,7 @@ class SpeakButton extends StatelessWidget {
         minimumSize: const Size.square(FasolSize.tap),
       ),
       icon: const Icon(Icons.volume_up_outlined),
-      onPressed: () async {
-        await scope.voice.stop();
-        for (final key in lines) {
-          await scope.voice.say(scope.line(key));
-        }
-      },
+      onPressed: () => scope.play(lines),
     );
   }
 }

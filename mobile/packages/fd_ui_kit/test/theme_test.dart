@@ -21,20 +21,35 @@ void main() {
     expect(theme.colorScheme.primary, FasolColors.dark.accent);
   });
 
-  test('text is the bundled font, and body text is 16sp or more', () {
+  test('text is the bundled font, and every content style is 16sp or more', () {
     final text = fasolTheme().textTheme;
     for (final style in [
       text.headlineMedium,
+      text.headlineSmall,
+      text.titleLarge,
       text.titleMedium,
       text.bodyLarge,
       text.bodyMedium,
       text.bodySmall,
       text.labelLarge,
+      text.labelMedium,
+      text.labelSmall,
     ]) {
       expect(style!.fontFamily, 'packages/fd_ui_kit/$fasolFontFamily');
     }
-    for (final style in [text.bodyLarge, text.bodyMedium, text.bodySmall]) {
-      expect(style!.fontSize, greaterThanOrEqualTo(16));
+    for (final (name, style) in [
+      ('bodyLarge', text.bodyLarge),
+      ('bodyMedium', text.bodyMedium),
+      ('bodySmall', text.bodySmall),
+      ('titleMedium', text.titleMedium),
+      ('titleLarge', text.titleLarge),
+      ('headlineSmall', text.headlineSmall),
+      ('headlineMedium', text.headlineMedium),
+      ('labelLarge', text.labelLarge),
+      ('labelMedium', text.labelMedium),
+      ('labelSmall', text.labelSmall),
+    ]) {
+      expect(style!.fontSize, greaterThanOrEqualTo(16), reason: name);
     }
   });
 

@@ -19,6 +19,12 @@ List<(String, Color, Color)> textPairs(FasolColors c) => [
   ('ink on accentSoft', c.ink, c.accentSoft),
   ('ink on goldSoft', c.ink, c.goldSoft),
   ('ink on warnSoft', c.ink, c.warnSoft),
+  ('warnText on surface', c.warnText, c.surface),
+  ('warnText on ground', c.warnText, c.ground),
+  ('accentStrong on ground', c.accentStrong, c.ground),
+  ('inkSoft on accentSoft', c.inkSoft, c.accentSoft),
+  ('inkSoft on goldSoft', c.inkSoft, c.goldSoft),
+  ('inkSoft on warnSoft', c.inkSoft, c.warnSoft),
 ];
 
 void main() {

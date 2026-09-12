@@ -8,6 +8,7 @@ export 'src/fasol_card.dart';
 export 'src/licences.dart';
 export 'src/numbered_step.dart';
 export 'src/speak_button.dart';
+export 'src/speech_sequencer.dart';
 export 'src/spoken_line.dart';
 export 'src/spoken_scope.dart';
 export 'src/spoken_screen.dart';

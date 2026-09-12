@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'speech_sequencer.dart';
 import 'spoken_scope.dart';
 import 'spoken_text.dart';
 import 'tokens.dart';
-import 'voice.dart';
 
 // Every screen is one of these: its lines play in order on entry, a repeat button is
 // always visible, and a line that couldn't sound shows the marker (flows §15).
@@ -33,11 +33,9 @@ class SpokenScreen extends StatefulWidget {
 }
 
 class _SpokenScreenState extends State<SpokenScreen> {
-  Voice? _voice;
+  // Kept from the scope, so dispose can stop this screen's lines without a lookup.
+  SpeechSequencer? _sequencer;
   var _silent = false;
-
-  // Bumped to cancel a sequence in flight (repeat, new lines, or leaving the screen).
-  var _run = 0;
 
   @override
   void initState() {
@@ -48,7 +46,7 @@ class _SpokenScreenState extends State<SpokenScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _voice = SpokenScope.of(context).voice;
+    _sequencer = SpokenScope.of(context).sequencer;
   }
 
   @override
@@ -57,23 +55,21 @@ class _SpokenScreenState extends State<SpokenScreen> {
     if (!listEquals(oldWidget.lines, widget.lines)) _speak();
   }
 
+  // The lines play as this screen's sequence: a speaker tap, a repeat or the next
+  // screen cancels it before its next line.
   Future<void> _speak() async {
     if (!mounted) return;
-    final scope = SpokenScope.of(context);
-    final run = ++_run;
-    await scope.voice.stop();
-    var silent = false;
-    for (final key in widget.lines) {
-      if (!mounted || run != _run) return;
-      if (!await scope.voice.say(scope.line(key))) silent = true;
-    }
-    if (mounted && run == _run) setState(() => _silent = silent);
+    final sounded = await SpokenScope.of(
+      context,
+    ).play(widget.lines, owner: this);
+    if (mounted) setState(() => _silent = !sounded);
   }
 
+  // Stops only this screen's own sequence: by the time a pushed route's transition
+  // ends, the next screen's lines are already playing.
   @override
   void dispose() {
-    _run++;
-    _voice?.stop();
+    _sequencer?.stop(owner: this);
     super.dispose();
   }
 

@@ -117,6 +117,88 @@ void main() {
     expect(text.style!.color, FasolColors.light.warnText);
   });
 
+  group('StatusPill with speakOnTap', () {
+    const pill = StatusPill(
+      textKey: 'k.pill',
+      icon: Icons.schedule,
+      tone: PillTone.warn,
+      speakOnTap: true,
+    );
+
+    testWidgets('a tap anywhere on the pill says its line', (tester) async {
+      final voice = FakeVoice();
+      await pumpKit(tester, pill, voice: voice);
+
+      await tester.tap(find.byIcon(Icons.schedule));
+      await tester.pumpAndSettle();
+
+      expect(voice.said, ['k.pill']);
+    });
+
+    testWidgets(
+      'the tap area is 48dp tall; the pill keeps its size, centred in it',
+      (tester) async {
+        await pumpKit(tester, pill);
+
+        final area = find.descendant(
+          of: find.byType(StatusPill),
+          matching: find.byType(GestureDetector),
+        );
+        final shape = find.descendant(
+          of: find.byType(StatusPill),
+          matching: find.byType(DecoratedBox),
+        );
+        final areaBox = tester.getRect(area);
+        final shapeBox = tester.getRect(shape);
+        expect(areaBox.height, greaterThanOrEqualTo(FasolSize.tap));
+        expect(shapeBox.height, lessThan(FasolSize.tap));
+        expect(shapeBox.center.dy, closeTo(areaBox.center.dy, 0.5));
+      },
+    );
+
+    testWidgets('is a button labelled with its line for TalkBack', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpKit(tester, pill);
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('২–৩ দিনের মধ্যে')),
+        isSemantics(
+          label: '২–৩ দিনের মধ্যে',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('without speakOnTap, a pill is not a tap target', (
+      tester,
+    ) async {
+      final voice = FakeVoice();
+      await pumpKit(
+        tester,
+        const StatusPill(textKey: 'k.pill', icon: Icons.schedule),
+        voice: voice,
+      );
+
+      await tester.tap(find.byIcon(Icons.schedule), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(voice.said, isEmpty);
+      expect(
+        find.descendant(
+          of: find.byType(StatusPill),
+          matching: find.byType(GestureDetector),
+        ),
+        findsNothing,
+      );
+    });
+  });
+
   testWidgets('NumberedStep numbers in Bangla digits', (tester) async {
     await pumpKit(
       tester,

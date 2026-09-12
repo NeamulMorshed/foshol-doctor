@@ -115,7 +115,7 @@ class _Tab extends StatelessWidget {
                 textKey,
                 style: Theme.of(
                   context,
-                ).textTheme.labelMedium?.copyWith(color: color, fontSize: 16),
+                ).textTheme.labelMedium?.copyWith(color: color),
               ),
             ],
           ),

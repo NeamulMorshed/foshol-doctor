@@ -35,11 +35,10 @@ class SpokenText extends StatelessWidget {
     };
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => scope.voice.say(line),
+      onTap: () => scope.play([textKey]),
       // Meets the 48dp Android tap-target floor on its own (reconciliation C10): the
       // minimum height is given to this outer box, with the text aligned inside it at
-      // its own natural size, so its own render box (and the colour the text-contrast
-      // guideline samples from it) doesn't grow to match.
+      // its own natural size, so the text itself doesn't grow to match.
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: FasolSize.tap),
         child: Align(alignment: alignment, child: text),
