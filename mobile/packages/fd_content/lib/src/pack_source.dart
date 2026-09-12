@@ -8,6 +8,9 @@ abstract interface class PackSource {
 
   // Where the player finds a clip the pack lists, e.g. audio/<sha256>.opus.
   Uri audioUri(String path);
+
+  // Where a screen finds a Gallery photo the pack lists, e.g. images/<sha256>.jpg.
+  Uri imageUri(String path);
 }
 
 final class DirectoryPackSource implements PackSource {
@@ -21,4 +24,7 @@ final class DirectoryPackSource implements PackSource {
 
   @override
   Uri audioUri(String path) => Uri.file('${root.path}/$path');
+
+  @override
+  Uri imageUri(String path) => Uri.file('${root.path}/$path');
 }

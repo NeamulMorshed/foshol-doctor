@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
-// Home · Khata · Diagnose · Help · Me (PRD §21). Diagnose is a raised circle in the
+// Home · Gallery · Diagnose · Help · Me (amendment-04; PRD §21 had Khata). Diagnose is a
 // centre that opens the camera directly (flows §5.1); it isn't a tab. The prototype's
 // bar (`.bottomnav`), with 56dp targets (reconciliation C10).
 class AppShell extends StatelessWidget {
@@ -32,9 +32,9 @@ class AppShell extends StatelessWidget {
               children: [
                 _Tab('tab-home', Icons.home_outlined, UiKeys.navHome, shell, 0),
                 _Tab(
-                  'tab-khata',
-                  Icons.menu_book_outlined,
-                  UiKeys.navKhata,
+                  'tab-gallery',
+                  Icons.photo_library_outlined,
+                  UiKeys.navGallery,
                   shell,
                   1,
                 ),

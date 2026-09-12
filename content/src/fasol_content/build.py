@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from fasol_content.validate import validate_pack
+from fasol_content.validate import IMAGE_PLACEHOLDER_SOURCE, validate_pack
 
 FORMAT = 1
 PLACEHOLDER_SOURCE = "tts-placeholder"
@@ -18,26 +18,46 @@ class BuildError(Exception):
         self.errors = errors
 
 
-def build_pack(pack_dir: Path, flavor: str, dest: Path, audio_dir: Path | None = None) -> Path:
+def build_pack(
+    pack_dir: Path,
+    flavor: str,
+    dest: Path,
+    audio_dir: Path | None = None,
+    image_dir: Path | None = None,
+) -> Path:
     """Build the runtime pack the app reads (phase-1b decision P1b-4).
 
-    One pack.json holds every rule and string; recorded clips are copied under their
-    content hash, so an update downloads only the clips that changed.
+    One pack.json holds every rule and string; recorded clips and gallery photos are
+    copied under their content hash, so an update downloads only the files that changed.
     """
     errors = validate_pack(pack_dir, flavor)
     if errors:
         raise BuildError(errors)
     pack = _load(pack_dir / "pack.yaml")
     audio_lock = _load(pack_dir / "audio.lock")
+    images_path = pack_dir / "images.lock"
+    images_lock = _load(images_path) if images_path.is_file() else {}
 
     if dest.exists():
         shutil.rmtree(dest)
     (dest / "audio").mkdir(parents=True)
+    (dest / "images").mkdir()
     problems: list[str] = []
     strings = {
         lang: _strings(pack_dir, lang, audio_lock[lang], audio_dir, dest, problems)
         for lang in pack["languages"]
     }
+    problem_defs = {}
+    for path in sorted((pack_dir / "problems").glob("*.yaml")):
+        problem = _load(path)
+        keys = problem.pop("gallery_keys", [])
+        if keys:
+            problem["gallery"] = [
+                photo
+                for key in keys
+                if (photo := _photo(key, images_lock[key], pack_dir, image_dir, dest, problems))
+            ]
+        problem_defs[path.stem] = problem
     if problems:
         shutil.rmtree(dest)
         raise BuildError(problems)
@@ -54,7 +74,7 @@ def build_pack(pack_dir: Path, flavor: str, dest: Path, audio_dir: Path | None =
         "problem_ids": pack["problem_ids"],
         "evidence_policy": _load(pack_dir / "rules" / "evidence_policy.yaml"),
         "locations": _load(pack_dir / "locations.yaml")["districts"],
-        "problems": {p.stem: _load(p) for p in sorted((pack_dir / "problems").glob("*.yaml"))},
+        "problems": problem_defs,
         "treatments": {t.stem: _load(t) for t in sorted((pack_dir / "treatments").glob("*.yaml"))},
         "strings": strings,
     }
@@ -99,6 +119,35 @@ def _copy_clip(
         return None
     (dest / "audio" / f"{sha}.opus").write_bytes(data)
     return f"audio/{sha}.opus"
+
+
+def _photo(
+    key: str,
+    entry: dict,
+    pack_dir: Path,
+    image_dir: Path | None,
+    dest: Path,
+    problems: list[str],
+) -> dict | None:
+    sha = entry["sha256"]
+    if entry["source"] == IMAGE_PLACEHOLDER_SOURCE:
+        source: Path | None = pack_dir / entry["file"]
+    else:
+        source = image_dir / f"{sha}.jpg" if image_dir else None
+    if source is None or not source.is_file():
+        problems.append(f"images.lock: {key} is a photo but {sha}.jpg is missing")
+        return None
+    data = source.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha:
+        problems.append(f"images.lock: {key}: {source.name} has a different sha256")
+        return None
+    (dest / "images" / f"{sha}.jpg").write_bytes(data)
+    return {
+        "key": key,
+        "file": f"images/{sha}.jpg",
+        "credit": entry["credit"],
+        "licence": entry["licence"],
+    }
 
 
 def _load(path: Path) -> Any:

@@ -26,14 +26,36 @@ final class LookAlike {
   final String whyKey;
 }
 
+// One Gallery photo (amendment-04 G2). It shows exactly one problem.
+final class GalleryPhoto {
+  const GalleryPhoto({
+    required this.key,
+    required this.problemId,
+    required this.imageUri,
+    required this.credit,
+  });
+
+  final String key;
+  final String problemId;
+
+  // An asset: or file: URI, like CopyLine.audioUri.
+  final Uri imageUri;
+
+  // Who took it, and its licence (the pack's images.lock).
+  final String credit;
+}
+
 final class ProblemCopy {
   ProblemCopy({
     required this.problemId,
     required this.nameKey,
     required List<String> typicalSignsKeys,
     required List<LookAlike> lookAlikes,
+    this.descriptionKey,
+    List<GalleryPhoto> photos = const [],
   }) : typicalSignsKeys = List.unmodifiable(typicalSignsKeys),
-       lookAlikes = List.unmodifiable(lookAlikes);
+       lookAlikes = List.unmodifiable(lookAlikes),
+       photos = List.unmodifiable(photos);
 
   final String problemId;
   final String nameKey;
@@ -41,6 +63,12 @@ final class ProblemCopy {
 
   // "What I ruled out, and why" (PRD §10.7).
   final List<LookAlike> lookAlikes;
+
+  // The disease details page's paragraph (amendment-04 §2.4). Null in older packs.
+  final String? descriptionKey;
+
+  // This problem's Gallery photos, in the pack's order.
+  final List<GalleryPhoto> photos;
 }
 
 // A district, upazila or union. Union-level location only (PRD §20).
@@ -75,9 +103,27 @@ final class PackCopy {
   final Map<String, CopyLine> _lines;
   final Map<String, ProblemCopy> _problems;
 
+  // Every problem's photos, one from each problem in turn, so neighbouring photos show
+  // different problems (phase-2a decision P2a-9). The same order every time.
+  late final List<GalleryPhoto> gallery = _takeTurns([
+    for (final problem in _problems.values) problem.photos,
+  ]);
+
   CopyLine? line(String key) => _lines[key];
 
   ProblemCopy? problem(String problemId) => _problems[problemId];
+
+  static List<GalleryPhoto> _takeTurns(List<List<GalleryPhoto>> lists) {
+    final longest = lists.fold(
+      0,
+      (most, list) => list.length > most ? list.length : most,
+    );
+    return List.unmodifiable([
+      for (var i = 0; i < longest; i++)
+        for (final list in lists)
+          if (i < list.length) list[i],
+    ]);
+  }
 }
 
 abstract interface class Catalogue {

@@ -6,4 +6,10 @@ void main() {
     expect(banglaDigits(0), '০');
     expect(banglaDigits(1203), '১২০৩');
   });
+
+  test('writes a phone number in Bangla digits, keeping its leading zero', () {
+    expect(banglaNumerals('16123'), '১৬১২৩');
+    expect(banglaNumerals('01712'), '০১৭১২');
+    expect(banglaNumerals('+880'), '+৮৮০');
+  });
 }

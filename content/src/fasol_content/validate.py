@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -7,6 +8,9 @@ from jsonschema import Draft202012Validator
 
 SCHEMA_DIR = Path(__file__).resolve().parents[3] / "contracts" / "content-pack" / "v1"
 NO_PROBLEM_FILE_NEEDED = {"healthy", "not_rice_leaf"}
+IMAGE_PLACEHOLDER_SOURCE = "web-placeholder"
+MAX_PHOTO_BYTES = 200_000
+GALLERY_MARKS_NEEDED = 3  # fd_domain GalleryMatch.marksNeeded (phase-2a decision P2a-12)
 
 
 def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
@@ -17,22 +21,26 @@ def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
         pack_dir / "rules" / "evidence_policy.yaml", "rules/evidence_policy.yaml"
     )
     locations, locations_error = _load_optional(pack_dir / "locations.yaml", "locations.yaml")
+    images, images_error = _load_images_lock(pack_dir, problems)
 
     errors = _schema_errors("pack", pack, "pack.yaml")
     for name, doc in problems.items():
         errors += _schema_errors("problem", doc, f"problems/{name}.yaml")
     for name, doc in treatments.items():
         errors += _schema_errors("treatment", doc, f"treatments/{name}.yaml")
-    errors += [error for error in (policy_error, locations_error) if error]
+    errors += [error for error in (policy_error, locations_error, images_error) if error]
     if policy is not None:
         errors += _schema_errors("evidence-policy", policy, "rules/evidence_policy.yaml")
     if locations is not None:
         errors += _schema_errors("locations", locations, "locations.yaml")
+    if images is not None:
+        errors += _schema_errors("images-lock", images, "images.lock")
     if errors:
         return errors
 
     errors += _check_problems(pack, problems, treatments)
     errors += _check_treatments(pack, treatments, flavor)
+    errors += _check_gallery(pack_dir, problems, images or {}, flavor)
     keys = _referenced_keys(problems, treatments, locations)
     errors += _check_strings_and_audio(pack_dir, pack, keys, flavor)
     return errors
@@ -100,6 +108,55 @@ def _check_treatments(pack: dict, treatments: dict, flavor: str) -> list[str]:
     return errors
 
 
+def _load_images_lock(pack_dir: Path, problems: dict) -> tuple[Any, str | None]:
+    path = pack_dir / "images.lock"
+    if path.is_file():
+        return _load(path), None
+    if any(problem.get("gallery_keys") for problem in problems.values()):
+        return None, "images.lock: missing file (problems list gallery_keys)"
+    return None, None
+
+
+def _check_gallery(pack_dir: Path, problems: dict, images: dict, flavor: str) -> list[str]:
+    errors = []
+    owner: dict[str, str] = {}
+    for name, problem in problems.items():
+        keys = problem.get("gallery_keys", [])
+        # With fewer photos than marks, a disease could never have the most marks (P2a-12).
+        if flavor == "prod" and 0 < len(keys) < GALLERY_MARKS_NEEDED:
+            errors.append(
+                f"problems/{name}.yaml: gallery has {len(keys)} photo"
+                f"{'' if len(keys) == 1 else 's'}; prod needs at least {GALLERY_MARKS_NEEDED}"
+            )
+        for key in keys:
+            # One problem per photo, or the Gallery's answer would be ambiguous (G2).
+            if key in owner:
+                errors.append(
+                    f"problems/{name}.yaml: {key} is already in "
+                    f"problems/{owner[key]}.yaml's gallery"
+                )
+                continue
+            owner[key] = name
+            entry = images.get(key)
+            if entry is None:
+                errors.append(f"images.lock: missing photo for {key}")
+                continue
+            if entry["source"] != IMAGE_PLACEHOLDER_SOURCE:
+                continue
+            if flavor == "prod":
+                errors.append(f"images.lock: {key} is a web-placeholder (not allowed in prod)")
+            file = pack_dir / entry["file"]
+            if not file.is_file():
+                errors.append(f"images.lock: {key}: {entry['file']} is missing")
+                continue
+            data = file.read_bytes()
+            if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+                errors.append(f"images.lock: {key}: {entry['file']} has a different sha256")
+            elif len(data) > MAX_PHOTO_BYTES:
+                errors.append(f"images.lock: {key}: {entry['file']} is over 200 KB")
+    return errors
+
+
 def _check_strings_and_audio(pack_dir: Path, pack: dict, keys: set[str], flavor: str) -> list[str]:
     errors = []
     audio_lock, error = _load_optional(pack_dir / "audio.lock", "audio.lock")
@@ -145,6 +202,8 @@ def _referenced_keys(problems: dict, treatments: dict, locations: dict) -> set[s
         keys.add(problem["name_key"])
         keys.update(problem["typical_signs_keys"])
         keys.update(look_alike["why_key"] for look_alike in problem["look_alikes"])
+        if "description_key" in problem:
+            keys.add(problem["description_key"])
     for treatment in treatments.values():
         keys.update(step["key"] for step in treatment["steps"])
         keys.update(treatment["do_not_keys"])

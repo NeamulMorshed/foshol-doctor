@@ -2,13 +2,15 @@ import 'package:fd_application/fd_application.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../src/app/providers.dart';
+import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
 // Staff only: connect this phone to the server with a BRAC enrolment code
 // (phase-1b decision P1b-15). Outside the farmer's core loop, so a text field is fine.
-// The rest of Me (settings, profiles) is Phase 3.
+// Khata sits here until Phase 3 builds it (amendment-04 G1); settings and profiles are Phase 3.
 class MeScreen extends ConsumerStatefulWidget {
   const MeScreen({super.key});
 
@@ -82,8 +84,10 @@ class _MeScreenState extends ConsumerState<MeScreen> {
         key: const ValueKey('connected'),
         lines: const [UiKeys.meConnected],
         body: ListView(
-          children: const [
-            FasolCard(
+          children: [
+            const _KhataRow(),
+            const SizedBox(height: FasolSize.gap),
+            const FasolCard(
               tone: CardTone.accent,
               icon: Icons.verified_outlined,
               speak: [UiKeys.meConnected],
@@ -98,6 +102,8 @@ class _MeScreenState extends ConsumerState<MeScreen> {
       lines: const [UiKeys.meConnect],
       body: ListView(
         children: [
+          const _KhataRow(),
+          const SizedBox(height: FasolSize.gap),
           SpokenText(
             UiKeys.meConnect,
             style: Theme.of(context).textTheme.headlineSmall,
@@ -132,4 +138,17 @@ class _MeScreenState extends ConsumerState<MeScreen> {
       ),
     );
   }
+}
+
+// Khata's labelled card, never placeholder data (amendment-04 G1, flows §15).
+class _KhataRow extends StatelessWidget {
+  const _KhataRow();
+
+  @override
+  Widget build(BuildContext context) => ChoiceTile(
+    key: const Key('me-khata'),
+    textKey: UiKeys.meKhata,
+    icon: Icons.menu_book_outlined,
+    onTap: () => context.go(Routes.meKhata),
+  );
 }

@@ -25,8 +25,8 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | 7 | `diagnoseEntry` | Diagnose | 3, 12, 13 | 2 | ○ (the camera opens directly) | no | no | Keep all three inputs; the photo is the default and the largest |
 | 8 | `capturePhoto` · view | Guided capture | 3 | 1 | ● · restyled in 1c | no | no | Checklist chips and the coaching line already match. Restyle only |
 | 8b | `capturePhoto` · rejected | Quality check | 3 | 1 | ● quality screen · restyled in 1c | no | no | Keep "use anyway" (PRD #3) |
-| 8c | `capturePhoto` · gallery | — | 3 | 2 | ○ | no | no | Allowed, through the same quality gate (C9) |
-| 9 | `captureMatch` | Describe path | 12 | 2 | ○ | no | no | Goes into the describe path. The band is capped at `fairly_sure` (C4) |
+| 8c | `capturePhoto` · gallery | — | 3 | — | withdrawn | no | no | Withdrawn: only the Gallery tab is called গ্যালারি (amendment-04 G6) |
+| 9 | `captureMatch` | Describe path | 12 | 2 | replaced | no | no | Replaced by the Gallery tab (amendment-04 §2.8); the describe path keeps row 11 |
 | 10 | `captureVoice` | Voice note | 13 | 2 | ○ | **to send** (queued) | optional at send | 60 s or less, never transcribed. States when a reply will come. Queued, then sent, then answered (C7) |
 | 11 | `symptomQ` | Describe path | 12 | 2 | ○ | no | no | Rule scorer, 3–5 questions, picture answers where possible |
 | 12 | `whichField` | Which field? | 20 | 3 | ○ | no | no | Asked **after** the provisional result, and only with more than 1 field (C5) |
@@ -38,7 +38,7 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | 18 | `resultUnsure` | Unsure screen | 9 | 2 | ○ | no | no | Replaces the result. No ranked list below the floor |
 | 19 | `resultOOS` | Out of scope | 10 | 2 | ○ | no | no | A second out-of-scope result in the same case routes to a person |
 | 20 | `escalate` | Ask a person | 14, 15 | 2 | ◐ call-centre dial · restyled in 1c | send case / visit: **yes** (queued). Calls: no (phone network) | optional at send | Add "এই নম্বরটি ভুল". A closed office never looks open (C14) |
-| 21 | `history` | খাতা | 19 | 3 | ○ (Coming Soon tab) | no | no | Grouped by field |
+| 21 | `history` | আমি › আমার খাতা | 19 | 3 | ○ (coming-soon card under Me, 2a) | no | no | Grouped by field. Moved under Me (amendment-04 G1) |
 | 22 | `fieldDetail` | Field | 20 | 3 | ○ | no | no | The field's name is a voice clip, never transcribed. No size or GPS entry |
 | 23 | `caseDetail` | Case | 19 | 3 | ○ | no | no | What was found, what was advised, what happened. Diagnose again · ask about this |
 | 24 | `followUp` | Follow-up | 16 | 2 | ○ | no | no | The prompt names the farmer and the field. One reminder, then quiet |
@@ -49,7 +49,9 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | 29 | `settings` | Settings | 24 | 3 | ○ | no | no | Consent withdrawal gets its own confirmation screen (C8) |
 | 30 | `learn` | শিখুন | 21 | 3 | ○ | no | no | Browsed by picture category. No search |
 | 31 | `learnTopic` | Learn topic | 21 | 3 | ○ | no | no | Fully offline, from the content pack |
-| 32 | `comingSoon` | Coming soon | — | 3 | ◐ (খাতা placeholder) · restyled in 1c | no | no | No fake data. The demand tap is queued. First item on the cut list |
+| 32 | `comingSoon` | Coming soon | — | 3 | ◐ (আমার খাতা placeholder, under Me) · restyled in 1c | no | no | No fake data. The demand tap is queued. First item on the cut list |
+| + | *(new, amendment-04)* Gallery tab | slot 2: গ্যালারি | — | 2a | ● | no | no | Pack disease photos one at a time; Previous and Next; mark the matches; 3 marks enable রোগটি দেখুন; most marks wins, and a tie asks the farmer (G3) |
+| + | *(new, amendment-04)* Disease details | Gallery › disease | — | 2a | ● | no | no | Name, photo, "matched by pictures", description, the call-centre number directly below it, typical signs, free steps only, take a leaf photo. No confidence picture (G4, G5) |
 | + | *(not in the prototype)* Share preview | Share preview (L3) | 18 | 3 | ○ | delivery through the chosen app | optional, **district only** | Replaces the prototype's toast. Always preview before sending. Pack reference image, never the farmer's photo; the first free action only; an audio clip; no name, field or location finer than district (C13) |
 
 ## 3. Conflicts and decisions
@@ -59,12 +61,12 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | C1 | Prototype: first run asks the farmer to type a name | IA §2 (name optional); PRD #1 (camera in < 90 s and < 7 taps); low literacy | Name is optional and comes later (Phase 3, profile chooser), as a voice clip or typed. First run stays as built |
 | C2 | Prototype: first run reads GPS | ADR-0009 (union-level location only, no coordinate columns); IA §10; the owner's rule (amendment-03 §3) | No location at first run. The union comes from the picker. Location is read only in the share actions, converted to a union or district on the phone, then discarded |
 | C3 | Prototype: 3 confidence dots | Contract `inference-result` band enum: `very_sure`, `fairly_sure`, `unsure`, `dont_know` | Dots 3, 2, 1 map to the first three. `dont_know` never shows dots; the unsure screen replaces the result |
-| C4 | Prototype: "match a picture" leads to a normal result | PRD #12: the describe path is a rule scorer with the band capped at `fairly_sure` | Match-a-picture enters the describe path, and the cap applies |
+| C4 | Prototype: "match a picture" leads to a normal result | PRD #12: the describe path is a rule scorer with the band capped at `fairly_sure` | Match-a-picture enters the describe path, and the cap applies. Superseded by the Gallery tab (amendment-04 §2.8). |
 | C5 | Prototype: "which field?" comes before the first guess | plan §14 open decision 5 and flows §19 Q1, which both recommend after | After the provisional result, and only with more than 1 field |
 | C6 | Prototype: Home shows 4 fixed cards | IA §3.3: a computed priority queue, at most 4 cards, a spoken empty state | Implement the ranking as a pure, tested function in `fd_domain`. Add a "worker replied" card as rank 1 alongside "worse", because IA §3.5 marks a reply as high priority but §3.3 has no card for it |
 | C7 | Prototype: "send case" shows "পাঠানো হয়েছে" at once, even offline | IA §9: sent and waiting must look different | Three states: "পাঠানোর অপেক্ষায়" (queued), "পাঠানো হয়েছে" (the server accepted it), "উত্তর এসেছে" (answered) |
 | C8 | Prototype: consent is a checkbox in settings | ADR-0009: withdrawal wins and is final (it hard-deletes media and voice) | A dedicated confirmation screen that says, and speaks, what gets deleted |
-| C9 | Prototype: pick from the gallery | Not in the plan. The model expects fresh field photos | Allowed. The photo passes the same quality gate. Whether evidence records its source is a contract question for the Phase 2 plan |
+| C9 | Prototype: pick from the gallery | Not in the plan. The model expects fresh field photos | Withdrawn by amendment-04 G6: only the Gallery tab is called গ্যালারি |
 | C10 | Prototype: 34 px speaker button, 11–12.5 px labels | Outdoor use, older users, low literacy | Floors: touch targets ≥ 48dp, primary actions ≥ 56dp, body text ≥ 16sp, contrast ≥ 4.5:1 |
 | C11 | Prototype: Hind Siliguri and Baloo Da 2, loaded from Google Fonts | The app must work offline | **Owner's choice (2026-09-12): Noto Sans Bengali**, static Regular and SemiBold, bundled in the app (SIL OFL 1.1). The goldens use it too (phase-1c P1c-2) |
 | C12 | Prototype: Home greets with "নমস্কার" | Most pilot farmers are Muslim; "আসসালামু আলাইকুম" would exclude Hindu farmers | A neutral greeting: the name alone, or "স্বাগতম". Confirm at the Wednesday copy review |
@@ -74,6 +76,7 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | C16 | Prototype has a dark mode | Outdoor sunlight | Keep the dark tokens. Light is the default; dark follows the system setting. Check outdoor contrast in Phase 3.5 |
 | C17 | IA §4: a field-worker console | ADR-0007: a review page instead for the MVP; the console is the first post-MVP increment | Carry the console's queue types and override screen over to the Phase 2 review page. Build the console after the MVP |
 | C18 | IA §5 institutional dashboard · IA §6 SMS | Neither is in plan §12's phases | Post-MVP unless the owner reopens them. The IA sections stay as the target |
+| C19 | The owner (2026-09-12): the second tab becomes a Gallery of disease photos | PRD §21 and IA §3.1: slot 2 is খাতা | amendment-04: slot 2 is the Gallery; Khata moves under Me, still Phase 3 |
 
 ## 4. Definition of done for a screen (Phases 1c, 2 and 3)
 

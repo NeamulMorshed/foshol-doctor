@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:content-pack:v1:images-lock",
+  "title": "Gallery photo lock (images.lock), v1",
+  "description": "Photo key → sha256, source and credit (amendment-04 §5). A web-placeholder lives in the pack folder; a photo is fetched by sha256 at build time.",
+  "type": "object",
+  "propertyNames": { "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["sha256", "source", "credit", "licence"],
+    "properties": {
+      "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "source": { "enum": ["web-placeholder", "photo"] },
+      "file": { "type": "string", "pattern": "^images/[a-z0-9_.-]+\\.jpg$" },
+      "credit": { "type": "string", "minLength": 1 },
+      "licence": { "type": "string", "minLength": 1 },
+      "url": { "type": "string", "pattern": "^https://" }
+    },
+    "if": { "properties": { "source": { "const": "web-placeholder" } } },
+    "then": { "required": ["file", "url"] }
+  }
+}

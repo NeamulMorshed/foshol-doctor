@@ -36,7 +36,7 @@ void main() {
     (tester) => expectFloorsAfter(tester, () => pumpApp(tester)),
   );
 
-  for (final tab in ['tab-khata', 'tab-help', 'tab-me']) {
+  for (final tab in ['tab-gallery', 'tab-help', 'tab-me']) {
     testWidgets(
       tab,
       (tester) => expectFloorsAfter(tester, () async {
@@ -103,4 +103,75 @@ void main() {
       }),
     );
   }
+
+  for (final problemId in ['bacterial_leaf_blight', 'brown_spot']) {
+    testWidgets(
+      'the disease details page, $problemId',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester, copy: galleryCopy());
+        await go(tester, Routes.disease(problemId));
+      }),
+    );
+  }
+
+  testWidgets(
+    'the disease details page, an unknown problem',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: galleryCopy());
+      await go(tester, Routes.disease('no_such_problem'));
+    }),
+  );
+
+  testWidgets(
+    'the which-disease chooser',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, copy: galleryCopy());
+      await go(
+        tester,
+        Routes.which,
+        extra: const ['tungro', 'bacterial_leaf_blight'],
+      );
+    }),
+  );
+
+  testWidgets(
+    'the gallery, empty',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('tab-gallery')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
+    'the gallery, three photos marked',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, copy: galleryCopy());
+      await tester.tap(find.byKey(const Key('tab-gallery')));
+      await tester.pumpAndSettle();
+      for (final key in [
+        'gallery-mark',
+        'gallery-next',
+        'gallery-mark',
+        'gallery-next',
+        'gallery-mark',
+      ]) {
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+    }),
+  );
+
+  testWidgets(
+    'my khata',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('tab-me')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('me-khata')));
+      await tester.pumpAndSettle();
+    }),
+  );
 }

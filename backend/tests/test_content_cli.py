@@ -66,6 +66,22 @@ def test_publishes_a_signed_built_pack(tmp_path, key, capsys):
     assert capsys.readouterr().out.strip() == content_version
 
 
+def test_publishes_a_pack_with_gallery_photos(tmp_path, key, capsys):
+    photo = b"\xff\xd8 a photo"
+    sha = hashlib.sha256(photo).hexdigest()
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images" / f"{sha}.jpg").write_bytes(photo)
+    content_version = _signed_pack(
+        tmp_path,
+        key,
+        extra_files=[{"path": f"images/{sha}.jpg", "sha256": sha, "size": len(photo)}],
+    )
+
+    content_cli.main([str(tmp_path), "--organization-id", str(uuid4())])
+
+    assert capsys.readouterr().out.strip() == content_version
+
+
 def test_publishing_the_same_pack_twice_says_already_published(tmp_path, key, capsys):
     content_version = _signed_pack(tmp_path, key)
     org = str(uuid4())

@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--flavor", choices=FLAVORS, default="dev")
     build.add_argument("--dest", type=Path, required=True)
     build.add_argument("--audio-dir", type=Path, help="recorded clips, named <sha256>.opus")
+    build.add_argument("--image-dir", type=Path, help="real gallery photos, named <sha256>.jpg")
     sign = commands.add_parser("sign", help="write and sign the manifest of a built pack")
     sign.add_argument("built_dir", type=Path)
     sign.add_argument("--key", type=Path, required=True, help="Ed25519 private key, PEM")
@@ -46,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
         print(public_b64)
         return 0
     try:
-        dest = build_pack(args.pack_dir, args.flavor, args.dest, args.audio_dir)
+        dest = build_pack(args.pack_dir, args.flavor, args.dest, args.audio_dir, args.image_dir)
     except BuildError as error:
         _report(error.errors)
         return 1
