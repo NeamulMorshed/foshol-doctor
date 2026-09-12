@@ -23,11 +23,16 @@
 //     actual Android decoder, agree with the Python reference
 //     (`ml`'s PIL-decode + PIL-resize + onnxruntime pipeline) within 0.02 on
 //     every probability, for all three synthetic fixtures;
-//   - cold (open + first score) and warm (median of 10) latency, and the
-//     cost of `loadModelPack` reading + hashing the 8.45 MB model out of
-//     the app's assets — all informational (ADR-0002 S2), not gated here;
+//   - cold (open + first score) and warm (median of 10) latency on the
+//     320x240 fixture, and the cost of `loadModelPack` reading + hashing
+//     the 8.45 MB model out of the app's assets — all informational
+//     (ADR-0002 S2), not gated here;
+//   - the same cold and warm-median-of-10 latency, scored through
+//     `NativeDownscaler`, on a production-sized 1600x1200 generated image —
+//     also informational, printed next to the 320x240 numbers, every line
+//     naming its input size;
 //   - an informational comparison of `NativeDownscaler` vs `ImageDownscaler`
-//     on a larger, structured 1600x1200 photo (never asserted).
+//     on that same larger, structured 1600x1200 photo (never asserted).
 //
 // Nothing here touches the network (offline-first). The 0.02 tolerance is
 // never loosened.
@@ -240,7 +245,7 @@ void main() {
       final coldScores = await model.score(inputFor('synthetic-1.jpg'));
       coldStopwatch.stop();
       print(
-        'cold time (open + first score, synthetic-1.jpg): '
+        'cold time (open + first score, synthetic-1.jpg, 320x240): '
         '${coldStopwatch.elapsedMilliseconds} ms',
       );
 
@@ -257,8 +262,8 @@ void main() {
           : (sortedWarm[sortedWarm.length ~/ 2 - 1] +
                     sortedWarm[sortedWarm.length ~/ 2]) /
                 2;
-      print('10 warm score latencies (ms): $sortedWarm');
-      print('median warm score latency: $medianWarmMs ms');
+      print('10 warm score latencies (ms, 320x240): $sortedWarm');
+      print('median warm score latency (320x240): $medianWarmMs ms');
 
       // --- Parity: all 3 fixtures within 0.02 of reference.json ---
       final scoresByFixture = <String, ModelScores>{
@@ -345,6 +350,56 @@ void main() {
       } finally {
         await diagnosticRunner.close();
       }
+
+      // --- Production-sized latency: the same cold/warm-median-of-10 ---
+      // --- shape as the 320x240 fixture above, but scored through ---
+      // --- NativeDownscaler on the 1600x1200 generated image built ---
+      // --- for the comparison just above. A fresh model (its own, ---
+      // --- not-yet-opened runner) is used so "cold" here means the ---
+      // --- first score of THIS input size — the 320x240 numbers above ---
+      // --- already opened and warmed a runner, so reusing it would ---
+      // --- measure a warm score, not a cold one. Informational only ---
+      // --- (ADR-0002 S2), not gated; every printed line names its ---
+      // --- input size.
+      final largeSizedModel = LiteRtDiagnosisModel(
+        modelVersion: loaded.modelVersion,
+        labels: loaded.labels,
+        openRunner: () => LiteRtRunner.fromBytes(loaded.modelBytes),
+        downscaler: const NativeDownscaler(),
+      );
+      ModelInput largeInput() => ModelInput(
+        imagePath: largePath,
+        cropId: 'rice',
+        evidenceType: EvidenceType.leafCloseup,
+      );
+
+      final largeColdStopwatch = Stopwatch()..start();
+      await largeSizedModel.score(largeInput());
+      largeColdStopwatch.stop();
+      print(
+        'cold time (open + first score, 1600x1200 generated image): '
+        '${largeColdStopwatch.elapsedMilliseconds} ms',
+      );
+
+      final largeWarmLatenciesMs = <int>[];
+      for (var i = 0; i < 10; i++) {
+        final scores = await largeSizedModel.score(largeInput());
+        largeWarmLatenciesMs.add(scores.latencyMs);
+      }
+      final sortedLargeWarm = [...largeWarmLatenciesMs]..sort();
+      final medianLargeWarmMs = sortedLargeWarm.length.isOdd
+          ? sortedLargeWarm[sortedLargeWarm.length ~/ 2]
+          : (sortedLargeWarm[sortedLargeWarm.length ~/ 2 - 1] +
+                    sortedLargeWarm[sortedLargeWarm.length ~/ 2]) /
+                2;
+      print(
+        '10 warm score latencies (ms, 1600x1200 generated image): '
+        '$sortedLargeWarm',
+      );
+      print(
+        'median warm score latency (1600x1200 generated image): '
+        '$medianLargeWarmMs ms',
+      );
     } finally {
       if (testDir.existsSync()) {
         testDir.deleteSync(recursive: true);
