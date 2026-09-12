@@ -204,7 +204,12 @@ void main() {
   testWidgets('"not sure" is one quiet card, with no plan', (tester) async {
     await result(tester, scores: belowFloorScores);
 
-    expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
+    // The band card is quiet; task 8 adds a second card ("what to ask a
+    // person") alongside it, so only the first is asserted here.
+    expect(
+      tester.widget<FasolCard>(find.byType(FasolCard).first).tone,
+      CardTone.alt,
+    );
     expect(find.byType(NumberedStep), findsNothing);
   });
 

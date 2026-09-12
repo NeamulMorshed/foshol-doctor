@@ -62,6 +62,14 @@ abstract final class UiKeys {
   static const resultNotSure = 'ui.result.not_sure';
   static const resultNotRice = 'ui.result.not_rice';
   static const resultTryAgain = 'ui.result.try_again';
+  static const unsureWhatToAsk = 'ui.unsure.what_to_ask';
+  static const unsureOneMorePhoto = 'ui.unsure.one_more_photo';
+  static const oosOtherCrop = 'ui.oos.other_crop';
+  static const oosOnlyRice = 'ui.oos.only_rice';
+  static const oosSecond = 'ui.oos.second';
+  static const resultNotRight = 'ui.result.not_right';
+  static const disputeNoted = 'ui.dispute.noted';
+  static const disputeNewPhoto = 'ui.dispute.new_photo';
   static const bandVerySure = 'ui.band.very_sure';
   static const bandFairlySure = 'ui.band.fairly_sure';
   static const bandUnsure = 'ui.band.unsure';
@@ -198,6 +206,14 @@ abstract final class UiKeys {
     resultNotSure,
     resultNotRice,
     resultTryAgain,
+    unsureWhatToAsk,
+    unsureOneMorePhoto,
+    oosOtherCrop,
+    oosOnlyRice,
+    oosSecond,
+    resultNotRight,
+    disputeNoted,
+    disputeNewPhoto,
     bandVerySure,
     bandFairlySure,
     bandUnsure,

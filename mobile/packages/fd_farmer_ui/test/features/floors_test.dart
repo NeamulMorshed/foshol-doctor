@@ -1,3 +1,4 @@
+import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
@@ -203,6 +204,50 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('me-khata')));
       await tester.pumpAndSettle();
+    }),
+  );
+
+  for (final (name, scores) in [
+    ('not a rice leaf, the second time', notRiceScores),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        final store = InMemoryCaseEventStore();
+        await pumpApp(
+          tester,
+          store: store,
+          copy: resultCopy(),
+          models: testModels(scores),
+        );
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: const CapturedPhoto(
+            path: '/files/evidence/1.jpg',
+            problems: [],
+          ),
+        );
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: CapturedPhoto(
+            path: '/files/evidence/2.jpg',
+            problems: const [],
+            request: CaptureRequest(caseId: store.all.first.caseId),
+          ),
+        );
+      }),
+    );
+  }
+
+  testWidgets(
+    'the dispute screen',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.dispute);
     }),
   );
 }

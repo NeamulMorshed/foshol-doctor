@@ -3,9 +3,11 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../src/app/ask_a_person.dart';
 import '../../../src/app/providers.dart';
+import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 import 'band.dart';
 import 'other_answers.dart';
@@ -259,6 +261,19 @@ class DiagnosisView extends ConsumerWidget {
             textKey: UiKeys.resultAskPerson,
             icon: Icons.call,
             onPressed: () => askAPerson(ref),
+          ),
+          const SizedBox(height: FasolSize.gap),
+          BigButton(
+            key: const Key('not-right'),
+            textKey: UiKeys.resultNotRight,
+            icon: Icons.feedback_outlined,
+            primary: false,
+            onPressed: () async {
+              if (await ref.read(resultProvider.notifier).dispute() &&
+                  context.mounted) {
+                context.push(Routes.dispute);
+              }
+            },
           ),
           const SizedBox(height: FasolSize.pad),
           const SavedLine(),
