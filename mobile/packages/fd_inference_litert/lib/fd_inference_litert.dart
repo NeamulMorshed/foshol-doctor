@@ -5,6 +5,7 @@ library;
 export 'src/downscaler.dart';
 export 'src/litert_diagnosis_model.dart';
 export 'src/litert_runner.dart';
+export 'src/model_pack.dart';
 export 'src/native_downscaler.dart';
 export 'src/nhwc_tensor.dart';
 export 'src/pil_bilinear.dart';
