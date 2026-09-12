@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:outcome_recorded",
+  "title": "outcome_recorded payload, v1",
+  "description": "The follow-up's answer (PRD §10.10). Phase 2c escalates \"worse\" immediately, at top priority (amendment-01 §3.6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "treatment_id"],
+  "properties": {
+    "outcome": { "enum": ["resolved", "improving", "no_change", "worse"] },
+    "treatment_id": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000036",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 36,
+  "type": "incidence_recorded",
+  "schema_version": 1,
+  "device_time": "2026-10-05T08:00:36.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "skipped": true
+  },
+  "payload_sha256": "1527fe2f6ebd56a8b429ca17d721758490c37aac8af902dcfc06b3d942f725df"
+}

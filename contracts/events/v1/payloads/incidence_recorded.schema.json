@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:incidence_recorded",
+  "title": "incidence_recorded payload, v1",
+  "description": "How many of the plants the farmer looked at have the same marks (PRD §10.5), or that they skipped it, which sets the urgency to monitor. plants_affected <= plants_checked is the decider's rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skipped"],
+  "properties": {
+    "skipped": { "type": "boolean" },
+    "plants_checked": { "type": "integer", "minimum": 3, "maximum": 4 },
+    "plants_affected": { "type": "integer", "minimum": 0, "maximum": 4 }
+  },
+  "if": { "properties": { "skipped": { "const": false } } },
+  "then": { "required": ["plants_checked", "plants_affected"] },
+  "else": { "not": { "anyOf": [{ "required": ["plants_checked"] }, { "required": ["plants_affected"] }] } }
+}

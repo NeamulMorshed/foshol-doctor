@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:evidence_requested",
+  "title": "evidence_requested payload, v1",
+  "description": "The engine asked the farmer for one more photo of this kind (PRD §10.5). At most 3 per farmer case; the decider enforces it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_type"],
+  "properties": {
+    "evidence_type": {
+      "enum": [
+        "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+        "stem_base", "field_wide", "incidence_plant"
+      ]
+    }
+  }
+}

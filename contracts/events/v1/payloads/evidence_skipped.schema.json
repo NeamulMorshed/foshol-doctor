@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:evidence_skipped",
+  "title": "evidence_skipped payload, v1",
+  "description": "The farmer stopped the evidence loop at this ask (\"থাক\"). The best current answer follows, labelled provisional (flows §5.5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_type"],
+  "properties": {
+    "evidence_type": {
+      "enum": [
+        "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+        "stem_base", "field_wide", "incidence_plant"
+      ]
+    }
+  }
+}

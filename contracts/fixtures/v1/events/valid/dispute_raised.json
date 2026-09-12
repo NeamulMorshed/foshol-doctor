@@ -1,0 +1,18 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000039",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 39,
+  "type": "dispute_raised",
+  "schema_version": 1,
+  "device_time": "2026-10-05T08:00:39.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "problem_id": "bacterial_leaf_blight",
+    "band": "fairly_sure"
+  },
+  "payload_sha256": "f18b71b6261082f0b252864f1fa32648d84212d7ff344ca9d585c97b1eb49a8a"
+}

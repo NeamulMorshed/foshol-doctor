@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:context_answered",
+  "title": "context_answered payload, v1",
+  "description": "One answer on the describe path (PRD §10.2): the plant part, the symptom picture (id \"none\" when none matched), or a yes/no question. Ids come from the case's pack (describe/rules.yaml).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "id"],
+  "properties": {
+    "kind": { "enum": ["part", "symptom", "question"] },
+    "id": { "type": "string", "pattern": "^[a-z_]+$" },
+    "answer": { "type": "boolean" }
+  },
+  "if": { "properties": { "kind": { "const": "question" } } },
+  "then": { "required": ["answer"] },
+  "else": { "not": { "required": ["answer"] } }
+}

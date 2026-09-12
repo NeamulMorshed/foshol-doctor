@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:dispute_raised",
+  "title": "dispute_raised payload, v1",
+  "description": "The farmer said \"এটা ঠিক না\" about the named diagnosis they were shown (plan §2.1). Phase 2c puts it in the review queue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["problem_id", "band"],
+  "properties": {
+    "problem_id": { "type": "string", "pattern": "^[a-z_]+$" },
+    "band": { "enum": ["very_sure", "fairly_sure", "unsure"] }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:case_closed",
+  "title": "case_closed payload, v1",
+  "description": "Nothing more is appended to this case (plan §3.2). An empty payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

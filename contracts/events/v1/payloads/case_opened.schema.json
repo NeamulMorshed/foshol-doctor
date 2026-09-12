@@ -11,6 +11,10 @@
     "field_id": {
       "type": "string", "format": "uuid",
       "description": "The device-local field record (phase-1b decision P1b-9). Absent when the case has none."
+    },
+    "follows_case_id": {
+      "type": "string", "format": "uuid",
+      "description": "The earlier case whose follow-up answered \"no change\" (phase-2b decision P2b-12). Absent otherwise."
     }
   }
 }
