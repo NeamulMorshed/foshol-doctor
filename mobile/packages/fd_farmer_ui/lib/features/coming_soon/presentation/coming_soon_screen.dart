@@ -12,18 +12,16 @@ class ComingSoonScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SpokenScreen(
     lines: [titleKey, UiKeys.comingSoon],
-    body: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SpokenText(
-            titleKey,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 12),
-          const SpokenText(UiKeys.comingSoon, speakOnTap: true),
-        ],
-      ),
+    body: ListView(
+      children: [
+        FasolCard(
+          tone: CardTone.alt,
+          icon: Icons.hourglass_empty,
+          titleKey: titleKey,
+          speak: [titleKey, UiKeys.comingSoon],
+          child: const SpokenText(UiKeys.comingSoon, speakOnTap: true),
+        ),
+      ],
     ),
   );
 }

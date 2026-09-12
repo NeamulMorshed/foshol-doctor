@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/harness.dart';
+
+// Every screen state meets the accessibility floors (reconciliation C10): 48dp targets,
+// labelled targets, and 4.5:1 text (phase-1c decision P1c-8). Semantics are on before
+// the screen is reached, so the guidelines see the real tree.
+Future<void> expectFloorsAfter(
+  WidgetTester tester,
+  Future<void> Function() reach,
+) async {
+  final handle = tester.ensureSemantics();
+  await reach();
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  handle.dispose();
+}
+
+void main() {
+  testWidgets(
+    'first run',
+    (tester) =>
+        expectFloorsAfter(tester, () => pumpApp(tester, firstRun: true)),
+  );
+
+  testWidgets(
+    'home',
+    (tester) => expectFloorsAfter(tester, () => pumpApp(tester)),
+  );
+
+  for (final tab in ['tab-khata', 'tab-help', 'tab-me']) {
+    testWidgets(
+      tab,
+      (tester) => expectFloorsAfter(tester, () async {
+        await pumpApp(tester);
+        await tester.tap(find.byKey(Key(tab)));
+        await tester.pumpAndSettle();
+      }),
+    );
+  }
+}

@@ -16,8 +16,12 @@ class HelpScreen extends ConsumerWidget {
       lines: const [UiKeys.helpIntro],
       body: ListView(
         children: [
-          const SpokenText(UiKeys.helpIntro, speakOnTap: true),
-          const SizedBox(height: 24),
+          const FasolCard(
+            icon: Icons.support_agent,
+            speak: [UiKeys.helpIntro],
+            child: SpokenText(UiKeys.helpIntro, speakOnTap: true),
+          ),
+          const SizedBox(height: 20),
           if (hasNumber)
             BigButton(
               key: const Key('call-centre'),
