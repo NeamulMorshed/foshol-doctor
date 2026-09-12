@@ -55,6 +55,9 @@ phase_plans:
       - {item: "a published pack 0.2.0 shows its new tip after a restart", status: pending}
       - {item: "note photo-to-answer time and cold-start time", status: pending}
       - {item: "Friday demo on the phone, network off", status: pending}
+      - {item: "on an API <= 30 phone (keystore1): enrol, reboot, then let a token refresh happen; it succeeds and the device stays enrolled (final review C1: the device key is never replaced)", status: pending}
+      - {item: "clear app data, then re-enrol: enrolment succeeds as a new device and sync works", status: pending}
+      - {item: "camera and WorkManager smoke test after the sentry_flutter native-dependency shift (jni, path_provider_android): capture a photo, and a background sync pass runs", status: pending}
     open_items:
       - "the phone checklist above: the S23 now, and the cheapest phone (A6) for the formal Phase 1 exit — owner-run, deferred until the phase is complete"
       - "p1b_exit_test.dart's first live run: CI's e2e job on the phase PR (not run yet — no backend was started for Task 15)"
