@@ -36,7 +36,7 @@ jobs:
             backend: ['backend/**', 'contracts/**', 'infra/db/**', '.github/workflows/ci.yml']
             content: ['content/**', 'contracts/content-pack/**', 'mobile/packages/fd_content/test/fixtures/**']
             tooling: ['.github/**', 'scripts/**']
-            ml: ['ml/**']
+            ml: ['ml/**', '.github/workflows/ci.yml']
 
   mobile:
     needs: changes
