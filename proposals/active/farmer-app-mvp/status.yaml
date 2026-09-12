@@ -5,7 +5,7 @@ plan: plan.md
 plan_revision: 3   # rev 3 = rev 2 + amendment-01 rev 2 (clean architecture), 2026-09-10
 plan_approved: true
 approved_on: 2026-09-10
-current_phase: phase-1b-offline-vertical-slice   # phase-1a done; phase-1b plan approved 2026-09-12, executing on feat/phase-1b
+current_phase: phase-2a-gallery   # Phase 1 code done (1a, 1b, 1c merged); the formal Phase 1 exit (the phone checklist on A6) is still pending. phase-2a plan approved 2026-09-12
 phase_plans:
   phase-0:
     file: phase-0-plan.md
@@ -71,6 +71,14 @@ phase_plans:
     pr: https://github.com/NeamulMorshed/foshol-doctor/pull/20   # merged; retargeted to main after PR #18 (docs/ux-track) merged as de7721c
     merged_on: 2026-09-12
     merge_commit: c416b75   # a merge commit, not squash, so #18's and #20's commits stay as written; main CI green (run 34695040541)
+  phase-2a:
+    file: phase-2a-plan.md
+    source: amendment-04 (the Gallery tab replaces Khata in slot 2; the owner's requirement of 2026-09-12)
+    status: approved   # 6 tasks; approved with amendment-04 after a review that folded in F1-F11 (new decisions P2a-12, P2a-13). Code starts on feat/phase-2a at the owner's go. Phase 2 splits into 2a (Gallery), 2b (honesty layer + outcome loop), 2c (human backstop), per P2a-1
+    written_on: 2026-09-12
+    approved_on: 2026-09-12   # owner, in conversation: approved the review plan (docs fixes F1-F11, P2a-12, P2a-13)
+    open_items:
+      - "F5, known limit: the phone reuses pack files only from installed updates, never from the baseline in app assets, so the first update downloads every photo again. 9 placeholders fit the 3 MB budget (PRD §19); before the A2 photos land, reuse baseline files or split photo updates"
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
@@ -142,4 +150,10 @@ amendments:
     scope: "Connectivity and location rule (offline-first everywhere; internet and coarse, on-device-only location used only by share-with-neighbour and share-with-field-worker; ADR-0009 unchanged). Calendar option A: Phase 1c design foundations before the Phase 1 exit, Phase 2 weeks 4-7, Phase 3 weeks 8-11, new Phase 3.5 UI/UX weeks 12-14, Phase 4 unchanged (go-live 18 Jan 2027), checkpoint end of week 7. References: raw/fasol-doctor-information-architecture.md, docs/ux/reference/fasol-doctor-prototype.html, docs/ux/reconciliation.md"
     open_for_owner: [O1-brand-spelling, O2-sms-and-dashboard-post-mvp, O3-greeting-copy]
     follow_ups_after_approval: [phase-1c-plan-md, plan-md-section-12-calendar, weekly-rhythm-ux-slot]
-next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. Next: phase-2-plan.md (amendment-03 calendar, weeks 4-7), for approval before code. Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
+  amendment-04-gallery-tab:            # this folder
+    revision: 1
+    status: approved
+    approved_on: 2026-09-12            # owner, in conversation, together with phase-2a-plan.md and the review's fixes (F1 and F6 touch this document)
+    scope: "Slot 2 becomes the Gallery of pack disease photos (Previous/Next, mark matches, 3 marks enable View Disease, most marks wins, a tie asks); a disease details page with the call-centre number directly below the description and free steps only; Khata moves under Me (Phase 3); phone-gallery picking withdrawn; development photos are CC BY web placeholders that prod refuses. Owner's requirement and answers, 2026-09-12"
+    decisions: [G1-gallery-in-slot-2, G2-photos-are-pack-content, G3-three-marks-most-wins-tie-asks, G4-not-a-diagnosis, G5-free-steps-and-call-centre, G6-no-phone-gallery, G7-web-placeholder-photos]
+next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. 2026-09-12: amendment-04 and phase-2a-plan.md approved, with review fixes F1-F11. Next: execute Phase 2a (6 tasks) on feat/phase-2a at the owner's go; then phase-2b-plan.md and phase-2c-plan.md (P2a-1). Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
