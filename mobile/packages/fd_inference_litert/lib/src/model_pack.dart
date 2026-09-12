@@ -127,8 +127,9 @@ final class RefusedModelPack extends ModelPackResult {
 /// Checks run in a fixed order, not a cheapest-first one: the four small
 /// JSON files' presence, then the gate flag, then the model file's
 /// presence, then its hash, then the content pack's problem IDs against
-/// the model's labels. This order is fixed and tested — every caller and
-/// test can rely on which refusal a given bad pack produces.
+/// the model's labels. The order is fixed, so a pack with one fault always
+/// gives the same refusal; the tests cover each single fault, not
+/// combinations of faults.
 ///
 /// Malformed JSON, or a required field missing (or wrongly typed) in an
 /// otherwise-present file, always throws [FormatException] — never a
