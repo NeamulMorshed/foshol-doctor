@@ -1,3 +1,4 @@
+import hashlib
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -116,3 +117,58 @@ def test_call_centre_is_digits_only(pack):
 def test_every_ui_string_needs_audio(pack):
     edit(pack / "audio.lock", lambda d: d["bn"].pop("ui.home.diagnose_now"))
     assert "audio.lock: missing bn audio for ui.home.diagnose_now" in validate_pack(pack, "dev")
+
+
+def test_gallery_photos_need_a_lock_entry(pack):
+    edit(pack / "images.lock", lambda d: d.pop("photo.blb.1"))
+    assert "images.lock: missing photo for photo.blb.1" in validate_pack(pack, "dev")
+
+
+def test_images_lock_is_needed_once_a_problem_has_a_gallery(pack):
+    (pack / "images.lock").unlink()
+    assert "images.lock: missing file (problems list gallery_keys)" in validate_pack(pack, "dev")
+
+
+def test_prod_rejects_web_placeholder_photos(pack):
+    errors = validate_pack(pack, "prod")
+    assert "images.lock: photo.blb.1 is a web-placeholder (not allowed in prod)" in errors
+
+
+def test_a_placeholder_photo_must_match_its_hash(pack):
+    (pack / "images" / "blb-1.jpg").write_bytes(b"not the photo")
+    assert "images.lock: photo.blb.1: images/blb-1.jpg has a different sha256" in validate_pack(
+        pack, "dev"
+    )
+
+
+def test_placeholder_photos_stay_under_200_kb(pack):
+    big = b"\xff" * 200_001
+    (pack / "images" / "blb-1.jpg").write_bytes(big)
+    edit(
+        pack / "images.lock",
+        lambda d: d["photo.blb.1"].update(sha256=hashlib.sha256(big).hexdigest()),
+    )
+    assert "images.lock: photo.blb.1: images/blb-1.jpg is over 200 KB" in validate_pack(pack, "dev")
+
+
+def test_a_photo_belongs_to_one_problem(pack):
+    edit(pack / "problems" / "brown_spot.yaml", lambda d: d["gallery_keys"].append("photo.blb.1"))
+    assert (
+        "problems/brown_spot.yaml: photo.blb.1 is already in "
+        "problems/bacterial_leaf_blight.yaml's gallery"
+    ) in validate_pack(pack, "dev")
+
+
+def test_a_description_needs_text(pack):
+    edit(pack / "strings" / "bn.yaml", lambda d: d.pop("problem.blb.description"))
+    assert "strings/bn.yaml: missing text for problem.blb.description" in validate_pack(pack, "dev")
+
+
+def test_prod_needs_three_photos_per_gallery_problem(pack):
+    errors = validate_pack(pack, "prod")
+    assert "problems/tungro.yaml: gallery has 1 photo; prod needs at least 3" in errors
+    assert not any(e.startswith("problems/bacterial_leaf_blight.yaml: gallery has") for e in errors)
+
+
+def test_dev_allows_a_gallery_of_one_photo(pack):
+    assert not any("gallery has" in e for e in validate_pack(pack, "dev"))

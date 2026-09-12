@@ -36,12 +36,14 @@ def test_the_manifest_lists_every_file_and_the_signature_covers_its_bytes(built)
     manifest = sign_pack(built, private_pem)
 
     Draft202012Validator(json.loads(SCHEMA.read_text())).validate(manifest)
-    [entry] = manifest["files"]
+    entry = next(f for f in manifest["files"] if f["path"] == "pack.json")
     assert entry == {
         "path": "pack.json",
         "sha256": hashlib.sha256((built / "pack.json").read_bytes()).hexdigest(),
         "size": (built / "pack.json").stat().st_size,
     }
+    # The fixture pack's 9 gallery photos are real files too, copied under their sha256.
+    assert len(manifest["files"]) == 10
     assert manifest["content_version"] == "fixture-rice@0.1.0"
     body = (built / "manifest.json").read_bytes()
     signature = base64.b64decode((built / "manifest.sig").read_text())
@@ -62,7 +64,8 @@ def test_signing_again_does_not_list_the_manifest_itself(built):
     private_pem, _ = new_key()
     sign_pack(built, private_pem)
     manifest = sign_pack(built, private_pem)
-    assert [f["path"] for f in manifest["files"]] == ["pack.json"]
+    assert "manifest.json" not in [f["path"] for f in manifest["files"]]
+    assert "manifest.sig" not in [f["path"] for f in manifest["files"]]
 
 
 def test_a_key_that_is_not_ed25519_is_refused(built):

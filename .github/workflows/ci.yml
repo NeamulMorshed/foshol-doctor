@@ -278,6 +278,8 @@ jobs:
         run: |
           uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/packages/fd_content/test/fixtures/baseline
           git diff --exit-code -- ../mobile/packages/fd_content/test/fixtures
+          # A file the build adds (a new photo) isn't in git diff; git status shows it.
+          test -z "$(git status --porcelain -- ../mobile/packages/fd_content/test/fixtures)"
 
   # A signed AAB for Play (plan §5.4, §9). Tag app-vX.Y.Z on main. Uploading to Play's
   # internal track stays owner-run until the Play organisation account exists (A7).

@@ -21,7 +21,9 @@
         }
       }
     },
-    "treatment_id": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+    "treatment_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "description_key": { "$ref": "#/$defs/key" },
+    "gallery_keys": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/key" } }
   },
   "$defs": { "key": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" } }
 }

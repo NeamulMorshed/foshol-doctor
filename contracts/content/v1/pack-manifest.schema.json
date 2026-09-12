@@ -19,7 +19,7 @@
         "additionalProperties": false,
         "required": ["path", "sha256", "size"],
         "properties": {
-          "path": { "type": "string", "pattern": "^(pack\\.json|audio/[0-9a-f]{64}\\.opus)$" },
+          "path": { "type": "string", "pattern": "^(pack\\.json|audio/[0-9a-f]{64}\\.opus|images/[0-9a-f]{64}\\.jpg)$" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "size": { "type": "integer", "minimum": 0 }
         }

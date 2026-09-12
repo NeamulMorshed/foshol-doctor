@@ -13,6 +13,9 @@ bn:
   treatment.blb.do_not.urea: *tts
   treatment.blb.safety.gloves: *tts
   treatment.blb.act_within: *tts
+  problem.blb.description: *tts
+  problem.brown_spot.description: *tts
+  problem.tungro.description: *tts
   crop.rice.name: *tts
   loc.fixture_district: *tts
   loc.fixture_upazila: *tts
@@ -20,6 +23,7 @@ bn:
   loc.fixture_union_2: *tts
   ui.nav.home: *tts
   ui.nav.khata: *tts
+  ui.nav.gallery: *tts
   ui.nav.diagnose: *tts
   ui.nav.help: *tts
   ui.nav.me: *tts
@@ -91,3 +95,22 @@ bn:
   ui.me.code: *tts
   ui.me.connecting: *tts
   ui.me.connect_failed: *tts
+  ui.gallery.intro: *tts
+  ui.gallery.photo: *tts
+  ui.gallery.previous: *tts
+  ui.gallery.next: *tts
+  ui.gallery.match: *tts
+  ui.gallery.unmatch: *tts
+  ui.gallery.need_three: *tts
+  ui.gallery.ready: *tts
+  ui.gallery.view_disease: *tts
+  ui.gallery.start_over: *tts
+  ui.gallery.empty: *tts
+  ui.gallery.which: *tts
+  ui.disease.matched: *tts
+  ui.disease.about: *tts
+  ui.disease.call_centre: *tts
+  ui.disease.first_steps: *tts
+  ui.disease.medicine: *tts
+  ui.disease.take_photo: *tts
+  ui.me.khata: *tts
