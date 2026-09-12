@@ -83,7 +83,7 @@ def test_push_without_device_headers_is_unauthorised():
     assert response.status_code == 401
 
 
-def test_a_second_device_cannot_push_for_a_profile_the_first_owns():
+def test_a_second_device_pushing_for_a_claimed_profile_is_told_to_retry_later():
     org, profile, first, second = uuid4(), uuid4(), uuid4(), uuid4()
     with TestClient(create_app()) as client:
         for device in (first, second):
@@ -92,7 +92,8 @@ def test_a_second_device_cannot_push_for_a_profile_the_first_owns():
                 json={"device_id": str(device), "events": [_event_for(device, org, profile)]},
                 headers=_headers(device, org),
             )
-    assert response.json()["rejected"][0]["reason"] == "forbidden"
+    [rejected] = response.json()["rejected"]
+    assert (rejected["reason"], rejected["retryable"]) == ("profile_claimed", True)
 
 
 def test_pull_gives_a_new_owner_the_old_devices_events_and_never_echoes_them():

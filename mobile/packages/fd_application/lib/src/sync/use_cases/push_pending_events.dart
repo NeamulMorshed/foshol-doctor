@@ -29,8 +29,8 @@ final class SyncUnavailable extends PushOutcome {
 }
 
 // Pushes one batch of pending events. Accepted events leave the outbox with their
-// server_seq; permanent rejections are dead-lettered; retryable ones wait for the next
-// push (plan §4.3).
+// server_seq; permanent rejections are dead-lettered; retryable ones wait retryDelay
+// before a push takes them again (plan §4.3, ADR-0005).
 final class PushPendingEvents {
   const PushPendingEvents({
     required this.outbox,
@@ -41,6 +41,10 @@ final class PushPendingEvents {
 
   // contracts/sync/v1/push-request.schema.json allows at most 200 events.
   static const maxBatch = 200;
+
+  // A retryable rejection (today only profile_claimed) waits this long, so a backlog
+  // of them can't fill every batch and hold back the events behind them.
+  static const retryDelay = Duration(hours: 6);
 
   final EventOutbox outbox;
   final SyncGateway gateway;
@@ -63,11 +67,16 @@ final class PushPendingEvents {
       for (final r in result.rejected)
         if (!r.retryable) r,
     ];
+    final retryable = [
+      for (final r in result.rejected)
+        if (r.retryable) r,
+    ];
     await outbox.deadLetter(permanent);
+    await outbox.defer(retryable, retryDelay);
     return Pushed(
       accepted: result.accepted.length,
       deadLettered: permanent.length,
-      retryLater: result.rejected.length - permanent.length,
+      retryLater: retryable.length,
     );
   }
 }

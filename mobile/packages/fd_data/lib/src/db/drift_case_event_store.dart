@@ -94,12 +94,28 @@ final class DriftCaseEventStore
     final rows = await _db
         .customSelect(
           'SELECT e.envelope FROM outbox o JOIN case_events e USING (event_id) '
+          'WHERE o.retry_after IS NULL OR o.retry_after <= ? '
           'ORDER BY e.device_seq LIMIT ?',
-          variables: [Variable.withInt(limit)],
+          variables: [
+            Variable.withInt(_now().millisecondsSinceEpoch),
+            Variable.withInt(limit),
+          ],
         )
         .get();
     return [for (final row in rows) _decode(row.read<String>('envelope'))];
   }
+
+  @override
+  Future<void> defer(List<RejectedEvent> rejected, Duration delay) =>
+      _db.transaction(() async {
+        final retryAfter = _now().add(delay).millisecondsSinceEpoch;
+        for (final r in rejected) {
+          await _db.customStatement(
+            'UPDATE outbox SET retry_after = ? WHERE event_id = ?',
+            [retryAfter, r.eventId],
+          );
+        }
+      });
 
   @override
   Future<void> markAccepted(List<AcceptedEvent> accepted) =>
