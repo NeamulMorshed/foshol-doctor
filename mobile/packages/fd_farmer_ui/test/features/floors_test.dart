@@ -103,4 +103,27 @@ void main() {
       }),
     );
   }
+
+  for (final problemId in ['bacterial_leaf_blight', 'brown_spot']) {
+    testWidgets(
+      'the disease details page, $problemId',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester, copy: galleryCopy());
+        await go(tester, Routes.disease(problemId));
+      }),
+    );
+  }
+
+  testWidgets(
+    'the which-disease chooser',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, copy: galleryCopy());
+      await go(
+        tester,
+        Routes.which,
+        extra: const ['tungro', 'bacterial_leaf_blight'],
+      );
+    }),
+  );
 }

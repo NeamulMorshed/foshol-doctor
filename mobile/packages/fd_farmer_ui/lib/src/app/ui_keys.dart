@@ -66,6 +66,15 @@ abstract final class UiKeys {
   static const bandDontKnow = 'ui.band.dont_know';
   static const helpIntro = 'ui.help.intro';
   static const helpCallCentre = 'ui.help.call_centre';
+  static const galleryPhoto = 'ui.gallery.photo';
+  static const galleryWhich = 'ui.gallery.which';
+  static const galleryEmpty = 'ui.gallery.empty';
+  static const diseaseMatched = 'ui.disease.matched';
+  static const diseaseAbout = 'ui.disease.about';
+  static const diseaseCallCentre = 'ui.disease.call_centre';
+  static const diseaseFirstSteps = 'ui.disease.first_steps';
+  static const diseaseMedicine = 'ui.disease.medicine';
+  static const diseaseTakePhoto = 'ui.disease.take_photo';
   static const meConnect = 'ui.me.connect';
   static const meConnected = 'ui.me.connected';
   static const meCode = 'ui.me.code';
@@ -138,6 +147,15 @@ abstract final class UiKeys {
     bandDontKnow,
     helpIntro,
     helpCallCentre,
+    galleryPhoto,
+    galleryWhich,
+    galleryEmpty,
+    diseaseMatched,
+    diseaseAbout,
+    diseaseCallCentre,
+    diseaseFirstSteps,
+    diseaseMedicine,
+    diseaseTakePhoto,
     meConnect,
     meConnected,
     meCode,

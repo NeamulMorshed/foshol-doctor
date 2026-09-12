@@ -309,6 +309,7 @@ Future<void> pumpApp(
         showTestModelMarkerProvider.overrideWithValue(showTestModel),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         dialerProvider.overrideWithValue(dialer ?? FakeDialer()),
+        packPhotoProvider.overrideWithValue(testPhoto),
         profileStoreProvider.overrideWithValue(profileStore),
         idGeneratorProvider.overrideWithValue(ids ?? SequentialIds()),
         initialProfileProvider.overrideWithValue(firstRun ? null : testProfile),
@@ -397,6 +398,70 @@ PackCopy resultCopy() => testCopy(
       nameKey: 'problem.brown_spot.name',
       typicalSignsKeys: const ['problem.brown_spot.sign.rings'],
       lookAlikes: const [],
+    ),
+  },
+);
+
+// A pack photo as tests see it: a keyed box, so a finder can tell which photo is on
+// screen without decoding an image (phase-2a decision P2a-8).
+Widget testPhoto(Uri uri) => SizedBox.expand(key: ValueKey(uri));
+
+Uri photoUri(String name) => Uri.parse('asset:photos/$name.jpg');
+
+GalleryPhoto galleryPhoto(String problemId, String name) => GalleryPhoto(
+  key: 'photo.$name',
+  problemId: problemId,
+  imageUri: photoUri(name),
+  credit: 'test',
+);
+
+// The fixture pack's three diseases with photos (amendment-04). The Gallery shows
+// blb.1, brown_spot.1, tungro.1, blb.2, brown_spot.2.
+PackCopy galleryCopy() => testCopy(
+  extraKeys: const [
+    'problem.blb.name',
+    'problem.blb.sign.margin',
+    'problem.blb.description',
+    'problem.brown_spot.name',
+    'problem.brown_spot.sign.rings',
+    'problem.brown_spot.description',
+    'problem.tungro.name',
+    'problem.tungro.sign.yellow_orange',
+    'problem.tungro.description',
+    'treatment.blb.step.drain',
+    'treatment.blb.step.remove',
+    'treatment.blb.step.copper',
+  ],
+  problems: {
+    'bacterial_leaf_blight': ProblemCopy(
+      problemId: 'bacterial_leaf_blight',
+      nameKey: 'problem.blb.name',
+      typicalSignsKeys: const ['problem.blb.sign.margin'],
+      lookAlikes: const [],
+      descriptionKey: 'problem.blb.description',
+      photos: [
+        galleryPhoto('bacterial_leaf_blight', 'blb.1'),
+        galleryPhoto('bacterial_leaf_blight', 'blb.2'),
+      ],
+    ),
+    'brown_spot': ProblemCopy(
+      problemId: 'brown_spot',
+      nameKey: 'problem.brown_spot.name',
+      typicalSignsKeys: const ['problem.brown_spot.sign.rings'],
+      lookAlikes: const [],
+      descriptionKey: 'problem.brown_spot.description',
+      photos: [
+        galleryPhoto('brown_spot', 'brown_spot.1'),
+        galleryPhoto('brown_spot', 'brown_spot.2'),
+      ],
+    ),
+    'tungro': ProblemCopy(
+      problemId: 'tungro',
+      nameKey: 'problem.tungro.name',
+      typicalSignsKeys: const ['problem.tungro.sign.yellow_orange'],
+      lookAlikes: const [],
+      descriptionKey: 'problem.tungro.description',
+      photos: [galleryPhoto('tungro', 'tungro.1')],
     ),
   },
 );
