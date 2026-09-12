@@ -250,4 +250,46 @@ void main() {
       await go(tester, Routes.dispute);
     }),
   );
+
+  testWidgets(
+    'not sure, once the case has asked three times (the try-again fallback)',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      final store = InMemoryCaseEventStore();
+      await pumpApp(
+        tester,
+        store: store,
+        copy: resultCopy(),
+        models: testModels(belowFloorScores),
+      );
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+      final caseId = store.all.first.caseId;
+      for (var ask = 1; ask <= 3; ask++) {
+        await tester.tap(find.byKey(const Key('one-more-photo')));
+        await tester.pumpAndSettle();
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: CapturedPhoto(
+            path: '/files/evidence/${ask + 1}.jpg',
+            problems: const [],
+            request: CaptureRequest(caseId: caseId, ask: testLeafAsk),
+          ),
+        );
+      }
+    }),
+  );
+
+  testWidgets(
+    'the other crop screen',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.otherCrop);
+    }),
+  );
 }
