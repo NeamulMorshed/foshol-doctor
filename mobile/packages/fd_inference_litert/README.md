@@ -118,13 +118,14 @@ decoder + native pre-shrink, unlike `ImageDownscaler`'s `package:image`
 decoder, doesn't carry the ~0.02–0.04 JPEG-decoder drift measured above — this
 is the parity bar the plan actually gates on.
 
-Latency (`fd_lowend_2gb`, informational — ADR-0002 S2; the pass/fail signal is
-still the day-1 phone, S23 and the A6):
+Latency (**debug build**, `assembleDevDebug`/Dart JIT, on `fd_lowend_2gb`;
+informational — ADR-0002 S2; the pass/fail signal is still the day-1 phone,
+S23 and the A6):
 
 | measurement | value |
 |---|---|
-| cold (open runner + first score, synthetic-1.jpg) | 181 ms |
-| median of 10 warm scores | 38 ms |
+| cold — a stopwatch around the first `score()` call, which also lazily opens the runner, synthetic-1.jpg | 181 ms |
+| median of 10 warm scores — the model's own `latencyMs` (downscale + run only; runner already open) | 38 ms |
 | `loadModelPack` over app assets (reads + hashes the 8.45 MB `.tflite`) | 120 ms |
 
 An informational large-image check (a structured 1600x1200 JPEG, not a real
