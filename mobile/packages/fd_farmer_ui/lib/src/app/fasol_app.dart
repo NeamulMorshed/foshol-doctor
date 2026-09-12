@@ -15,6 +15,7 @@ class FasolApp extends ConsumerWidget {
     final voice = ref.watch(voiceProvider);
     return MaterialApp.router(
       theme: fasolTheme(),
+      darkTheme: fasolTheme(brightness: Brightness.dark),
       debugShowCheckedModeBanner: false,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) =>

@@ -10,4 +10,5 @@ export 'src/spoken_screen.dart';
 export 'src/spoken_text.dart';
 export 'src/sync_badge.dart';
 export 'src/theme.dart';
+export 'src/tokens.dart';
 export 'src/voice.dart';
