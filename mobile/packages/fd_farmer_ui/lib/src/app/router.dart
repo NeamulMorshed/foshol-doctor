@@ -10,6 +10,7 @@ import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/disease/presentation/disease_screen.dart';
 import '../../features/disease/presentation/which_disease_screen.dart';
 import '../../features/first_run/presentation/first_run_screen.dart';
+import '../../features/gallery/presentation/gallery_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/me/presentation/me_screen.dart';
@@ -20,7 +21,8 @@ import 'ui_keys.dart';
 
 abstract final class Routes {
   static const home = '/home';
-  static const khata = '/khata';
+  static const gallery = '/gallery';
+  static const meKhata = '/me/khata';
   static const help = '/help';
   static const me = '/me';
   static const capture = '/capture';
@@ -58,9 +60,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.khata,
-                builder: (_, _) =>
-                    const ComingSoonScreen(titleKey: UiKeys.navKhata),
+                path: Routes.gallery,
+                builder: (_, _) => const GalleryScreen(),
               ),
             ],
           ),
@@ -71,7 +72,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: Routes.me, builder: (_, _) => const MeScreen()),
+              GoRoute(
+                path: Routes.me,
+                builder: (_, _) => const MeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'khata',
+                    builder: (_, _) =>
+                        const ComingSoonScreen(titleKey: UiKeys.meKhata),
+                  ),
+                ],
+              ),
             ],
           ),
         ],

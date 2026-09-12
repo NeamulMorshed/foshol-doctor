@@ -105,4 +105,18 @@ void main() {
       expect(find.byKey(const Key('connect')), findsOneWidget);
     },
   );
+
+  testWidgets('my khata is labelled, and says it is coming soon', (
+    tester,
+  ) async {
+    final voice = FakeVoice();
+    await pumpApp(tester, voice: voice);
+    await openMe(tester);
+
+    await tester.tap(find.byKey(const Key('me-khata')));
+    await tester.pumpAndSettle();
+
+    expect(location(tester), Routes.meKhata);
+    expect(voice.said, containsAllInOrder([UiKeys.meKhata, UiKeys.comingSoon]));
+  });
 }

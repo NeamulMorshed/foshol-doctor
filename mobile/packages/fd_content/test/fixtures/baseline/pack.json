@@ -845,14 +845,6 @@
     },
     "text": "হোম"
    },
-   "ui.nav.khata": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "খাতা"
-   },
    "ui.nav.me": {
     "audio": {
      "file": null,

@@ -52,9 +52,11 @@ void main() {
     );
   });
 
-  testWidgets('khata says "coming soon" on a quiet card', (tester) async {
+  testWidgets('my khata says "coming soon" on a quiet card', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('tab-khata')));
+    await tester.tap(find.byKey(const Key('tab-me')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('me-khata')));
     await tester.pumpAndSettle();
 
     expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);

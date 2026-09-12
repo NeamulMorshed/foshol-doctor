@@ -22,7 +22,6 @@ bn:
   loc.fixture_union_1: *tts
   loc.fixture_union_2: *tts
   ui.nav.home: *tts
-  ui.nav.khata: *tts
   ui.nav.gallery: *tts
   ui.nav.diagnose: *tts
   ui.nav.help: *tts
