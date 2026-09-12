@@ -172,3 +172,70 @@ def test_prod_needs_three_photos_per_gallery_problem(pack):
 
 def test_dev_allows_a_gallery_of_one_photo(pack):
     assert not any("gallery has" in e for e in validate_pack(pack, "dev"))
+
+
+POLICY = Path("rules") / "evidence_policy.yaml"
+DESCRIBE = Path("describe") / "rules.yaml"
+
+
+def test_an_ask_for_evidence_the_model_cannot_score_fails(pack):
+    edit(pack / POLICY, lambda d: d["asks"][0].update(evidence_type="whole_plant"))
+    assert any("whole_plant is not model-eligible" in e for e in validate_pack(pack, "dev"))
+
+
+def test_an_ask_between_unknown_problems_fails(pack):
+    edit(pack / POLICY, lambda d: d["asks"][0].update(between=["bacterial_leaf_blight", "rust"]))
+    assert any("rust is not in pack.yaml" in e for e in validate_pack(pack, "dev"))
+
+
+def test_an_ask_example_must_be_in_images_lock(pack):
+    edit(pack / POLICY, lambda d: d["default_ask"].update(example_key="photo.none.1"))
+    assert "images.lock: missing photo for photo.none.1" in validate_pack(pack, "dev")
+
+
+def test_ask_prompts_need_text_and_audio(pack):
+    edit(pack / "strings" / "bn.yaml", lambda d: d.pop("ask.lesion_margin"))
+    assert "strings/bn.yaml: missing text for ask.lesion_margin" in validate_pack(pack, "dev")
+
+
+def test_describe_rules_are_required(pack):
+    (pack / DESCRIBE).unlink()
+    assert "describe/rules.yaml: missing file" in validate_pack(pack, "dev")
+
+
+def test_a_symptom_for_an_unknown_part_fails(pack):
+    edit(pack / DESCRIBE, lambda d: d["symptoms"][0].update(part="root"))
+    assert any("names unknown part root" in e for e in validate_pack(pack, "dev"))
+
+
+def test_a_part_without_symptom_pictures_fails(pack):
+    edit(
+        pack / DESCRIBE,
+        lambda d: d["parts"].append(
+            {"id": "panicle", "name_key": "describe.part.leaf", "icon": "panicle"}
+        ),
+    )
+    assert "describe/rules.yaml: part panicle has no symptom pictures" in validate_pack(pack, "dev")
+
+
+def test_describe_scores_name_pack_problems_only(pack):
+    edit(pack / DESCRIBE, lambda d: d["symptoms"][0]["scores"].update(not_rice_leaf=0.1))
+    assert any(
+        "scores not_rice_leaf, which is not a describable problem" in e
+        for e in validate_pack(pack, "dev")
+    )
+
+
+def test_describe_floor_sits_below_fairly_sure(pack):
+    edit(pack / DESCRIBE, lambda d: d.update(floor=0.7))
+    assert "describe/rules.yaml: floor must be below fairly_sure_at" in validate_pack(pack, "dev")
+
+
+def test_describe_asks_three_to_five_questions(pack):
+    edit(pack / DESCRIBE, lambda d: d.update(questions=d["questions"][:2]))
+    assert any("describe/rules.yaml: questions" in e for e in validate_pack(pack, "dev"))
+
+
+def test_none_is_reserved_for_no_matching_picture(pack):
+    edit(pack / DESCRIBE, lambda d: d["symptoms"][0].update(id="none"))
+    assert any("'none' is reserved" in e for e in validate_pack(pack, "dev"))

@@ -8,6 +8,8 @@ from jsonschema import Draft202012Validator
 
 SCHEMA_DIR = Path(__file__).resolve().parents[3] / "contracts" / "content-pack" / "v1"
 NO_PROBLEM_FILE_NEEDED = {"healthy", "not_rice_leaf"}
+OUT_OF_SCOPE_ID = "not_rice_leaf"
+NO_MATCHING_PICTURE = "none"  # ContextAnswered.noSymptom in fd_domain
 IMAGE_PLACEHOLDER_SOURCE = "web-placeholder"
 MAX_PHOTO_BYTES = 200_000
 GALLERY_MARKS_NEEDED = 3  # fd_domain GalleryMatch.marksNeeded (phase-2a decision P2a-12)
@@ -20,6 +22,9 @@ def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
     policy, policy_error = _load_optional(
         pack_dir / "rules" / "evidence_policy.yaml", "rules/evidence_policy.yaml"
     )
+    describe, describe_error = _load_optional(
+        pack_dir / "describe" / "rules.yaml", "describe/rules.yaml"
+    )
     locations, locations_error = _load_optional(pack_dir / "locations.yaml", "locations.yaml")
     images, images_error = _load_images_lock(pack_dir, problems)
 
@@ -28,9 +33,13 @@ def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
         errors += _schema_errors("problem", doc, f"problems/{name}.yaml")
     for name, doc in treatments.items():
         errors += _schema_errors("treatment", doc, f"treatments/{name}.yaml")
-    errors += [error for error in (policy_error, locations_error, images_error) if error]
+    errors += [
+        error for error in (policy_error, describe_error, locations_error, images_error) if error
+    ]
     if policy is not None:
         errors += _schema_errors("evidence-policy", policy, "rules/evidence_policy.yaml")
+    if describe is not None:
+        errors += _schema_errors("describe-rules", describe, "describe/rules.yaml")
     if locations is not None:
         errors += _schema_errors("locations", locations, "locations.yaml")
     if images is not None:
@@ -41,7 +50,12 @@ def validate_pack(pack_dir: Path, flavor: str) -> list[str]:
     errors += _check_problems(pack, problems, treatments)
     errors += _check_treatments(pack, treatments, flavor)
     errors += _check_gallery(pack_dir, problems, images or {}, flavor)
-    keys = _referenced_keys(problems, treatments, locations)
+    errors += _check_asks(pack, policy)
+    errors += _check_describe(pack, describe)
+    gallery = {key for problem in problems.values() for key in problem.get("gallery_keys", [])}
+    other_images = _ask_and_describe_images(policy, describe)
+    errors += _check_other_images(pack_dir, other_images, gallery, images or {}, flavor)
+    keys = _referenced_keys(problems, treatments, locations, policy, describe)
     errors += _check_strings_and_audio(pack_dir, pack, keys, flavor)
     return errors
 
@@ -137,23 +151,97 @@ def _check_gallery(pack_dir: Path, problems: dict, images: dict, flavor: str) ->
                 )
                 continue
             owner[key] = name
-            entry = images.get(key)
-            if entry is None:
-                errors.append(f"images.lock: missing photo for {key}")
-                continue
-            if entry["source"] != IMAGE_PLACEHOLDER_SOURCE:
-                continue
-            if flavor == "prod":
-                errors.append(f"images.lock: {key} is a web-placeholder (not allowed in prod)")
-            file = pack_dir / entry["file"]
-            if not file.is_file():
-                errors.append(f"images.lock: {key}: {entry['file']} is missing")
-                continue
-            data = file.read_bytes()
-            if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-                errors.append(f"images.lock: {key}: {entry['file']} has a different sha256")
-            elif len(data) > MAX_PHOTO_BYTES:
-                errors.append(f"images.lock: {key}: {entry['file']} is over 200 KB")
+            errors += _check_image(pack_dir, key, images, flavor)
+    return errors
+
+
+def _check_image(pack_dir: Path, key: str, images: dict, flavor: str) -> list[str]:
+    entry = images.get(key)
+    if entry is None:
+        return [f"images.lock: missing photo for {key}"]
+    if entry["source"] != IMAGE_PLACEHOLDER_SOURCE:
+        return []
+    errors = []
+    if flavor == "prod":
+        errors.append(f"images.lock: {key} is a web-placeholder (not allowed in prod)")
+    file = pack_dir / entry["file"]
+    if not file.is_file():
+        return [*errors, f"images.lock: {key}: {entry['file']} is missing"]
+    data = file.read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        errors.append(f"images.lock: {key}: {entry['file']} has a different sha256")
+    elif len(data) > MAX_PHOTO_BYTES:
+        errors.append(f"images.lock: {key}: {entry['file']} is over 200 KB")
+    return errors
+
+
+def _asks(policy: dict) -> list[dict]:
+    return [*policy.get("asks", []), *([policy["default_ask"]] if "default_ask" in policy else [])]
+
+
+def _ask_and_describe_images(policy: dict, describe: dict) -> list[str]:
+    return [ask["example_key"] for ask in _asks(policy)] + [
+        symptom["image_key"] for symptom in describe["symptoms"]
+    ]
+
+
+# Photos the Gallery already checked aren't checked twice (one error per photo).
+def _check_other_images(
+    pack_dir: Path, keys: list[str], gallery: set[str], images: dict, flavor: str
+) -> list[str]:
+    errors, seen = [], set(gallery)
+    for key in keys:
+        if key not in seen:
+            seen.add(key)
+            errors += _check_image(pack_dir, key, images, flavor)
+    return errors
+
+
+def _check_asks(pack: dict, policy: dict) -> list[str]:
+    errors = []
+    eligible = set(policy["model_eligible"])
+    for number, ask in enumerate(_asks(policy), start=1):
+        where = (
+            f"rules/evidence_policy.yaml: ask {number}"
+            if "between" in ask
+            else "rules/evidence_policy.yaml: default_ask"
+        )
+        # Asking for a shot the model can't score adds a step without adding certainty.
+        if ask["evidence_type"] not in eligible:
+            errors.append(f"{where}: {ask['evidence_type']} is not model-eligible")
+        errors += [
+            f"{where}: {pid} is not in pack.yaml"
+            for pid in ask.get("between", [])
+            if pid not in pack["problem_ids"]
+        ]
+    return errors
+
+
+def _check_describe(pack: dict, describe: dict) -> list[str]:
+    where = "describe/rules.yaml"
+    errors = []
+    if describe["floor"] >= describe["fairly_sure_at"]:
+        errors.append(f"{where}: floor must be below fairly_sure_at")
+    describable = set(pack["problem_ids"]) - {OUT_OF_SCOPE_ID}
+    parts = {part["id"] for part in describe["parts"]}
+    for part in sorted(parts - {symptom["part"] for symptom in describe["symptoms"]}):
+        errors.append(f"{where}: part {part} has no symptom pictures")
+    for symptom in describe["symptoms"]:
+        if symptom["id"] == NO_MATCHING_PICTURE:
+            errors.append(f"{where}: symptom id 'none' is reserved for no matching picture")
+        if symptom["part"] not in parts:
+            errors.append(f"{where}: symptom {symptom['id']} names unknown part {symptom['part']}")
+        errors += [
+            f"{where}: symptom {symptom['id']} scores {pid}, which is not a describable problem"
+            for pid in sorted(set(symptom["scores"]) - describable)
+        ]
+    for question in describe["questions"]:
+        for answer in ("yes", "no"):
+            errors += [
+                f"{where}: question {question['id']} {answer} names {pid}, "
+                "which is not a describable problem"
+                for pid in sorted(set(question.get(answer, {})) - describable)
+            ]
     return errors
 
 
@@ -196,7 +284,9 @@ def _check_strings_and_audio(pack_dir: Path, pack: dict, keys: set[str], flavor:
     return errors
 
 
-def _referenced_keys(problems: dict, treatments: dict, locations: dict) -> set[str]:
+def _referenced_keys(
+    problems: dict, treatments: dict, locations: dict, policy: dict, describe: dict
+) -> set[str]:
     keys: set[str] = set()
     for problem in problems.values():
         keys.add(problem["name_key"])
@@ -215,4 +305,8 @@ def _referenced_keys(problems: dict, treatments: dict, locations: dict) -> set[s
         for upazila in district["upazilas"]:
             keys.add(upazila["name_key"])
             keys.update(union["name_key"] for union in upazila["unions"])
+    keys.update(ask["prompt_key"] for ask in _asks(policy))
+    keys.update(part["name_key"] for part in describe["parts"])
+    keys.update(symptom["name_key"] for symptom in describe["symptoms"])
+    keys.update(question["key"] for question in describe["questions"])
     return keys

@@ -84,6 +84,76 @@ final class Place {
   final List<Place> children;
 }
 
+enum DescribeIcon {
+  leaf('leaf'),
+  stem('stem'),
+  panicle('panicle'),
+  wholePlant('whole_plant');
+
+  const DescribeIcon(this.wire);
+
+  final String wire;
+
+  static DescribeIcon fromWire(String wire) => values.firstWhere(
+    (icon) => icon.wire == wire,
+    orElse: () => throw FormatException('unknown describe icon: $wire'),
+  );
+}
+
+// The describe path's pictures and words (describe/rules.yaml); its scores are rules,
+// in CaseRules.describe.
+final class DescribePartCopy {
+  const DescribePartCopy({
+    required this.id,
+    required this.nameKey,
+    required this.icon,
+  });
+
+  final String id;
+  final String nameKey;
+  final DescribeIcon icon;
+}
+
+final class DescribeSymptomCopy {
+  const DescribeSymptomCopy({
+    required this.id,
+    required this.part,
+    required this.nameKey,
+    required this.imageUri,
+  });
+
+  final String id;
+  final String part;
+  final String nameKey;
+  final Uri imageUri;
+}
+
+final class DescribeQuestionCopy {
+  const DescribeQuestionCopy({required this.id, required this.key});
+
+  final String id;
+  final String key;
+}
+
+final class DescribeCopy {
+  DescribeCopy({
+    required List<DescribePartCopy> parts,
+    required List<DescribeSymptomCopy> symptoms,
+    required List<DescribeQuestionCopy> questions,
+  }) : parts = List.unmodifiable(parts),
+       symptoms = List.unmodifiable(symptoms),
+       questions = List.unmodifiable(questions);
+
+  final List<DescribePartCopy> parts;
+  final List<DescribeSymptomCopy> symptoms;
+  final List<DescribeQuestionCopy> questions;
+
+  List<DescribeSymptomCopy> symptomsFor(String partId) => [
+    for (final s in symptoms)
+      if (s.part == partId) s,
+  ];
+}
+
 final class PackCopy {
   PackCopy({
     required this.contentVersion,
@@ -92,9 +162,12 @@ final class PackCopy {
     required List<Place> districts,
     required Map<String, CopyLine> lines,
     required Map<String, ProblemCopy> problems,
+    Map<String, Uri> images = const {},
+    this.describe,
   }) : districts = List.unmodifiable(districts),
        _lines = Map.unmodifiable(lines),
-       _problems = Map.unmodifiable(problems);
+       _problems = Map.unmodifiable(problems),
+       _images = Map.unmodifiable(images);
 
   final String contentVersion;
   final String language;
@@ -112,6 +185,15 @@ final class PackCopy {
   CopyLine? line(String key) => _lines[key];
 
   ProblemCopy? problem(String problemId) => _problems[problemId];
+
+  // Every photo the pack names, by its images.lock key: Gallery photos, the asks'
+  // examples and the describe pictures.
+  final Map<String, Uri> _images;
+
+  // Null in a pack from before Phase 2b.
+  final DescribeCopy? describe;
+
+  Uri? imageUri(String imageKey) => _images[imageKey];
 
   static List<GalleryPhoto> _takeTurns(List<List<GalleryPhoto>> lists) {
     final longest = lists.fold(

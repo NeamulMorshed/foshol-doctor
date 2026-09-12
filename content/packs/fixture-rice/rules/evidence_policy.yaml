@@ -1,2 +1,13 @@
 model_eligible: [leaf_closeup, lesion_margin]
 max_extra_asks: 3
+# The shot that best separates two look-alikes, with a picture of it (plan §3.2 step 4).
+asks:
+  - between: [bacterial_leaf_blight, brown_spot]
+    evidence_type: lesion_margin
+    prompt_key: ask.lesion_margin
+    example_key: photo.blb.2
+# A plain second look, for any other pair and for an answer below the floor.
+default_ask:
+  evidence_type: leaf_closeup
+  prompt_key: ask.leaf_closeup
+  example_key: photo.blb.1

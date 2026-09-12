@@ -76,4 +76,56 @@ void main() {
   test('a pack with no problems has an empty problemIds', () {
     expect(copyWith({}).problemIds, isEmpty);
   });
+
+  test('pack images are found by key, and describe symptoms by part', () {
+    final describe = DescribeCopy(
+      parts: const [
+        DescribePartCopy(
+          id: 'leaf',
+          nameKey: 'describe.part.leaf',
+          icon: DescribeIcon.leaf,
+        ),
+        DescribePartCopy(
+          id: 'whole_plant',
+          nameKey: 'describe.part.whole_plant',
+          icon: DescribeIcon.wholePlant,
+        ),
+      ],
+      symptoms: [
+        DescribeSymptomCopy(
+          id: 'brown_spots',
+          part: 'leaf',
+          nameKey: 'describe.symptom.brown_spots',
+          imageUri: Uri.parse('asset:a.jpg'),
+        ),
+        DescribeSymptomCopy(
+          id: 'stunted',
+          part: 'whole_plant',
+          nameKey: 'describe.symptom.stunted',
+          imageUri: Uri.parse('asset:b.jpg'),
+        ),
+      ],
+      questions: const [
+        DescribeQuestionCopy(id: 'spread_fast', key: 'describe.q.spread_fast'),
+      ],
+    );
+    final copy = PackCopy(
+      contentVersion: 'p@1.0.0',
+      language: 'bn',
+      callCentre: null,
+      districts: const [],
+      lines: const {},
+      problems: const {},
+      images: {'photo.blb.1': Uri.parse('asset:blb-1.jpg')},
+      describe: describe,
+    );
+
+    expect(copy.imageUri('photo.blb.1'), Uri.parse('asset:blb-1.jpg'));
+    expect(copy.imageUri('photo.none'), isNull);
+    expect(
+      [for (final s in copy.describe!.symptomsFor('leaf')) s.id],
+      ['brown_spots'],
+    );
+    expect(DescribeIcon.fromWire('whole_plant'), DescribeIcon.wholePlant);
+  });
 }
