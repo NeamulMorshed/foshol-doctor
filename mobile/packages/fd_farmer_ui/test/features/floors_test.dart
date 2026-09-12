@@ -116,6 +116,15 @@ void main() {
   }
 
   testWidgets(
+    'the disease details page, an unknown problem',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: galleryCopy());
+      await go(tester, Routes.disease('no_such_problem'));
+    }),
+  );
+
+  testWidgets(
     'the which-disease chooser',
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester, copy: galleryCopy());

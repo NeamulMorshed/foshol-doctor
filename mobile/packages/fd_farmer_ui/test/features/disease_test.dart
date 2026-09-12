@@ -1,3 +1,4 @@
+import 'package:fd_application/fd_application.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
@@ -12,9 +13,15 @@ Future<void> openDisease(
   String problemId, {
   FakeVoice? voice,
   FakeDialer? dialer,
+  PackCopy? copy,
 }) async {
   tallScreen(tester);
-  await pumpApp(tester, copy: galleryCopy(), voice: voice, dialer: dialer);
+  await pumpApp(
+    tester,
+    copy: copy ?? galleryCopy(),
+    voice: voice,
+    dialer: dialer,
+  );
   await go(tester, Routes.disease(problemId));
 }
 
@@ -110,6 +117,52 @@ void main() {
 
     expect(location(tester), Routes.capture);
   });
+
+  testWidgets(
+    'an unknown disease says nothing was found, and shows none of its sections',
+    (tester) async {
+      final voice = FakeVoice();
+      await openDisease(tester, 'no_such_problem', voice: voice);
+
+      expect(voice.said, contains(UiKeys.galleryEmpty));
+      expect(find.byKey(const Key('disease-description')), findsNothing);
+      expect(find.byKey(const Key('disease-call-centre')), findsNothing);
+      expect(find.byKey(const Key('take-photo')), findsNothing);
+    },
+  );
+
+  testWidgets('a disease without a description still shows the call centre', (
+    tester,
+  ) async {
+    final copy = testCopy(
+      extraKeys: const ['problem.no_description.name'],
+      problems: {
+        'no_description': ProblemCopy(
+          problemId: 'no_description',
+          nameKey: 'problem.no_description.name',
+          typicalSignsKeys: const [],
+          lookAlikes: const [],
+        ),
+      },
+    );
+    await openDisease(tester, 'no_description', copy: copy);
+
+    expect(find.byKey(const Key('disease-description')), findsNothing);
+    expect(find.byKey(const Key('disease-call-centre')), findsOneWidget);
+  });
+
+  testWidgets(
+    'a pack with no call centre still shows the free steps and the medicine line',
+    (tester) async {
+      await openDisease(tester, blb, copy: galleryCopy(callCentre: null));
+
+      expect(find.byKey(const Key('disease-call-centre')), findsNothing);
+      expect(find.byKey(const Key('call-centre')), findsNothing);
+      expect(find.byKey(const Key('disease-description')), findsOneWidget);
+      expect(find.byKey(const Key('disease-first-steps')), findsOneWidget);
+      expect(find.text(bn(UiKeys.diseaseMedicine)), findsOneWidget);
+    },
+  );
 
   testWidgets('a tie lists only the tied diseases, and opens the one picked', (
     tester,

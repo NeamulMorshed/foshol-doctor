@@ -139,10 +139,11 @@ const testPackKeys = [
 PackCopy testCopy({
   List<String> extraKeys = const [],
   Map<String, ProblemCopy> problems = const {},
+  String? callCentre = '16123',
 }) => PackCopy(
   contentVersion: 'fixture-rice@0.1.0',
   language: 'bn',
-  callCentre: '16123',
+  callCentre: callCentre,
   districts: [
     Place(
       id: 'fixture-district',
@@ -417,7 +418,8 @@ GalleryPhoto galleryPhoto(String problemId, String name) => GalleryPhoto(
 
 // The fixture pack's three diseases with photos (amendment-04). The Gallery shows
 // blb.1, brown_spot.1, tungro.1, blb.2, brown_spot.2.
-PackCopy galleryCopy() => testCopy(
+PackCopy galleryCopy({String? callCentre = '16123'}) => testCopy(
+  callCentre: callCentre,
   extraKeys: const [
     'problem.blb.name',
     'problem.blb.sign.margin',
