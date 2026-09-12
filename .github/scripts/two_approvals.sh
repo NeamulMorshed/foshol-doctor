@@ -9,7 +9,10 @@ pr=$2
 solo_mode=${SOLO_MODE:-false}
 sensitive='^(contracts/|backend/alembic/|mobile/packages/fd_data/lib/src/(db|sync)/|mobile/packages/fd_domain/lib/src/(decision|dosage)/)'
 
-if ! gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename' | grep -Eq "$sensitive"; then
+# Read the whole list before matching. Piping gh into `grep -q` let grep exit early, gh die of
+# SIGPIPE, and pipefail turn a sensitive large PR (or any gh error) into "nothing sensitive".
+files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename')
+if ! grep -Eq "$sensitive" <<<"$files"; then
   echo "no sensitive paths touched: one approval is enough"
   exit 0
 fi
