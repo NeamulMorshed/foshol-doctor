@@ -168,10 +168,7 @@ List<String> _countedMarks(List<String> marks, List<GalleryPhoto> gallery) {
 
 GalleryVerdict _verdict(List<String> counted, List<GalleryPhoto> gallery) {
   final problemOf = {for (final p in gallery) p.key: p.problemId};
-  return GalleryMatch.decide([
-    for (final key in counted)
-      if (problemOf[key] case final problemId?) problemId,
-  ]);
+  return GalleryMatch.decide([for (final key in counted) ?problemOf[key]]);
 }
 
 // Three circles fill as photos are marked, beside the words for where the farmer is:

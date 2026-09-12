@@ -17,10 +17,7 @@ class WhichDiseaseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = ref.watch(activeCopyProvider);
-    final problems = [
-      for (final id in problemIds)
-        if (copy.problem(id) case final problem?) problem,
-    ];
+    final problems = [for (final id in problemIds) ?copy.problem(id)];
     return SpokenScreen(
       lines: [UiKeys.galleryWhich, for (final p in problems) p.nameKey],
       body: ListView(

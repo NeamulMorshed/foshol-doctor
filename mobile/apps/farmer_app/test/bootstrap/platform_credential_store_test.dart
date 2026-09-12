@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:farmer_app/bootstrap/platform_credential_store.dart';
 import 'package:fd_data/fd_data.dart';
 import 'package:fd_domain/fd_domain.dart';

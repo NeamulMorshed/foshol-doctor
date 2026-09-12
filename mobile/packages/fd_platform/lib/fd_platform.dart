@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 
 // Fasol Doctor's Android code (phase-1b decision P1b-3). farmer_app adapts these calls to
