@@ -52,6 +52,20 @@ final class InMemoryCaseEventStore
   );
 
   @override
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types) async =>
+      orderForProjection(
+        [
+          for (final e in _events)
+            if (types.contains(e.type)) e,
+        ],
+        (e) => EventOrderKey(
+          eventId: e.eventId,
+          deviceSeq: e.deviceSeq,
+          serverSeq: _serverSeqs[e.eventId],
+        ),
+      );
+
+  @override
   Future<List<CaseEvent>> append(List<EventDraft> drafts) async {
     final events = [
       for (final draft in drafts) draft.toEvent(deviceSeq: ++_deviceSeq),
