@@ -167,4 +167,12 @@ void main() {
     expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
     expect(find.byType(NumberedStep), findsNothing);
   });
+
+  testWidgets('a look-alike behind the top answer shows an "also maybe" card', (
+    tester,
+  ) async {
+    await result(tester, scores: lookAlikeScores);
+
+    expect(titled(UiKeys.resultAlsoMaybe), findsOneWidget);
+  });
 }

@@ -218,6 +218,15 @@ const healthyScores = {
   'not_rice_leaf': 0.01,
 };
 
+// A top answer with a real look-alike behind it, so "also maybe" shows (flows §5.4).
+const lookAlikeScores = {
+  'bacterial_leaf_blight': 0.55,
+  'brown_spot': 0.35,
+  'tungro': 0.05,
+  'healthy': 0.03,
+  'not_rice_leaf': 0.02,
+};
+
 ModelRegistry testModels([Map<String, double> scores = confidentBlb]) =>
     InMemoryModelRegistry(
       activeVersion: 'placeholder-0.1.0',

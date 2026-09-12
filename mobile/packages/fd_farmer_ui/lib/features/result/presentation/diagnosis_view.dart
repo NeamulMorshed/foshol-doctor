@@ -72,11 +72,12 @@ class DiagnosisView extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const _TapLine(UiKeys.resultLikely),
-                _TapLine(
+                const SpokenText(UiKeys.resultLikely, speakOnTap: true),
+                SpokenText(
                   problem.nameKey,
                   style: Theme.of(context).textTheme.headlineMedium,
                   textAlign: TextAlign.center,
+                  speakOnTap: true,
                 ),
                 const SizedBox(height: 8),
                 BandPicture(
@@ -85,9 +86,10 @@ class DiagnosisView extends ConsumerWidget {
                 ),
                 if (result.diagnosis.lessCertain) ...[
                   const SizedBox(height: 8),
-                  const _TapLine(
+                  const SpokenText(
                     UiKeys.resultLessCertain,
                     textAlign: TextAlign.center,
+                    speakOnTap: true,
                   ),
                 ],
               ],
@@ -103,7 +105,8 @@ class DiagnosisView extends ConsumerWidget {
                 for (final other in others) other.nameKey,
               ],
               child: _Lines([
-                for (final other in others) _TapLine(other.nameKey),
+                for (final other in others)
+                  SpokenText(other.nameKey, speakOnTap: true),
               ]),
             ),
           ],
@@ -112,7 +115,8 @@ class DiagnosisView extends ConsumerWidget {
             titleKey: UiKeys.resultTypicalSigns,
             speak: [UiKeys.resultTypicalSigns, ...problem.typicalSignsKeys],
             child: _Lines([
-              for (final key in problem.typicalSignsKeys) _TapLine(key),
+              for (final key in problem.typicalSignsKeys)
+                SpokenText(key, speakOnTap: true),
             ]),
           ),
           if (problem.lookAlikes.isNotEmpty) ...[
@@ -126,11 +130,12 @@ class DiagnosisView extends ConsumerWidget {
               child: _Lines([
                 for (final lookAlike in problem.lookAlikes) ...[
                   if (copy.problem(lookAlike.problemId) case final other?)
-                    _TapLine(
+                    SpokenText(
                       other.nameKey,
                       style: const TextStyle(fontWeight: FontWeight.w600),
+                      speakOnTap: true,
                     ),
-                  _TapLine(lookAlike.whyKey),
+                  SpokenText(lookAlike.whyKey, speakOnTap: true),
                 ],
               ]),
             ),
@@ -181,7 +186,8 @@ class DiagnosisView extends ConsumerWidget {
               titleKey: UiKeys.resultDoNot,
               speak: [UiKeys.resultDoNot, ...treatment.doNotKeys],
               child: _Lines([
-                for (final key in treatment.doNotKeys) _TapLine(key),
+                for (final key in treatment.doNotKeys)
+                  SpokenText(key, speakOnTap: true),
               ]),
             ),
             if (treatment.safetyKeys.isNotEmpty) ...[
@@ -192,7 +198,8 @@ class DiagnosisView extends ConsumerWidget {
                 titleKey: UiKeys.resultSafety,
                 speak: [UiKeys.resultSafety, ...treatment.safetyKeys],
                 child: _Lines([
-                  for (final key in treatment.safetyKeys) _TapLine(key),
+                  for (final key in treatment.safetyKeys)
+                    SpokenText(key, speakOnTap: true),
                 ]),
               ),
             ],
@@ -225,39 +232,6 @@ class _Lines extends StatelessWidget {
     spacing: 6,
     children: children,
   );
-}
-
-// A spoken line that repeats itself when tapped, sized to the 48dp Android tap-target
-// floor (P1c-8) on its own — several of these can share a card (typical signs, do-not,
-// ruled-out, plan steps), so each needs its own compliant target, not just a merged one
-// with its neighbours. The minimum height is given to an outer gesture box, with the
-// text aligned inside it at its own natural size: growing the text's own render box
-// instead (as fd_ui_kit's SpokenText.speakOnTap does, correctly, for its single-line,
-// single-tap cards) would pad it with blank space that the contrast-guideline's colour
-// sampling then reads as most of the line, failing contrast that the true glyph colour
-// passes easily.
-class _TapLine extends StatelessWidget {
-  const _TapLine(this.textKey, {this.style, this.textAlign});
-
-  final String textKey;
-  final TextStyle? style;
-  final TextAlign? textAlign;
-
-  @override
-  Widget build(BuildContext context) {
-    final scope = SpokenScope.of(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => scope.voice.say(scope.line(textKey)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: FasolSize.tap),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SpokenText(textKey, style: style, textAlign: textAlign),
-        ),
-      ),
-    );
-  }
 }
 
 class _StepRow extends StatelessWidget {
@@ -297,13 +271,14 @@ class _StepRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _TapLine(step.key),
+          SpokenText(step.key, speakOnTap: true),
           if (step.requiresWorkerConfirmation)
-            _TapLine(
+            SpokenText(
               UiKeys.resultAskWorkerFirst,
               style: Theme.of(
                 context,
               ).textTheme.bodyLarge?.copyWith(color: c.warnText),
+              speakOnTap: true,
             ),
         ],
       ),

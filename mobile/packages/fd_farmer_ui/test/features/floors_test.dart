@@ -79,6 +79,7 @@ void main() {
 
   for (final (name, scores) in [
     ('a confident result', confidentBlb),
+    ('a result with a look-alike', lookAlikeScores),
     ('not sure', belowFloorScores),
     ('not a rice leaf', notRiceScores),
     ('healthy', healthyScores),
