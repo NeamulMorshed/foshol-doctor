@@ -122,9 +122,10 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
         _heading(UiKeys.describeSymptom),
         const SizedBox(height: FasolSize.gap),
         for (final symptom in describe.symptomsFor(_part!))
-          _SymptomTile(
+          ChoiceTile.picture(
             key: Key('symptom-${symptom.id}'),
-            symptom: symptom,
+            textKey: symptom.nameKey,
+            picture: PackPhotoFrame(symptom.imageUri, height: 140),
             onTap: () => _chooseSymptom(symptom.id),
           ),
         ChoiceTile(
@@ -199,46 +200,4 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
     DescribeIcon.panicle => Icons.grain,
     DescribeIcon.wholePlant => Icons.grass,
   };
-}
-
-// A symptom picture and its words: one tap answers the screen (flows §7).
-class _SymptomTile extends StatelessWidget {
-  const _SymptomTile({super.key, required this.symptom, required this.onTap});
-
-  final DescribeSymptomCopy symptom;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = FasolColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Material(
-        color: c.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(FasolSize.cardRadius),
-          side: BorderSide(color: c.border),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(FasolSize.gap),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FasolSize.gap,
-              children: [
-                PackPhotoFrame(symptom.imageUri, height: 140),
-                SpokenText(
-                  symptom.nameKey,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

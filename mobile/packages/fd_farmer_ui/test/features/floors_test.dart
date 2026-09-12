@@ -88,6 +88,25 @@ void main() {
   }
 
   testWidgets(
+    'a described result, capped at "fairly sure" and led by a person',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.describe);
+      for (final key in [
+        'part-leaf',
+        'symptom-margin_streaks',
+        'answer-yes',
+        'answer-yes',
+        'answer-yes',
+      ]) {
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+    }),
+  );
+
+  testWidgets(
     'the quality check',
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester);

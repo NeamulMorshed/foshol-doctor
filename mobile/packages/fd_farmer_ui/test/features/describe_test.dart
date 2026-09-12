@@ -129,6 +129,42 @@ void main() {
     expect(types().where((t) => t == CaseEventType.caseOpened), hasLength(1));
   });
 
+  testWidgets(
+    'a stale double tap on the first question records its first answer, '
+    'then asks the second (F1)',
+    (tester) async {
+      await openDescribe(tester);
+      await tap(tester, 'part-leaf');
+      await tap(tester, 'symptom-margin_streaks');
+      expect(voice.said.last, 'describe.q.spread_fast');
+
+      // A stale second tap for a question already answered must be ignored,
+      // not overwrite the first answer (the multi-step F1 lesson): "yes" sticks
+      // even though a "no" lands for the same, still-unrebuilt question screen.
+      await tester.tap(find.byKey(const Key('answer-yes')));
+      await tester.tap(find.byKey(const Key('answer-no')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(voice.said.last, 'describe.q.neighbours_affected');
+
+      await tap(tester, 'answer-yes');
+      await tap(tester, 'answer-yes');
+
+      expect(location(tester), Routes.result);
+      final answered = store.all
+          .where((e) => e.type == CaseEventType.contextAnswered)
+          .toList();
+      expect(answered, hasLength(5));
+      expect(
+        answered
+            .firstWhere((e) => e.payload['id'] == 'spread_fast')
+            .payload['answer'],
+        isTrue,
+        reason: 'the stale second (no) tap must not overwrite the first (yes)',
+      );
+    },
+  );
+
   testWidgets('"not sure" offers describing it instead', (tester) async {
     tallScreen(tester);
     await pumpApp(
