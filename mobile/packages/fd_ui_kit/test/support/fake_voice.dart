@@ -23,7 +23,9 @@ Widget harness(
   Widget child, {
   required Voice voice,
   Map<String, String> texts = const {},
+  ThemeData? theme,
 }) => MaterialApp(
+  theme: theme,
   home: SpokenScope(
     lookup: (key) =>
         texts.containsKey(key) ? SpokenLine(key: key, text: texts[key]!) : null,
