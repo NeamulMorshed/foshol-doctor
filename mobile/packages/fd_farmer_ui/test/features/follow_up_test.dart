@@ -2,6 +2,7 @@ import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/capture_screen.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
+import 'package:fd_farmer_ui/features/follow_up/presentation/follow_up_screen.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
@@ -278,6 +279,35 @@ void main() {
     expect(location(tester), Routes.followUp(caseId));
   });
 
+  testWidgets(
+    'a notification that both launched the app and taps again opens once (F1)',
+    (tester) async {
+      final caseId = await treatedCase(store, ids, presented);
+      final taps = FakeFollowUpTaps(launched: caseId);
+      await pumpApp(
+        tester,
+        store: store,
+        ids: ids,
+        clock: clock,
+        copy: resultCopy(),
+        followUpTaps: taps,
+      );
+      expect(location(tester), Routes.followUp(caseId));
+
+      // The same case's notification is repeated on `taps` — a real implementation
+      // isn't guaranteed to deliver the launch tap through only one channel, and a
+      // repeated tap on the same notification arrives on `taps` again either way.
+      taps.tap(caseId);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(FollowUpScreen, skipOffstage: false),
+        findsOneWidget,
+        reason: 'one FollowUpScreen in the stack, not two',
+      );
+    },
+  );
+
   testWidgets('the first treatment asks, once, to allow reminders (P2b-14)', (
     tester,
   ) async {
@@ -375,5 +405,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(permission.requests, 1);
+  });
+
+  testWidgets('allowing reminders survives a failed permission request (F9)', (
+    tester,
+  ) async {
+    tallScreen(tester);
+    final permission = FakeNotificationPermission()
+      ..requestError = StateError('permission plugin crashed');
+    await pumpApp(
+      tester,
+      copy: resultCopy(),
+      reminders: reminders,
+      permission: permission,
+    );
+    await go(
+      tester,
+      Routes.diagnose,
+      extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+    );
+    await settleToResult(tester);
+
+    await tap(tester, 'remind-allow');
+
+    expect(permission.requests, 1);
+    expect(find.byKey(const Key('remind-card')), findsNothing);
+    // The result screen is still usable: nothing thrown to it, other actions remain.
+    expect(location(tester), Routes.result);
+    expect(find.byKey(const Key('not-right')), findsOneWidget);
   });
 }

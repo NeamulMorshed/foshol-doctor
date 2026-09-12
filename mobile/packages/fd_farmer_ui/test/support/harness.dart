@@ -139,12 +139,16 @@ final class FakeNotificationPermission implements NotificationPermission {
   final bool grantsOnRequest;
   var requests = 0;
 
+  // Set to make the next request() fail, as a plugin channel occasionally does.
+  Object? requestError;
+
   @override
   Future<bool> granted() async => isGranted;
 
   @override
   Future<bool> request() async {
     requests++;
+    if (requestError case final error?) throw error;
     isGranted = grantsOnRequest;
     return isGranted;
   }

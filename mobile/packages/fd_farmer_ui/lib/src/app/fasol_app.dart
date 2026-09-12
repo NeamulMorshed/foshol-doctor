@@ -4,6 +4,7 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'copy_scope.dart';
 import 'providers.dart';
@@ -30,8 +31,25 @@ class _FasolAppState extends ConsumerState<FasolApp> {
     }, onError: (Object _) {});
   }
 
-  void _open(CaseId caseId) =>
-      ref.read(routerProvider).push(Routes.followUp(caseId));
+  // `launchedWith()` and `taps` can both deliver the same notification (a real
+  // implementation isn't guaranteed to fire only one), and a repeated tap on the same
+  // notification arrives on `taps` again — either would otherwise stack a second
+  // FollowUpScreen (F1). Skip the push when that case's follow-up is already the top
+  // route.
+  void _open(CaseId caseId) {
+    final router = ref.read(routerProvider);
+    final target = Routes.followUp(caseId);
+    if (_currentLocation(router) == target) return;
+    router.push(target);
+  }
+
+  String _currentLocation(GoRouter router) {
+    final configuration = router.routerDelegate.currentConfiguration;
+    final last = configuration.matches.last;
+    return last is ImperativeRouteMatch
+        ? last.matchedLocation
+        : configuration.uri.path;
+  }
 
   @override
   void dispose() {
