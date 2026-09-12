@@ -45,6 +45,21 @@ void main() {
     },
   );
 
+  test('a line cut short by a newer play does not count as silent', () async {
+    final voice = GatedVoice();
+    final sequencer = SpeechSequencer(voice);
+
+    final first = sequencer.play(['a.one', 'a.two'], line: line);
+    await pumpEventQueue();
+    final second = sequencer.play(['b.one'], line: line);
+    await pumpEventQueue();
+    // A clip still loading when it's stopped comes back unsounded.
+    voice.finish(sounded: false);
+    expect(await first, isTrue);
+    voice.finish();
+    expect(await second, isTrue);
+  });
+
   test("stop with an owner does not cancel another owner's sequence", () async {
     final voice = GatedVoice();
     final sequencer = SpeechSequencer(voice);

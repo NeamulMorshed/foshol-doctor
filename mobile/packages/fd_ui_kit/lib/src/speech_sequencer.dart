@@ -28,7 +28,10 @@ class SpeechSequencer {
     var sounded = true;
     for (final key in keys) {
       if (run != _run) break;
-      if (!await voice.say(line(key))) sounded = false;
+      final ok = await voice.say(line(key));
+      // A line stopped by a newer play or a stop hadn't failed; it was cut short.
+      if (run != _run) break;
+      if (!ok) sounded = false;
     }
     return sounded;
   }
