@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import Enum
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -16,6 +17,14 @@ class Release:
     min_app_version: str
     manifest: str  # the exact signed text
     signature: str  # base64 Ed25519 over manifest
+
+
+class PublishOutcome(Enum):
+    """What publishing one release did (phase-1b review round 1, finding 2)."""
+
+    INSERTED = "inserted"
+    DUPLICATE = "duplicate"  # same content_version, byte-identical manifest: a no-op
+    CONFLICT = "conflict"  # same content_version, a different manifest: refused, nothing stored
 
 
 class SqlContentRepository:
@@ -47,9 +56,30 @@ class SqlContentRepository:
 
     async def publish(
         self, organization_id: OrganizationId, release: Release, files: Mapping[str, bytes]
-    ) -> bool:
-        """Stores the files and the release. Publishing the same version again is a no-op."""
+    ) -> PublishOutcome:
+        """Stores the files and the release in one transaction. A byte-identical republish of
+        the same content_version is a no-op (DUPLICATE); a different manifest under the same
+        content_version is a CONFLICT and nothing — no file, no release row — is stored, so a
+        rejected republish never leaves an orphan file (phase-1b review round 1, finding 2). The
+        existing-row check and the insert share this transaction, and locking the row (when it
+        exists) with FOR UPDATE serialises a concurrent publish of the same content_version."""
         async with org_session(self._factory, organization_id) as session:
+            existing = (
+                await session.execute(
+                    text(
+                        "SELECT manifest, signature FROM content.releases "
+                        "WHERE organization_id = :org AND content_version = :cv FOR UPDATE"
+                    ),
+                    {"org": organization_id, "cv": release.content_version},
+                )
+            ).one_or_none()
+            if existing is not None:
+                if (existing.manifest, existing.signature) == (
+                    release.manifest,
+                    release.signature,
+                ):
+                    return PublishOutcome.DUPLICATE
+                return PublishOutcome.CONFLICT
             for sha256, body in files.items():
                 await session.execute(
                     text(
@@ -58,12 +88,11 @@ class SqlContentRepository:
                     ),
                     {"sha": sha256, "size": len(body), "body": body},
                 )
-            inserted = await session.execute(
+            await session.execute(
                 text(
                     "INSERT INTO content.releases (organization_id, content_version, pack_id, "
                     "version, min_app_version, manifest, signature) VALUES (:org, :cv, :pack, "
-                    ":version, :min_app, :manifest, :signature) "
-                    "ON CONFLICT (organization_id, content_version) DO NOTHING"
+                    ":version, :min_app, :manifest, :signature)"
                 ),
                 {
                     "org": organization_id,
@@ -75,4 +104,4 @@ class SqlContentRepository:
                     "signature": release.signature,
                 },
             )
-        return inserted.rowcount == 1
+        return PublishOutcome.INSERTED
