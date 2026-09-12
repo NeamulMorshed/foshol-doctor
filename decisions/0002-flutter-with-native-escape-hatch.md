@@ -30,7 +30,7 @@ Filled in by Task 14. Pass criteria are in plan §11 and are measured on the che
 | Spike | Measured | Pass? | Decision |
 |---|---|---|---|
 | S1 — live capture coaching in Dart | emulator only (`fd_lowend_2gb`): 27 analysed fps — informational, not the day-1-phone signal | pending | pending — day-1 phone check deferred by owner |
-| S2 — LiteRT inference on an isolate | not run — needs a stand-in `.tflite` model and 20 test photos (open thread) | pending | pending |
+| S2 — LiteRT inference on an isolate | emulator only (`fd_lowend_2gb`, Task 5, amendment-05): cold (open + first score) 181 ms, median of 10 warm scores 38 ms, `loadModelPack` over app assets 120 ms; all 3 synthetic fixtures agree with onnxruntime within 0.02 (max diff 0.0105) — informational, not the day-1-phone signal | pending | pending — day-1 phone check (S23, then the A6) still owed |
 | S3 — download size, on-disk size, 16 KB alignment | not run on a day-1 phone; CI's `mobile-release` job checks download size and 16 KB alignment on every tagged build (Task 12), which stands in for the build-time half | pending | pending — day-1 phone check deferred by owner |
 | S4 — background sync on a battery-killer OEM | not run — Task 11 built the WorkManager path; emulator-only so far | pending | pending — day-1 phone check deferred by owner |
 | S5 — Bangla rendering and audio auto-play | emulator only (`fd_lowend_2gb`): 182 ms median audio-start latency — informational, not the day-1-phone signal | pending | pending — day-1 phone check deferred by owner |

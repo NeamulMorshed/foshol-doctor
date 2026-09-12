@@ -1,6 +1,7 @@
 # Amendment 05 — The Stage 1 rice model on the phone, behind the model port (rev 1)
 
 - Status: **approved** (2026-09-12). The owner approved in conversation ("Approve, run all 5 tasks"; commits per task, no push).
+- Status: executed on `feat/model-litert` (commits dc9aa5e..HEAD) — Tasks 1-5 all landed, including Task 5's emulator run (`fd_lowend_2gb`); the phone checks (S23, then the A6) are still pending.
 - The owner delegated the open choices ("now do this on your own", 2026-09-12), so §6 records the recommended defaults as decisions.
 - Amends: `plan.md` §7 (when a real model first runs on the phone), §4.4 (where the first model pack lives, and the labels rule), §11 S2 (it can now run with a real model).
 - Does **not** amend: the contracts frozen in Phase 0 (`contracts/inference/v1`, `contracts/events/v1`), `DecisionPolicy`, the result screens, ADR-0004's "the model returns raw scores only", the ML gate (§7.2) or the rollout (§7.5). `prod` keeps the placeholder until the gate passes.

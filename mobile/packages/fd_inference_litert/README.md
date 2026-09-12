@@ -98,6 +98,49 @@ decoder (as here) or decoding natively (which is what `NativeDownscaler`
 does for a different reason — speed — and would need its own on-device
 measurement, since it can't run on this host).
 
+## What Task 5 found (on-device)
+
+Task 5's `farmer_app/integration_test/model_litert_test.dart` runs the real
+pipeline — the pack's own labels, `LiteRtRunner`, and `NativeDownscaler` (the
+platform-channel path Step 4 couldn't exercise on the host) — on the
+`fd_lowend_2gb` emulator, against the same three fixtures:
+
+| fixture | reference.json top-1 | on-device top-1 | max probability diff |
+|---|---|---|---|
+| synthetic-1.jpg | brown_spot | brown_spot | 0.0099 |
+| synthetic-2.jpg | brown_spot | brown_spot | 0.0046 |
+| synthetic-3.jpg | tungro | tungro | 0.0105 |
+
+3/3 top-1 agreement, and every probability within amendment-05 M8's 0.02 bar
+(max diff 0.0105, on synthetic-3 — the fixture whose top-two margin is
+narrowest at 0.034, and it still didn't flip). `NativeDownscaler`'s Android
+decoder + native pre-shrink, unlike `ImageDownscaler`'s `package:image`
+decoder, doesn't carry the ~0.02–0.04 JPEG-decoder drift measured above — this
+is the parity bar the plan actually gates on.
+
+Latency (`fd_lowend_2gb`, informational — ADR-0002 S2; the pass/fail signal is
+still the day-1 phone, S23 and the A6):
+
+| measurement | value |
+|---|---|
+| cold (open runner + first score, synthetic-1.jpg) | 181 ms |
+| median of 10 warm scores | 38 ms |
+| `loadModelPack` over app assets (reads + hashes the 8.45 MB `.tflite`) | 120 ms |
+
+An informational large-image check (a structured 1600x1200 JPEG, not a real
+photo) found `NativeDownscaler` and `ImageDownscaler` disagreeing by up to
+0.027 in probability — consistent with the JPEG-decoder gap above; not
+asserted.
+
+Logcat showed XNNPACK's delegate applied once per opened interpreter (once
+for the model used by the parity/latency checks, once more for a second,
+throwaway interpreter this test opens only for the large-image comparison):
+`Created TensorFlow Lite XNNPACK delegate for CPU.` once, then two
+`Replacing 245 out of 253 node(s) with delegate (TfLiteXNNPackDelegate)...`
+lines — one per interpreter, not two for the same one. No sign of
+`flutter_litert`'s own default delegate stacking with `LiteRtRunner`'s
+explicit one on a single interpreter.
+
 ## Labels
 
 This package never hardcodes the model's label list — callers (the model
