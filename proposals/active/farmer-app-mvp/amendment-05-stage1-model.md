@@ -84,7 +84,7 @@ The adapter emits probabilities, not logits. `DecisionPolicy` computes `softmax(
 | M10 | A registry keyed by version holds **both** models, so old placeholder cases still resolve. `activeVersion` comes from the flavor. | plan §3.2 pinning |
 | M11 | No change to `content/`, `status.yaml` or `Project_Status.md` on this branch. The other terminal owns them while Phase 2a runs; this track's status lands in one commit after Phase 2a merges. | §7 |
 
-As-built (final review): CI's `mobile-release` job (M4) has no way to produce `model.tflite` (conversion needs TensorFlow and the uncommitted zip, per M5), so a CI-built staging APK ships the placeholder and reports `rice-v0.1.0 refused: missing model.tflite` to Sentry once per start — the 25.91 MB staging download figure (§3, S3) is from a local build, not a CI one; owner decision needed (§8).
+As-built (final review): CI's `mobile-release` job (M4) has no way to produce `model.tflite` (conversion needs TensorFlow and the uncommitted zip, per M5), so a CI-built staging APK ships the placeholder and reports `rice-v0.1.0 refused: missing model.tflite` to Sentry once per start — the 25.91 MB staging download figure (`status.yaml` → `model-stage1.measured`) is from a local build, not a CI one. Decided 2026-09-13 (owner-delegated): accept that per-start report until Phase 4 delivers downloadable model packs; the model file is not published anywhere else (`status.yaml` → `model-stage1.ci_gap`).
 
 ## 7. Running beside Phase 2a
 
