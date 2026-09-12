@@ -177,4 +177,20 @@ void main() {
       ),
     );
   });
+
+  test('a photo check after "no change" names the earlier case', () async {
+    const earlier = CaseId('01920000-0000-7000-8000-0000000000c2');
+
+    final outcome =
+        await diagnosePhoto(
+              imagePath: '/files/evidence/1.jpg',
+              followsCaseId: earlier,
+            )
+            as PhotoDiagnosed;
+
+    final opened =
+        const EventCodec().decode((await store.eventsFor(outcome.caseId)).first)
+            as CaseOpened;
+    expect(opened.followsCaseId, earlier);
+  });
 }

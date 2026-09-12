@@ -17,6 +17,26 @@ final class ScriptedModel implements DiagnosisModel {
   }
 }
 
+// Answers each photo with the next scores in turn, then repeats the last.
+final class SequencedModel implements DiagnosisModel {
+  SequencedModel(this.modelVersion, this.answers);
+
+  @override
+  final String modelVersion;
+  final List<Map<String, double>> answers;
+  final inputs = <ModelInput>[];
+
+  @override
+  Future<ModelScores> score(ModelInput input) async {
+    inputs.add(input);
+    final i = inputs.length - 1;
+    return ModelScores(
+      modelVersion: modelVersion,
+      scores: answers[i < answers.length ? i : answers.length - 1],
+    );
+  }
+}
+
 final class FakeSyncGateway implements SyncGateway {
   FakeSyncGateway(this.respond);
 
