@@ -167,6 +167,7 @@ void main() {
         Icons.radio_button_unchecked,
       );
       expect(enabled(tester, 'view-disease'), isFalse);
+      expect(find.byKey(const Key('gallery-start-over')), findsNothing);
 
       await markThreeForBlb(tester);
 

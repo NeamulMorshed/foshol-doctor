@@ -140,7 +140,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
           _MarkCount(
             marks: counted.length,
             ready: ready,
-            onStartOver: marks.isEmpty ? null : _startOver,
+            onStartOver: counted.isEmpty ? null : _startOver,
           ),
           const SizedBox(height: FasolSize.gap),
           BigButton(
