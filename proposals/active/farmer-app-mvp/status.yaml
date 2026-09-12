@@ -64,6 +64,11 @@ phase_plans:
       - "owner steps A14: the Play upload key + release environment (Task 12), and the pack-signing keys (Task 13) — needed before mobile-release and a real e2e run can use non-throwaway keys"
       - "draft PR #14 (server outbox dead-letter, branch feat/outbox-dead-letter) and draft PR #15 (retryable profile_claimed, branch feat/profile-claimed) both merge after feat/phase-1b, per the owner's decision recorded below in phase-1a.final_review_findings.owner_decisions"
       - "the merge of feat/phase-1b into main itself"
+  phase-1c:
+    file: phase-1c-plan.md
+    source: amendment-03 §5
+    status: done   # tasks 1-7 done; 16 goldens baselined from CI (150bae1); owner S23 checks from Tasks 4-6 (light, dark, daylight, TalkBack) still to run; the formal Phase 1 exit (A6) runs phase-1b's phone checklist on this UI
+    pr: https://github.com/NeamulMorshed/foshol-doctor/pull/20   # draft, stacked on #18 (docs/ux-track)
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
