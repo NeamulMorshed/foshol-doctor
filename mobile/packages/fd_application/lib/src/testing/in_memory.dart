@@ -188,10 +188,15 @@ final class InMemoryCaseEventStore
     }
   }
 
+  // A deferred event is still unsent, so it counts, as in the drift adapter.
   @override
-  Future<int> waiting() async =>
-      (await pending(limit: 1 << 30)).length +
-      (await pendingMedia(limit: 1 << 30)).length;
+  Future<int> waiting() async {
+    final dead = {for (final r in _deadLettered) r.eventId};
+    final unsent = _events.where(
+      (e) => !_serverSeqs.containsKey(e.eventId) && !dead.contains(e.eventId),
+    );
+    return unsent.length + (await pendingMedia(limit: 1 << 30)).length;
+  }
 }
 
 final class FakeAgronomyRules implements AgronomyRules {
