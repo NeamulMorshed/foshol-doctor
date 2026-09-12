@@ -110,7 +110,7 @@ final class TreatmentTemplate {
     'steps': [for (final s in steps) s.toJson()],
     'do_not_keys': doNotKeys,
     'safety_keys': safetyKeys,
-    if (actWithinKey case final key?) 'act_within_key': key,
+    'act_within_key': ?actWithinKey,
     'follow_up_days': followUpDays,
   };
 

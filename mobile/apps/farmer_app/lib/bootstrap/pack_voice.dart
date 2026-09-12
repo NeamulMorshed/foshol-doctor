@@ -27,8 +27,9 @@ final class PackVoice implements Voice {
         return false;
       }
     }
-    if (line.placeholder && speaksPlaceholders)
+    if (line.placeholder && speaksPlaceholders) {
       return platform.speak(line.text);
+    }
     return false;
   }
 

@@ -42,7 +42,7 @@ final class CaseOpened extends CasePayload {
   Map<String, Object?> toJson() => {
     'crop_id': cropId,
     'union_id': unionId,
-    if (fieldId case final id?) 'field_id': id,
+    'field_id': ?fieldId,
   };
 
   @override

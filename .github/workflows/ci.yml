@@ -61,7 +61,19 @@ jobs:
         run: uv sync --locked && uv run fasol-content build packs/fixture-rice --flavor dev --dest ../mobile/apps/farmer_app/assets/packs/baseline
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
-      - run: flutter analyze packages apps tool test
+      # mobile/analysis_options.yaml excludes apps/** and packages/**, so a root-level
+      # `flutter analyze packages apps` skips them. Analyze each package from inside it,
+      # with its own analysis_options.yaml. Warnings and errors fail the job; infos are
+      # reported but don't (yet).
+      - name: analyze every app and package from inside it
+        run: |
+          failed=0
+          for p in apps/* packages/*; do
+            [ -f "$p/pubspec.yaml" ] || continue
+            (cd "$p" && flutter analyze --no-fatal-infos .) || failed=1
+          done
+          flutter analyze --no-fatal-infos tool test || failed=1
+          exit $failed
       - name: package tests (flutter test for Flutter packages, dart test for the rest; integration excluded)
         run: |
           for p in packages/*; do
@@ -389,6 +401,23 @@ jobs:
           unzip -o "$RUNNER_TEMP/universal.apks" universal.apk -d "$RUNNER_TEMP"
           zipalign="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/zipalign"
           "$zipalign" -c -P 16 -v 4 "$RUNNER_TEMP/universal.apk"
+      # zipalign checks where each .so sits in the zip; 16 KB-page devices also need every
+      # ELF LOAD segment aligned to at least 0x4000, which prebuilt libraries can miss.
+      - name: 16 KB ELF segment alignment of every arm64 native library
+        run: |
+          unzip -o -q "$RUNNER_TEMP/universal.apk" 'lib/arm64-v8a/*.so' -d "$RUNNER_TEMP/so"
+          ndk="${ANDROID_NDK_LATEST_HOME:-$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)}"
+          readelf="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          failed=0
+          for f in "$RUNNER_TEMP"/so/lib/arm64-v8a/*.so; do
+            for a in $("$readelf" -lW "$f" | awk '$1=="LOAD"{print $NF}'); do
+              if [ $((a)) -lt $((0x4000)) ]; then
+                echo "::error::$(basename "$f"): LOAD p_align $a is below 0x4000 (16 KB)"
+                failed=1
+              fi
+            done
+          done
+          exit $failed
       - name: attach the AAB to a GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
