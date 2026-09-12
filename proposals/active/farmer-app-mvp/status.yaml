@@ -84,6 +84,27 @@ phase_plans:
       - "Release builds (the staging flavor) carry the CC BY placeholder photos with no on-screen credits: keep internal-track testers inside the team, or replace the photos first"
       - "Hardening (only signing-key holders could exploit it): BuiltPack should check that a photo file matches ^images/[0-9a-f]{64}\\.jpg$, and the phone and backend manifest parsers should check that a path's hash equals its sha256"
       - "Follow-ups: the unknown-disease fallback speaks ui.gallery.empty (it needs its own copy key); the Gallery order follows pack.json's problem map (sorted by id), not problem_ids (P2a-9's wording); the e2e test doesn't check that an update's photos exist on disk"
+  model-stage1:
+    file: model-stage1-plan.md
+    source: amendment-05 (the ML team's Stage 1 rice model, behind the DiagnosisModel port; the owner's approval of 2026-09-12)
+    status: "code complete on feat/model-litert"   # tasks 1-5 landed (dc9aa5e..7ed388f on the pre-rebase branch); rebased onto main 2026-09-13 after Phase 2a merged (PRs #22, #23); commit range now 8fc5a3b..4cc28fe. Still open: the owner's phone checks (S23, then A6) and the review of this branch
+    written_on: 2026-09-12
+    approved_on: 2026-09-12   # owner, in conversation: "Approve, run all 5 tasks" (commits per task, no push)
+    completed_on: 2026-09-13
+    measured:   # from task-5-report.md
+      on_device_parity_max_abs_dp: "0.0099 / 0.0046 / 0.0105 (synthetic-1 / synthetic-2 / synthetic-3, against the onnxruntime reference, measured on-device)"
+      latency: "cold 181 ms, warm 38 ms median of 10 — debug build, fd_lowend_2gb emulator"
+      staging_download_size: "11.52 MB before this branch, 25.91 MB after (bundletool total size, lowend-arm64 device spec)"
+      prod_download_size: "18.11 MB (no model bytes ship to prod; LiteRT's native runtime libraries do)"
+      alignment_16kb: "both the zip alignment check and the ELF p_align check pass, across all 13 arm64-v8a native libraries"
+    open_items:
+      - "O1: ask the ML team for a complete zip, its sha256, and the test_samples/ the brief mentions (the delivered zip is truncated)"
+      - "O2: ask the ML team which resize validation used — a plain 224 stretch, or resize-256-then-center-crop-224"
+      - "O3: leaf_blast content (a problem page, a treatment with agronomist sign-off, and audio) — until then a blast answer says 'not sure, ask a person'"
+      - "O4: tell the ML team the brief's class list is stale (its order doesn't match classes.json)"
+      - "O5: ask the ML team for about 200 representative training photos (or their own int8 export), to replace FP16 with a calibrated int8 build"
+      - "phone checks, owner-run and not yet attempted: the S23 first, then the cheapest phone (A6) for the formal Phase 1 exit"
+      - "two pre-existing CI gaps, unrelated to this track: the root analyzer excludes apps/** and packages/** (analyze from inside each package instead); CI's 16 KB check covers zip alignment only, not ELF p_align (measured manually above, all pass)"
 created: 2026-09-10
 decisions:
   mobile_stack: flutter-with-native-escape-hatch
@@ -162,4 +183,10 @@ amendments:
     approved_on: 2026-09-12            # owner, in conversation, together with phase-2a-plan.md and the review's fixes (F1 and F6 touch this document)
     scope: "Slot 2 becomes the Gallery of pack disease photos (Previous/Next, mark matches, 3 marks enable View Disease, most marks wins, a tie asks); a disease details page with the call-centre number directly below the description and free steps only; Khata moves under Me (Phase 3); phone-gallery picking withdrawn; development photos are CC BY web placeholders that prod refuses. Owner's requirement and answers, 2026-09-12"
     decisions: [G1-gallery-in-slot-2, G2-photos-are-pack-content, G3-three-marks-most-wins-tie-asks, G4-not-a-diagnosis, G5-free-steps-and-call-centre, G6-no-phone-gallery, G7-web-placeholder-photos]
-next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. 2026-09-12: Phase 2a code complete on feat/phase-2a (PR #23, stacked on PR #22), CI green; still open: the owner's S23 check of the Gallery, then merging #22 and #23. Next: phase-2b-plan.md, then phase-2c-plan.md (P2a-1). Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above."
+  amendment-05-stage1-model:            # this folder
+    revision: 1
+    status: approved
+    approved_on: 2026-09-12            # owner, in conversation: "Approve, run all 5 tasks" (commits per task, no push)
+    scope: "The ML team's Stage 1 rice model (rice-v0.1.0, FP16 LiteRT, 8.45 MB) runs behind the DiagnosisModel port, in dev and staging only; prod keeps the placeholder until the model-pack gate passes (plan §7.2). New adapter package fd_inference_litert, a model-pack loader keyed by sha256 (model.lock), and a version-keyed registry that holds both models so cases pinned to the placeholder still resolve. Ran in parallel with Phase 2a on its own branch, feat/model-litert, and rebased onto main once Phase 2a merged (this commit)."
+    decisions: [M1-litert-via-flutter_litert, M2-fp16-8.45mb-variant, M3-version-id-rice-v0.1.0, M4-dev-staging-only-prod-placeholder, M5-tflite-out-of-git-rebuilt-from-model-lock, M6-labels-come-from-the-pack, M7-provisional-calibration-temperature-1.0-floor-0.60, M8-preprocessing-per-the-brief, M9-one-interpreter-per-process-xnnpack-no-nnapi, M10-registry-keyed-by-version, M11-status-lands-in-one-commit-after-phase-2a-merges]
+next: "2026-09-12: Phase 1c merged to main (PR #20, merge commit c416b75, after PR #18 as de7721c); main CI green, including the e2e job that runs the Phase 0, 1a and 1b exit tests. 2026-09-12: Phase 2a code complete on feat/phase-2a (PR #23, stacked on PR #22), CI green; still open: the owner's S23 check of the Gallery, then merging #22 and #23. Next: phase-2b-plan.md, then phase-2c-plan.md (P2a-1). Phase 1 is NOT yet exited: still pending are the owner's phone checklist (S23 now, with Phase 1c's light, dark, daylight and TalkBack checks; then the cheapest phone A6 for the formal exit), owner steps A14 (upload key/release environment, pack-signing keys) and draft PRs #14 and #15 merging. See phase_plans.phase-1b and phase_plans.phase-1c above. 2026-09-13: feat/model-litert (amendment-05, the Stage 1 rice model) rebased onto main after Phase 2a merged, all tests and analyzers clean; still open are the ML team's O1-O5 items and the owner's S23/A6 phone checks before this track's review (see phase_plans.model-stage1 above)."
