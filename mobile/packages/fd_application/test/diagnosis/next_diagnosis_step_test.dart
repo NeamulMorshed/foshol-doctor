@@ -74,12 +74,13 @@ void main() {
   late DiagnoseEvidence diagnose;
   late NextDiagnosisStep next;
 
-  void world(List<Map<String, double>> answers) {
+  void world(List<Map<String, double>> answers, {int cap = 3}) {
     final store = InMemoryCaseEventStore();
     final rules = FakeAgronomyRules(
       activeVersion: pack,
       packs: {
         pack: CaseRules(
+          maxExtraAsks: cap,
           modelEligible: {EvidenceType.leafCloseup, EvidenceType.lesionMargin},
           asks: [margin],
           defaultAsk: anotherLeaf,
@@ -219,6 +220,46 @@ void main() {
       await openAndShoot();
       expect(await next(caseId), showsResult(), reason: '$scores');
     }
+  });
+
+  // Incidence is asked only after a named answer (phase-2b P2b-6).
+  test('healthy never goes to incidence, even with a cap of 0', () async {
+    world([healthy], cap: 0);
+    await openAndShoot();
+    expect(await next(caseId), showsResult());
+  });
+
+  test('healthy never goes to incidence once the cap is reached', () async {
+    world([healthy]);
+    await openAndShoot();
+    for (final type in [
+      EvidenceType.lesionMargin,
+      EvidenceType.leafCloseup,
+      EvidenceType.wholePlant,
+    ]) {
+      await command(RequestEvidence(evidenceType: type));
+    }
+    expect(await next(caseId), showsResult());
+  });
+
+  test('a label the pack has no content for never goes to incidence', () async {
+    world([
+      {
+        'leaf_blast': 0.9,
+        'bacterial_leaf_blight': 0.04,
+        'brown_spot': 0.03,
+        'healthy': 0.02,
+        'not_rice_leaf': 0.01,
+      },
+    ], cap: 0);
+    await openAndShoot();
+    expect(await next(caseId), showsResult());
+  });
+
+  test('a named answer at the cap still goes to incidence', () async {
+    world([lookAlike], cap: 0);
+    await openAndShoot();
+    expect(await next(caseId), isA<CheckIncidence>());
   });
 
   test('a describe-path answer goes straight to the result', () async {

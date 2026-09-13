@@ -47,13 +47,14 @@ final class NextDiagnosisStep {
           snapshot.modelVersion,
         ))?.calibration.outOfScopeId ??
         'not_rice_leaf';
-    final next = rules
-        .evidencePolicy(outOfScopeId: outOfScopeId)
-        .next(
-          result: result,
-          extraAsks: state.extraAsks,
-          stopped: state.stopped,
-        );
+    final policy = rules.evidencePolicy(outOfScopeId: outOfScopeId);
+    final next = policy.next(
+      result: result,
+      extraAsks: state.extraAsks,
+      stopped: state.stopped,
+    );
+    // Incidence only after a named answer: not healthy, abstain or out of scope (P2b-6).
+    final named = policy.namedProblems.contains(result.top.problemId);
     if (result.abstain) {
       return ShowResult(
         moreAsk: switch (next) {
@@ -66,7 +67,8 @@ final class NextDiagnosisStep {
       AskFor(:final ask) => AskForMore(ask),
       EnoughEvidence(reason: EnoughReason.notANamedProblem) =>
         const ShowResult(),
-      EnoughEvidence() when state.incidence == null => const CheckIncidence(),
+      EnoughEvidence() when named && state.incidence == null =>
+        const CheckIncidence(),
       EnoughEvidence() => const ShowResult(),
     };
   }

@@ -156,6 +156,36 @@ void main() {
     }
   });
 
+  // Incidence follows only a named answer (phase-2b P2b-6), so the reason must say
+  // "not named" even when the cap, a pack's cap of 0, or the farmer stopping ends it.
+  test('healthy or an unknown label is "not named", even at the cap', () {
+    final healthy = result([('healthy', 0.7), ('brown_spot', 0.2)]);
+    final unknown = result([('leaf_blast', 0.7), ('brown_spot', 0.2)]);
+    expect(
+      policy(cap: 0).next(result: healthy, extraAsks: 0, stopped: false),
+      enough(EnoughReason.notANamedProblem),
+    );
+    for (final top in [healthy, unknown]) {
+      expect(
+        policy().next(result: top, extraAsks: 3, stopped: false),
+        enough(EnoughReason.notANamedProblem),
+        reason: top.top.problemId,
+      );
+      expect(
+        policy().next(result: top, extraAsks: 0, stopped: true),
+        enough(EnoughReason.notANamedProblem),
+        reason: top.top.problemId,
+      );
+    }
+  });
+
+  test('a named answer at the cap is still "cap reached"', () {
+    expect(
+      policy(cap: 0).next(result: lookAlike, extraAsks: 0, stopped: false),
+      enough(EnoughReason.capReached),
+    );
+  });
+
   test('an ask names two problems, or none', () {
     expect(
       () => EvidenceAsk(

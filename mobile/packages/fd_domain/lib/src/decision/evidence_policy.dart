@@ -96,20 +96,21 @@ final class EvidencePolicy {
     required int extraAsks,
     required bool stopped,
   }) {
-    if (stopped) return const EnoughEvidence(EnoughReason.stopped);
     if (result.abstainReason == AbstainReason.outOfScope) {
       return const EnoughEvidence(EnoughReason.outOfScope);
     }
+    final belowFloor = result.abstainReason == AbstainReason.belowClassFloor;
+    // Healthy, or a label with no content, is "not named" before the cap or the farmer
+    // stopping: incidence follows only a named answer (phase-2b P2b-6).
+    if (!belowFloor && !namedProblems.contains(result.top.problemId)) {
+      return const EnoughEvidence(EnoughReason.notANamedProblem);
+    }
+    if (stopped) return const EnoughEvidence(EnoughReason.stopped);
     if (extraAsks >= maxExtraAsks) {
       return const EnoughEvidence(EnoughReason.capReached);
     }
     // Below the floor there's no pair worth separating: a plain second look.
-    if (result.abstainReason == AbstainReason.belowClassFloor) {
-      return _orDefault();
-    }
-    if (!namedProblems.contains(result.top.problemId)) {
-      return const EnoughEvidence(EnoughReason.notANamedProblem);
-    }
+    if (belowFloor) return _orDefault();
     if (result.band == ConfidenceBand.verySure) {
       return const EnoughEvidence(EnoughReason.verySure);
     }
