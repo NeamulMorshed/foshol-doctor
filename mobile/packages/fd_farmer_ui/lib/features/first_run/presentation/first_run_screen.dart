@@ -23,7 +23,7 @@ class FirstRunScreen extends ConsumerWidget {
         lines: const [UiKeys.firstRunRole],
         body: ListView(
           children: [
-            const _Question(UiKeys.firstRunRole),
+            const _Question(UiKeys.firstRunRole, icon: Icons.person_outline),
             ChoiceTile(
               textKey: UiKeys.firstRunRoleFarmer,
               icon: Icons.agriculture,
@@ -61,7 +61,10 @@ class FirstRunScreen extends ConsumerWidget {
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const _Question(UiKeys.firstRunCamera),
+            const _Question(
+              UiKeys.firstRunCamera,
+              icon: Icons.photo_camera_outlined,
+            ),
             Center(
               child: Container(
                 width: 128,
@@ -109,7 +112,7 @@ class FirstRunScreen extends ConsumerWidget {
     lines: [questionKey],
     body: ListView(
       children: [
-        _Question(questionKey),
+        _Question(questionKey, icon: Icons.place_outlined),
         for (final place in places)
           ChoiceTile(
             textKey: place.nameKey,
@@ -121,19 +124,25 @@ class FirstRunScreen extends ConsumerWidget {
   );
 }
 
-// The screen's one question, shown as well as spoken (for a helper who reads).
+// The screen's one question, shown as well as spoken (for a helper who reads) — the same
+// spoken-card shape every other question screen uses (describe_screen.dart's _heading).
 class _Question extends StatelessWidget {
-  const _Question(this.textKey);
+  const _Question(this.textKey, {required this.icon});
 
   final String textKey;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: SpokenText(
-      textKey,
-      style: Theme.of(context).textTheme.headlineSmall,
-      speakOnTap: true,
+    child: FasolCard(
+      icon: icon,
+      speak: [textKey],
+      child: SpokenText(
+        textKey,
+        style: Theme.of(context).textTheme.headlineSmall,
+        speakOnTap: true,
+      ),
     ),
   );
 }

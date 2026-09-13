@@ -22,9 +22,14 @@ class WhichDiseaseScreen extends ConsumerWidget {
       lines: [UiKeys.galleryWhich, for (final p in problems) p.nameKey],
       body: ListView(
         children: [
-          SpokenText(
-            UiKeys.galleryWhich,
-            style: Theme.of(context).textTheme.headlineSmall,
+          FasolCard(
+            icon: Icons.help_outline,
+            speak: const [UiKeys.galleryWhich],
+            child: SpokenText(
+              UiKeys.galleryWhich,
+              style: Theme.of(context).textTheme.headlineSmall,
+              speakOnTap: true,
+            ),
           ),
           const SizedBox(height: FasolSize.gap),
           for (final problem in problems)
