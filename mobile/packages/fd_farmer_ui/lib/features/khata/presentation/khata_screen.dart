@@ -110,9 +110,10 @@ class _KhataRow extends StatelessWidget {
     final statusKey = c.closed ? UiKeys.khataClosed : UiKeys.khataOpen;
     // Only a named problem opens the disease page (Phase 3, F4: nothing here reopens
     // an old case's full result). The other rows have no tap target at all, so
-    // TalkBack doesn't announce a button that does nothing — FasolCard's own speak
-    // button would add one (an InkWell) regardless, so it's skipped here in favour of
-    // each line's own speakOnTap, on when the row itself isn't the tap target.
+    // TalkBack doesn't announce a button that does nothing. Every row keeps its
+    // FasolCard header speaker regardless — that's the repeat control (fix round 1):
+    // on a tappable row it lives in the header, separate from the body's InkWell, so
+    // tapping it says the row's words instead of navigating.
     final problemId = c.problemId;
     final tappable = problemId != null;
     final content = Padding(
@@ -139,6 +140,7 @@ class _KhataRow extends StatelessWidget {
     );
     return FasolCard(
       key: Key('khata-row-${c.caseId}'),
+      speak: [titleKey, bandKey(c.band), statusKey],
       child: tappable
           ? ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),

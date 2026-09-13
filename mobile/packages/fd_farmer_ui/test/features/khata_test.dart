@@ -2,6 +2,7 @@ import 'package:fd_application/fd_application.dart';
 import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
+import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -145,8 +146,8 @@ void main() {
   );
 
   testWidgets(
-    'tapping the named row opens its disease page; the not-sure row has '
-    'no tap target',
+    'tapping the named row opens its disease page; tapping the not-sure '
+    'row goes nowhere',
     (tester) async {
       final store = InMemoryCaseEventStore();
       final ids = SequentialIds();
@@ -163,19 +164,114 @@ void main() {
       await tester.tap(find.byKey(const Key('tab-khata')));
       await tester.pumpAndSettle();
 
-      expect(
-        find.descendant(
-          of: find.byKey(Key('khata-row-$notSureCaseId')),
-          matching: find.byType(InkWell),
-        ),
-        findsNothing,
-      );
+      // Tapping the not-sure row's body has no tap target at all: nothing pushed.
+      await tester.tap(find.byKey(Key('khata-row-$notSureCaseId')));
+      await tester.pumpAndSettle();
+      expect(location(tester), Routes.khata);
 
       await tester.tap(find.byKey(Key('khata-row-$blbCaseId')));
       await tester.pumpAndSettle();
       expect(location(tester), Routes.disease('bacterial_leaf_blight'));
     },
   );
+
+  testWidgets(
+    "a row's header speaker repeats its words; on a not-sure row that's "
+    'the only control (nothing to navigate to), on a named row it speaks '
+    "without navigating (the row's own body does that)",
+    (tester) async {
+      final store = InMemoryCaseEventStore();
+      final ids = SequentialIds();
+      final at = DateTime.utc(2026, 9, 20, 8);
+      final blbCaseId = await treatedCase(store, ids, at);
+      final notSureCaseId = await abstainedCase(
+        store,
+        ids,
+        at.add(const Duration(days: 1)),
+        reason: AbstainReason.belowClassFloor,
+      );
+
+      final voice = FakeVoice();
+      await pumpApp(
+        tester,
+        voice: voice,
+        store: store,
+        ids: ids,
+        copy: resultCopy(),
+      );
+      await tester.tap(find.byKey(const Key('tab-khata')));
+      await tester.pumpAndSettle();
+      voice.said.clear();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(Key('khata-row-$notSureCaseId')),
+          matching: find.byType(SpeakButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(voice.said, [
+        UiKeys.khataNotSure,
+        UiKeys.bandDontKnow,
+        UiKeys.khataOpen,
+      ]);
+      expect(location(tester), Routes.khata);
+
+      voice.said.clear();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(Key('khata-row-$blbCaseId')),
+          matching: find.byType(SpeakButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(voice.said, [
+        'problem.blb.name',
+        UiKeys.bandVerySure,
+        UiKeys.khataOpen,
+      ]);
+      expect(location(tester), Routes.khata);
+    },
+  );
+
+  testWidgets('a case presented as healthy shows the "healthy" title', (
+    tester,
+  ) async {
+    final store = InMemoryCaseEventStore();
+    final ids = SequentialIds();
+    final at = DateTime.utc(2026, 9, 20, 8);
+    final cases = HandleCaseCommand(
+      store: store,
+      rules: testRules(),
+      models: testModels(),
+      clock: FixedClock(at),
+      ids: ids,
+      device: testDevice,
+    );
+    final caseId = ids.newCaseId();
+    for (final command in [
+      const OpenCase(cropId: 'rice', unionId: 'fixture-union-1'),
+      PresentDiagnosis(
+        problemId: healthyProblemId,
+        band: ConfidenceBand.verySure,
+        presentedAt: at,
+      ),
+    ]) {
+      await cases(caseId: caseId, profileId: testProfile.id, command: command);
+    }
+
+    await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+    await tester.tap(find.byKey(const Key('tab-khata')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(Key('khata-row-$caseId')),
+        matching: find.text(bn(UiKeys.khataHealthy)),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a neighbour profile\'s case is not listed', (tester) async {
     final store = InMemoryCaseEventStore();
