@@ -151,6 +151,34 @@ void main() {
     });
   });
 
+  group('SpokenText', () {
+    testWidgets('with speakOnTap is a button to a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpKit(tester, const SpokenText('k.title', speakOnTap: true));
+
+      expect(
+        tester.getSemantics(find.byType(SpokenText)),
+        isSemantics(label: 'এখন কী করবেন', isButton: true, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('without speakOnTap is not announced as a button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpKit(tester, const SpokenText('k.title'));
+
+      expect(
+        tester.getSemantics(find.byType(SpokenText)),
+        isNot(isSemantics(isButton: true)),
+      );
+      handle.dispose();
+    });
+  });
+
   testWidgets("StatusPill shows its words in the tone's text colour", (
     tester,
   ) async {
