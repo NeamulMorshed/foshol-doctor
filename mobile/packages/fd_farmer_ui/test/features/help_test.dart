@@ -144,4 +144,21 @@ void main() {
       expect(voice.said, contains(UiKeys.helpIntro));
     },
   );
+
+  testWidgets(
+    'a successful connect says "connected" once and doesn\'t repeat the intro',
+    (tester) async {
+      tallScreen(tester);
+      final voice = FakeVoice();
+      await pumpApp(tester, voice: voice, enrolment: FakeDeviceEnrolment());
+      await openHelp(tester);
+
+      await tester.enterText(find.byKey(const Key('enrolment-code')), 'ABC123');
+      await tester.tap(find.byKey(const Key('connect')));
+      await tester.pumpAndSettle();
+
+      expect(voice.said.where((key) => key == UiKeys.helpIntro).length, 1);
+      expect(voice.said.where((key) => key == UiKeys.helpConnected).length, 1);
+    },
+  );
 }

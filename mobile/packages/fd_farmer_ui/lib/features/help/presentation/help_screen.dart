@@ -28,6 +28,11 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         .read(deviceEnrolmentProvider)
         .isEnrolled()
         .then(
+          // A cold open on an already-enrolled phone does not also speak
+          // helpConnected here (fix round 1): helpIntro already covers the
+          // opening of this screen, and the connected FasolCard's own
+          // speak/speakOnTap gives the farmer a repeat control if they want
+          // to hear the connected line.
           (enrolled) {
             if (mounted) setState(() => _enrolled = enrolled);
           },
@@ -52,10 +57,14 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         _enrolled = outcome is Connected;
         _failed = outcome is! Connected;
       });
+      final scope = SpokenScope.of(context);
       if (outcome is Connected) {
         ref.read(syncTriggerProvider).syncSoon();
+        // Announced once, right when it happens (fix round 1) — not via
+        // SpokenScreen.lines, which would replay the whole sequence (helpIntro
+        // included) every time the enrolment state changes.
+        scope.voice.say(scope.line(UiKeys.helpConnected));
       } else {
-        final scope = SpokenScope.of(context);
         scope.voice.say(scope.line(UiKeys.helpConnectFailed));
       }
     } finally {
@@ -126,7 +135,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
   Widget build(BuildContext context) {
     final hasNumber = ref.watch(activeCopyProvider).callCentre != null;
     return SpokenScreen(
-      lines: [UiKeys.helpIntro, if (_enrolled == true) UiKeys.helpConnected],
+      lines: const [UiKeys.helpIntro],
       body: ListView(
         children: [
           const FasolCard(
