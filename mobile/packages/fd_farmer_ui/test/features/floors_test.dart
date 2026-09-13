@@ -131,6 +131,21 @@ void main() {
   );
 
   testWidgets(
+    'camera denied, a pack with no describe rules',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(
+        tester,
+        copy: testCopy(withDescribe: false),
+        camera: FakeCaptureCamera(startsWith: CameraStart.denied),
+      );
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
     'storage low',
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));

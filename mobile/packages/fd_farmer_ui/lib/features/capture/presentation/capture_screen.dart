@@ -64,7 +64,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   void _onFrame(LumaFrame frame) {
-    if (!mounted || _taking || !_coach.shouldAnalyse()) return;
+    if (!mounted ||
+        _phase == _Phase.denied ||
+        _taking ||
+        !_coach.shouldAnalyse()) {
+      return;
+    }
     final problems = ref
         .read(frameQualityCheckProvider)
         .problems(
@@ -127,6 +132,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     extra: widget.request?.followsCaseId,
   );
 
+  // No photo, and no describe path in this pack: what's lost, then a person and home.
+  void _cantTakePhoto() {
+    _camera.stop();
+    setState(() => _phase = _Phase.denied);
+  }
+
   @override
   void dispose() {
     _camera.stop();
@@ -134,172 +145,181 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => switch (_phase) {
-    _Phase.checking => const Scaffold(body: SizedBox.expand()),
-    _Phase.storageLow => SpokenScreen(
-      key: const ValueKey('storage'),
-      lines: const [UiKeys.captureStorageLow],
-      body: ListView(
-        children: [
-          const FasolCard(
-            tone: CardTone.gold,
-            icon: Icons.sd_storage_outlined,
-            speak: [UiKeys.captureStorageLow],
-            child: SpokenText(UiKeys.captureStorageLow, speakOnTap: true),
-          ),
-          const SizedBox(height: 24),
-          BigButton(
-            key: const Key('clear-sent'),
-            textKey: UiKeys.captureClearSent,
-            icon: Icons.delete_sweep_outlined,
-            onPressed: _freeUpSpace,
-          ),
-          const SizedBox(height: FasolSize.gap),
-          BigButton(
-            key: const Key('continue-anyway'),
-            textKey: UiKeys.captureContinueAnyway,
-            icon: Icons.photo_camera,
-            primary: false,
-            onPressed: _startCamera,
-          ),
-        ],
-      ),
-    ),
-    _Phase.denied => SpokenScreen(
-      key: const ValueKey('denied'),
-      lines: const [UiKeys.captureDeniedDescribe],
-      body: ListView(
-        children: [
-          const FasolCard(
-            tone: CardTone.warn,
-            icon: Icons.no_photography_outlined,
-            speak: [UiKeys.captureDeniedDescribe],
-            child: SpokenText(UiKeys.captureDeniedDescribe, speakOnTap: true),
-          ),
-          const SizedBox(height: 24),
-          BigButton(
-            key: const Key('describe-instead'),
-            textKey: UiKeys.startDescribe,
-            icon: Icons.list_alt,
-            onPressed: _describe,
-          ),
-          const SizedBox(height: FasolSize.gap),
-          BigButton(
-            key: const Key('ask-person'),
-            textKey: UiKeys.resultAskPerson,
-            icon: Icons.call,
-            primary: false,
-            onPressed: () => askAPerson(ref),
-          ),
-          const SizedBox(height: FasolSize.gap),
-          BigButton(
-            textKey: UiKeys.goHome,
-            icon: Icons.home_outlined,
-            primary: false,
-            onPressed: () => context.go(Routes.home),
-          ),
-        ],
-      ),
-    ),
-    _Phase.starting || _Phase.camera => SpokenScreen(
-      key: const ValueKey('camera'),
-      lines: [widget.request?.ask?.promptKey ?? UiKeys.captureShowLeaf],
-      body: Column(
-        children: [
-          if (widget.request?.ask case final ask?) ...[
-            _AskExample(ask),
+  Widget build(BuildContext context) {
+    // A pack without describe rules has no describe path to offer (flows §7).
+    final canDescribe = ref.watch(activeCopyProvider).describe != null;
+    final deniedLine = canDescribe
+        ? UiKeys.captureDeniedDescribe
+        : UiKeys.captureCameraDenied;
+    return switch (_phase) {
+      _Phase.checking => const Scaffold(body: SizedBox.expand()),
+      _Phase.storageLow => SpokenScreen(
+        key: const ValueKey('storage'),
+        lines: const [UiKeys.captureStorageLow],
+        body: ListView(
+          children: [
+            const FasolCard(
+              tone: CardTone.gold,
+              icon: Icons.sd_storage_outlined,
+              speak: [UiKeys.captureStorageLow],
+              child: SpokenText(UiKeys.captureStorageLow, speakOnTap: true),
+            ),
+            const SizedBox(height: 24),
+            BigButton(
+              key: const Key('clear-sent'),
+              textKey: UiKeys.captureClearSent,
+              icon: Icons.delete_sweep_outlined,
+              onPressed: _freeUpSpace,
+            ),
             const SizedBox(height: FasolSize.gap),
+            BigButton(
+              key: const Key('continue-anyway'),
+              textKey: UiKeys.captureContinueAnyway,
+              icon: Icons.photo_camera,
+              primary: false,
+              onPressed: _startCamera,
+            ),
           ],
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: ColoredBox(
-                color: Colors.black,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (_phase == _Phase.camera) _camera.preview(),
-                    // Where the leaf goes.
-                    Center(
-                      child: FractionallySizedBox(
-                        widthFactor: 0.8,
-                        heightFactor: 0.6,
+        ),
+      ),
+      _Phase.denied => SpokenScreen(
+        key: const ValueKey('denied'),
+        lines: [deniedLine],
+        body: ListView(
+          children: [
+            FasolCard(
+              tone: CardTone.warn,
+              icon: Icons.no_photography_outlined,
+              speak: [deniedLine],
+              child: SpokenText(deniedLine, speakOnTap: true),
+            ),
+            const SizedBox(height: 24),
+            if (canDescribe) ...[
+              BigButton(
+                key: const Key('describe-instead'),
+                textKey: UiKeys.startDescribe,
+                icon: Icons.list_alt,
+                onPressed: _describe,
+              ),
+              const SizedBox(height: FasolSize.gap),
+            ],
+            BigButton(
+              key: const Key('ask-person'),
+              textKey: UiKeys.resultAskPerson,
+              icon: Icons.call,
+              primary: !canDescribe,
+              onPressed: () => askAPerson(ref),
+            ),
+            const SizedBox(height: FasolSize.gap),
+            BigButton(
+              textKey: UiKeys.goHome,
+              icon: Icons.home_outlined,
+              primary: false,
+              onPressed: () => context.go(Routes.home),
+            ),
+          ],
+        ),
+      ),
+      _Phase.starting || _Phase.camera => SpokenScreen(
+        key: const ValueKey('camera'),
+        lines: [widget.request?.ask?.promptKey ?? UiKeys.captureShowLeaf],
+        body: Column(
+          children: [
+            if (widget.request?.ask case final ask?) ...[
+              _AskExample(ask),
+              const SizedBox(height: FasolSize.gap),
+            ],
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_phase == _Phase.camera) _camera.preview(),
+                      // Where the leaf goes.
+                      Center(
+                        child: FractionallySizedBox(
+                          widthFactor: 0.8,
+                          heightFactor: 0.6,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white70,
+                                width: 2.5,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                FasolSize.buttonRadius,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: FasolSize.gap,
+                        right: FasolSize.gap,
+                        top: FasolSize.gap,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Colors.white70,
-                              width: 2.5,
-                            ),
+                            color: Colors.black54,
                             borderRadius: BorderRadius.circular(
                               FasolSize.buttonRadius,
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: FasolSize.gap,
-                      right: FasolSize.gap,
-                      top: FasolSize.gap,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(
-                            FasolSize.buttonRadius,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(FasolSize.gap),
-                          child: SpokenText(
-                            _coach.hintKey,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(color: Colors.white),
+                          child: Padding(
+                            padding: const EdgeInsets.all(FasolSize.gap),
+                            child: SpokenText(
+                              _coach.hintKey,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: FasolSize.pad),
-          // The prototype's shutter (phase-1c decision P1c-6): round, an icon, and a
-          // label TalkBack reads. The key stays on the wrapper for the tests.
-          SizedBox.square(
-            key: const Key('shutter'),
-            dimension: 76,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                shape: const CircleBorder(),
-                padding: EdgeInsets.zero,
-                minimumSize: const Size.square(76),
-              ),
-              onPressed:
-                  _phase == _Phase.camera && _coach.shutterEnabled && !_taking
-                  ? _take
-                  : null,
-              child: Icon(
-                Icons.camera,
-                size: 36,
-                semanticLabel: SpokenScope.of(
-                  context,
-                ).line(UiKeys.captureShutter).text,
+            const SizedBox(height: FasolSize.pad),
+            // The prototype's shutter (phase-1c decision P1c-6): round, an icon, and a
+            // label TalkBack reads. The key stays on the wrapper for the tests.
+            SizedBox.square(
+              key: const Key('shutter'),
+              dimension: 76,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  shape: const CircleBorder(),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size.square(76),
+                ),
+                onPressed:
+                    _phase == _Phase.camera && _coach.shutterEnabled && !_taking
+                    ? _take
+                    : null,
+                child: Icon(
+                  Icons.camera,
+                  size: 36,
+                  semanticLabel: SpokenScope.of(
+                    context,
+                  ).line(UiKeys.captureShutter).text,
+                ),
               ),
             ),
-          ),
-          // Never trap someone at the camera (flows §5.2): the describe path
-          // (phase-1b deviation 7).
-          TextButton(
-            key: const Key('cant-take-photo'),
-            onPressed: _describe,
-            child: const SpokenText(UiKeys.captureCant),
-          ),
-        ],
+            // Never trap someone at the camera (flows §5.2): the describe path
+            // (phase-1b deviation 7), or, without describe rules, a person and home.
+            TextButton(
+              key: const Key('cant-take-photo'),
+              onPressed: canDescribe ? _describe : _cantTakePhoto,
+              child: const SpokenText(UiKeys.captureCant),
+            ),
+          ],
+        ),
       ),
-    ),
-  };
+    };
+  }
 }
 
 // The shot being asked for, with its example photograph (flows §5.5; phase-1b
