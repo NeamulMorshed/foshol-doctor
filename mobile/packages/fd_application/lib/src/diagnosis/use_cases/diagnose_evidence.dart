@@ -122,7 +122,9 @@ final class DiagnoseEvidence {
         evidenceType: evidenceType,
       ),
     );
-    final decision = CaseDecider.decide(
+    // Checked above before scoring; should the decider still refuse, say why it did.
+    final List<CasePayload> accepted;
+    switch (CaseDecider.decide(
       AddEvidence(
         evidenceType: evidenceType,
         modelScores: scores,
@@ -130,9 +132,12 @@ final class DiagnoseEvidence {
       ),
       pinned.state,
       caseRules,
-    );
-    if (decision is! CaseAccepted)
-      return const DiagnoseRejected(CaseRejection.notOpen);
+    )) {
+      case CaseAccepted(:final events):
+        accepted = events;
+      case CaseRejected(:final reason):
+        return DiagnoseRejected(reason);
+    }
     // Every earlier photo counts from its stored scores, never by scoring it again (F3);
     // a photo that isn't a rice leaf stays out of the combination (P2b-19).
     final result =
@@ -149,7 +154,7 @@ final class DiagnoseEvidence {
           ),
         ]);
     final events = await store.append([
-      for (final p in decision.events) draft(p),
+      for (final p in accepted) draft(p),
       draft(InferenceRecorded(result)),
     ]);
     return Diagnosed(events, result);

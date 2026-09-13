@@ -43,8 +43,6 @@
 // prove the tap path reaches the app; the full follow-up screen is the
 // owner's phone run (S23).
 
-import 'dart:async';
-
 import 'package:farmer_app/bootstrap/local_notifications.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';

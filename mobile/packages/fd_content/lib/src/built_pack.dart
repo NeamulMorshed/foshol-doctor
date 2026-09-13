@@ -206,8 +206,9 @@ final class BuiltPack {
   );
 
   static Map<String, double> _numbers(Object? value) => {
-    for (final MapEntry(:key, :value) in ((value as Map?) ?? const {}).entries)
-      key as String: (value as num).toDouble(),
+    for (final MapEntry(:key, value: number)
+        in ((value as Map?) ?? const {}).entries)
+      key as String: (number as num).toDouble(),
   };
 
   static ProblemCopy _problem(

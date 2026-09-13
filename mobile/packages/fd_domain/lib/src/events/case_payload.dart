@@ -60,8 +60,8 @@ final class CaseOpened extends CasePayload {
   Map<String, Object?> toJson() => {
     'crop_id': cropId,
     'union_id': unionId,
-    if (fieldId case final id?) 'field_id': id,
-    if (followsCaseId case final id?) 'follows_case_id': id,
+    'field_id': ?fieldId,
+    'follows_case_id': ?followsCaseId,
   };
 
   @override
@@ -343,7 +343,7 @@ final class ContextAnswered extends CasePayload {
   Map<String, Object?> toJson() => {
     'kind': kind.wire,
     'id': id,
-    if (answer case final a?) 'answer': a,
+    'answer': ?answer,
   };
 
   @override

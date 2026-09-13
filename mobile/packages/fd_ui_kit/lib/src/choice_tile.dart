@@ -10,7 +10,7 @@ class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,
     required this.textKey,
-    required this.icon,
+    required IconData this.icon,
     required this.onTap,
   }) : picture = null;
 

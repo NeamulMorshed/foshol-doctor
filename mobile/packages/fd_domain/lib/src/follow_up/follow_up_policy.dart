@@ -73,7 +73,7 @@ abstract final class FollowUpPolicy {
     }
     return [
       for (final MapEntry(key: caseId, value: caseEvents) in byCase.entries)
-        if (_case(caseId, caseEvents, codec) case final followUp?) followUp,
+        ?_case(caseId, caseEvents, codec),
     ]..sort(_byDueDate);
   }
 
