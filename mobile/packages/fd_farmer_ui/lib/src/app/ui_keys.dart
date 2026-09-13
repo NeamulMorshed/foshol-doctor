@@ -7,7 +7,7 @@ abstract final class UiKeys {
   static const navGallery = 'ui.nav.gallery';
   static const navDiagnose = 'ui.nav.diagnose';
   static const navHelp = 'ui.nav.help';
-  static const navMe = 'ui.nav.me';
+  static const navKhata = 'ui.nav.khata';
   static const repeat = 'ui.common.repeat';
   static const soundUnavailable = 'ui.common.sound_unavailable';
   static const comingSoon = 'ui.common.coming_soon';
@@ -94,12 +94,18 @@ abstract final class UiKeys {
   static const galleryReady = 'ui.gallery.ready';
   static const galleryViewDisease = 'ui.gallery.view_disease';
   static const galleryStartOver = 'ui.gallery.start_over';
-  static const meKhata = 'ui.me.khata';
-  static const meConnect = 'ui.me.connect';
-  static const meConnected = 'ui.me.connected';
-  static const meCode = 'ui.me.code';
-  static const meConnecting = 'ui.me.connecting';
-  static const meConnectFailed = 'ui.me.connect_failed';
+  static const helpConnect = 'ui.help.connect';
+  static const helpConnected = 'ui.help.connected';
+  static const helpCode = 'ui.help.code';
+  static const helpConnecting = 'ui.help.connecting';
+  static const helpConnectFailed = 'ui.help.connect_failed';
+  static const khataIntro = 'ui.khata.intro';
+  static const khataEmpty = 'ui.khata.empty';
+  static const khataOpen = 'ui.khata.open';
+  static const khataClosed = 'ui.khata.closed';
+  static const khataNotSure = 'ui.khata.not_sure';
+  static const khataNotRice = 'ui.khata.not_rice';
+  static const khataHealthy = 'ui.khata.healthy';
   static const provisionalFirstLook = 'ui.provisional.first_look';
   static const askOneMore = 'ui.ask.one_more';
   static const askExample = 'ui.ask.example';
@@ -181,7 +187,7 @@ abstract final class UiKeys {
     navGallery,
     navDiagnose,
     navHelp,
-    navMe,
+    navKhata,
     repeat,
     soundUnavailable,
     comingSoon,
@@ -268,12 +274,18 @@ abstract final class UiKeys {
     galleryReady,
     galleryViewDisease,
     galleryStartOver,
-    meKhata,
-    meConnect,
-    meConnected,
-    meCode,
-    meConnecting,
-    meConnectFailed,
+    helpConnect,
+    helpConnected,
+    helpCode,
+    helpConnecting,
+    helpConnectFailed,
+    khataIntro,
+    khataEmpty,
+    khataOpen,
+    khataClosed,
+    khataNotSure,
+    khataNotRice,
+    khataHealthy,
     provisionalFirstLook,
     askOneMore,
     askExample,

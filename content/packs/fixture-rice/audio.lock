@@ -25,7 +25,7 @@ bn:
   ui.nav.gallery: *tts
   ui.nav.diagnose: *tts
   ui.nav.help: *tts
-  ui.nav.me: *tts
+  ui.nav.khata: *tts
   ui.common.repeat: *tts
   ui.common.sound_unavailable: *tts
   ui.common.coming_soon: *tts
@@ -89,11 +89,11 @@ bn:
   ui.band.dont_know: *tts
   ui.help.intro: *tts
   ui.help.call_centre: *tts
-  ui.me.connect: *tts
-  ui.me.connected: *tts
-  ui.me.code: *tts
-  ui.me.connecting: *tts
-  ui.me.connect_failed: *tts
+  ui.help.connect: *tts
+  ui.help.connected: *tts
+  ui.help.code: *tts
+  ui.help.connecting: *tts
+  ui.help.connect_failed: *tts
   ui.gallery.intro: *tts
   ui.gallery.photo: *tts
   ui.gallery.previous: *tts
@@ -112,7 +112,13 @@ bn:
   ui.disease.first_steps: *tts
   ui.disease.medicine: *tts
   ui.disease.take_photo: *tts
-  ui.me.khata: *tts
+  ui.khata.intro: *tts
+  ui.khata.empty: *tts
+  ui.khata.open: *tts
+  ui.khata.closed: *tts
+  ui.khata.not_sure: *tts
+  ui.khata.not_rice: *tts
+  ui.khata.healthy: *tts
   ask.lesion_margin: *tts
   ask.leaf_closeup: *tts
   describe.part.leaf: *tts

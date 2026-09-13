@@ -40,7 +40,7 @@ class AppShell extends StatelessWidget {
                 ),
                 const Expanded(child: _DiagnoseButton()),
                 _Tab('tab-help', Icons.support_agent, UiKeys.navHelp, shell, 2),
-                _Tab('tab-me', Icons.person_outline, UiKeys.navMe, shell, 3),
+                _Tab('tab-me', Icons.person_outline, UiKeys.navKhata, shell, 3),
               ],
             ),
           ),

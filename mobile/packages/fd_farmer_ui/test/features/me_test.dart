@@ -16,7 +16,7 @@ void main() {
     await pumpApp(tester, enrolment: FakeDeviceEnrolment(enrolled: true));
     await openMe(tester);
 
-    expect(find.text(bn(UiKeys.meConnected)), findsOneWidget);
+    expect(find.text(bn(UiKeys.helpConnected)), findsOneWidget);
     expect(find.byKey(const Key('enrolment-code')), findsNothing);
   });
 
@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(enrolment.codes, ['ABC123']);
-    expect(find.text(bn(UiKeys.meConnected)), findsOneWidget);
+    expect(find.text(bn(UiKeys.helpConnected)), findsOneWidget);
     expect(trigger.calls, 1);
   });
 
@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.byKey(const Key('connect')));
     await tester.pumpAndSettle();
 
-    expect(voice.said.last, UiKeys.meConnectFailed);
+    expect(voice.said.last, UiKeys.helpConnectFailed);
     expect(find.byKey(const Key('enrolment-code')), findsOneWidget);
   });
 
@@ -82,7 +82,7 @@ void main() {
       await tester.tap(find.byKey(const Key('connect')));
       await tester.pumpAndSettle();
 
-      expect(voice.said.last, UiKeys.meConnectFailed);
+      expect(voice.said.last, UiKeys.helpConnectFailed);
       expect(
         tester.widget<BigButton>(find.byKey(const Key('connect'))).onPressed,
         isNotNull,
@@ -117,6 +117,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location(tester), Routes.meKhata);
-    expect(voice.said, containsAllInOrder([UiKeys.meKhata, UiKeys.comingSoon]));
+    expect(
+      voice.said,
+      containsAllInOrder([UiKeys.khataIntro, UiKeys.comingSoon]),
+    );
   });
 }

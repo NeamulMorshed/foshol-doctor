@@ -60,7 +60,7 @@ class _MeScreenState extends ConsumerState<MeScreen> {
         ref.read(syncTriggerProvider).syncSoon();
       } else {
         final scope = SpokenScope.of(context);
-        scope.voice.say(scope.line(UiKeys.meConnectFailed));
+        scope.voice.say(scope.line(UiKeys.helpConnectFailed));
       }
     } finally {
       // ConnectDevice turns everything it knows about into a ConnectOutcome, but
@@ -82,7 +82,7 @@ class _MeScreenState extends ConsumerState<MeScreen> {
     if (enrolled) {
       return SpokenScreen(
         key: const ValueKey('connected'),
-        lines: const [UiKeys.meConnected],
+        lines: const [UiKeys.helpConnected],
         body: ListView(
           children: [
             const _KhataRow(),
@@ -90,8 +90,8 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             const FasolCard(
               tone: CardTone.accent,
               icon: Icons.verified_outlined,
-              speak: [UiKeys.meConnected],
-              child: SpokenText(UiKeys.meConnected),
+              speak: [UiKeys.helpConnected],
+              child: SpokenText(UiKeys.helpConnected),
             ),
           ],
         ),
@@ -99,17 +99,17 @@ class _MeScreenState extends ConsumerState<MeScreen> {
     }
     return SpokenScreen(
       key: const ValueKey('connect-screen'),
-      lines: const [UiKeys.meConnect],
+      lines: const [UiKeys.helpConnect],
       body: ListView(
         children: [
           const _KhataRow(),
           const SizedBox(height: FasolSize.gap),
           SpokenText(
-            UiKeys.meConnect,
+            UiKeys.helpConnect,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: FasolSize.pad),
-          const SpokenText(UiKeys.meCode, speakOnTap: true),
+          const SpokenText(UiKeys.helpCode, speakOnTap: true),
           const SizedBox(height: 8),
           TextField(
             key: const Key('enrolment-code'),
@@ -121,7 +121,7 @@ class _MeScreenState extends ConsumerState<MeScreen> {
           const SizedBox(height: FasolSize.pad),
           BigButton(
             key: const Key('connect'),
-            textKey: _connecting ? UiKeys.meConnecting : UiKeys.meConnect,
+            textKey: _connecting ? UiKeys.helpConnecting : UiKeys.helpConnect,
             icon: Icons.link,
             onPressed: _connecting ? null : _connect,
           ),
@@ -130,8 +130,8 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             const FasolCard(
               tone: CardTone.warn,
               icon: Icons.error_outline,
-              speak: [UiKeys.meConnectFailed],
-              child: SpokenText(UiKeys.meConnectFailed, speakOnTap: true),
+              speak: [UiKeys.helpConnectFailed],
+              child: SpokenText(UiKeys.helpConnectFailed, speakOnTap: true),
             ),
           ],
         ],
@@ -147,7 +147,7 @@ class _KhataRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChoiceTile(
     key: const Key('me-khata'),
-    textKey: UiKeys.meKhata,
+    textKey: UiKeys.khataIntro,
     icon: Icons.menu_book_outlined,
     onTap: () => context.go(Routes.meKhata),
   );

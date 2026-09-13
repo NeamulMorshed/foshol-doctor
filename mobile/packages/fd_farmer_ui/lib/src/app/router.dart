@@ -95,7 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'khata',
                     builder: (_, _) =>
-                        const ComingSoonScreen(titleKey: UiKeys.meKhata),
+                        const ComingSoonScreen(titleKey: UiKeys.khataIntro),
                   ),
                 ],
               ),

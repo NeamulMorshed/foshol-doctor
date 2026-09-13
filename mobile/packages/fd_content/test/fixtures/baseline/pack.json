@@ -1127,6 +1127,46 @@
     },
     "text": "কল সেন্টারে ফোন করুন"
    },
+   "ui.help.code": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কৃষি কর্মীর দেওয়া কোডটি লিখুন"
+   },
+   "ui.help.connect": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই ফোন যুক্ত করুন"
+   },
+   "ui.help.connect_failed": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "যুক্ত করা গেল না। কোডটি আবার দেখুন, বা পরে চেষ্টা করুন।"
+   },
+   "ui.help.connected": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই ফোন যুক্ত আছে"
+   },
+   "ui.help.connecting": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "যুক্ত করছি"
+   },
    "ui.help.intro": {
     "audio": {
      "file": null,
@@ -1311,6 +1351,62 @@
     },
     "text": "হ্যাঁ, আছে"
    },
+   "ui.khata.closed": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "শেষ"
+   },
+   "ui.khata.empty": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "খাতা এখনো খালি। প্রথম রোগটা দেখুন।"
+   },
+   "ui.khata.healthy": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "সুস্থ"
+   },
+   "ui.khata.intro": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার খাতা: আগে যা যা দেখেছেন, নতুনটা আগে।"
+   },
+   "ui.khata.not_rice": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ধানের পাতা নয়"
+   },
+   "ui.khata.not_sure": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "নিশ্চিত হওয়া যায়নি"
+   },
+   "ui.khata.open": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "চলছে"
+   },
    "ui.language.bn": {
     "audio": {
      "file": null,
@@ -1318,54 +1414,6 @@
      "source": "tts-placeholder"
     },
     "text": "বাংলা"
-   },
-   "ui.me.code": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "কৃষি কর্মীর দেওয়া কোডটি লিখুন"
-   },
-   "ui.me.connect": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই ফোন যুক্ত করুন"
-   },
-   "ui.me.connect_failed": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "যুক্ত করা গেল না। কোডটি আবার দেখুন, বা পরে চেষ্টা করুন।"
-   },
-   "ui.me.connected": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই ফোন যুক্ত আছে"
-   },
-   "ui.me.connecting": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "যুক্ত করছি"
-   },
-   "ui.me.khata": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "আমার খাতা"
    },
    "ui.nav.diagnose": {
     "audio": {
@@ -1399,13 +1447,13 @@
     },
     "text": "হোম"
    },
-   "ui.nav.me": {
+   "ui.nav.khata": {
     "audio": {
      "file": null,
      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
      "source": "tts-placeholder"
     },
-    "text": "আমি"
+    "text": "খাতা"
    },
    "ui.notify.body": {
     "audio": {
