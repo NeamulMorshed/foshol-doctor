@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
@@ -178,5 +179,152 @@ void main() {
     await tester.tap(find.byKey(const Key('me-khata')));
     await tester.pumpAndSettle();
     await snap(tester, 'me_khata');
+  });
+
+  Future<void> tapAll(WidgetTester tester, List<String> keys) async {
+    for (final key in keys) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('the provisional answer and its ask', (tester) async {
+    phone(tester, height: 1500);
+    await pumpApp(
+      tester,
+      copy: resultCopy(),
+      models: testModels(lookAlikeScores),
+    );
+    await go(tester, Routes.diagnose, extra: photo);
+    await snap(tester, 'provisional');
+  });
+
+  testWidgets('incidence, the first plant', (tester) async {
+    phone(tester);
+    await pumpApp(tester, copy: resultCopy());
+    await go(tester, Routes.diagnose, extra: photo);
+    await snap(tester, 'incidence');
+  });
+
+  testWidgets('result, spreading', (tester) async {
+    phone(tester, height: 2800);
+    await pumpApp(tester, copy: resultCopy());
+    await go(tester, Routes.diagnose, extra: photo);
+    await tapAll(tester, [
+      'incidence-yes',
+      'incidence-yes',
+      'incidence-yes',
+      'incidence-no',
+    ]);
+    await snap(tester, 'result_widespread');
+  });
+
+  testWidgets('result, provisional', (tester) async {
+    phone(tester, height: 2600);
+    await pumpApp(
+      tester,
+      copy: resultCopy(),
+      models: testModels(lookAlikeScores),
+    );
+    await go(tester, Routes.diagnose, extra: photo);
+    await tapAll(tester, ['ask-enough', 'incidence-skip']);
+    await snap(tester, 'result_provisional');
+  });
+
+  testWidgets('not a rice leaf, the second time', (tester) async {
+    phone(tester);
+    final store = InMemoryCaseEventStore();
+    await pumpApp(
+      tester,
+      store: store,
+      copy: resultCopy(),
+      models: testModels(notRiceScores),
+    );
+    await go(tester, Routes.diagnose, extra: photo);
+    await go(
+      tester,
+      Routes.diagnose,
+      extra: CapturedPhoto(
+        path: '/files/evidence/2.jpg',
+        problems: const [],
+        request: CaptureRequest(caseId: store.all.first.caseId),
+      ),
+    );
+    await snap(tester, 'result_not_rice_second');
+  });
+
+  for (final (name, route) in [
+    ('other_crop', Routes.otherCrop),
+    ('dispute', Routes.dispute),
+    ('start', Routes.start),
+  ]) {
+    testWidgets(name, (tester) async {
+      phone(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, route);
+      await snap(tester, name);
+    });
+  }
+
+  for (final (name, taps) in [
+    ('describe_part', <String>[]),
+    ('describe_symptom', ['part-leaf']),
+    ('describe_question', ['part-leaf', 'symptom-margin_streaks']),
+  ]) {
+    testWidgets(name, (tester) async {
+      phone(tester, height: 1700);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.describe);
+      await tapAll(tester, taps);
+      await snap(tester, name);
+    });
+  }
+
+  testWidgets('result, described', (tester) async {
+    phone(tester, height: 2800);
+    await pumpApp(tester, copy: resultCopy());
+    await go(tester, Routes.describe);
+    await tapAll(tester, [
+      'part-leaf',
+      'symptom-margin_streaks',
+      'answer-yes',
+      'answer-yes',
+      'answer-yes',
+    ]);
+    await snap(tester, 'result_described');
+  });
+
+  for (final (name, taps) in [
+    ('follow_up', <String>[]),
+    ('follow_up_worse', ['outcome-worse']),
+  ]) {
+    testWidgets(name, (tester) async {
+      phone(tester);
+      final store = InMemoryCaseEventStore();
+      final ids = SequentialIds();
+      final caseId = await treatedCase(
+        store,
+        ids,
+        DateTime.utc(2026, 9, 28, 8),
+      );
+      await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+      await go(tester, Routes.followUp(caseId));
+      await tapAll(tester, taps);
+      await snap(tester, name);
+    });
+  }
+
+  testWidgets('home with a follow-up due', (tester) async {
+    phone(tester);
+    final store = InMemoryCaseEventStore();
+    final ids = SequentialIds();
+    await treatedCase(store, ids, DateTime.utc(2026, 9, 28, 8));
+    await pumpApp(
+      tester,
+      store: store,
+      ids: ids,
+      clock: MutableClock()..time = DateTime.utc(2026, 10, 1, 3),
+    );
+    await snap(tester, 'home_follow_up');
   });
 }
