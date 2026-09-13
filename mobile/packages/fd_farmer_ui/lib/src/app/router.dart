@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/capture/presentation/captured_photo.dart';
 import '../../features/capture/presentation/capture_screen.dart';
 import '../../features/capture/presentation/quality_screen.dart';
-import '../../features/coming_soon/presentation/coming_soon_screen.dart';
 import '../../features/diagnose/presentation/diagnose_screen.dart';
 import '../../features/disease/presentation/disease_screen.dart';
 import '../../features/disease/presentation/which_disease_screen.dart';
@@ -19,20 +18,18 @@ import '../../features/gallery/presentation/gallery_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/incidence/presentation/incidence_screen.dart';
-import '../../features/me/presentation/me_screen.dart';
+import '../../features/khata/presentation/khata_screen.dart';
 import '../../features/result/presentation/other_answers.dart';
 import '../../features/result/presentation/result_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/start/presentation/start_screen.dart';
 import 'providers.dart';
-import 'ui_keys.dart';
 
 abstract final class Routes {
   static const home = '/home';
   static const gallery = '/gallery';
-  static const meKhata = '/me/khata';
   static const help = '/help';
-  static const me = '/me';
+  static const khata = '/khata';
   static const capture = '/capture';
   static const quality = '/capture/quality';
   static const diagnose = '/diagnose';
@@ -89,15 +86,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.me,
-                builder: (_, _) => const MeScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'khata',
-                    builder: (_, _) =>
-                        const ComingSoonScreen(titleKey: UiKeys.khataIntro),
-                  ),
-                ],
+                path: Routes.khata,
+                builder: (_, _) => const KhataScreen(),
               ),
             ],
           ),

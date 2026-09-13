@@ -54,7 +54,7 @@ void main() {
   for (final (name, tab) in [
     ('gallery_empty', 'tab-gallery'),
     ('help', 'tab-help'),
-    ('me', 'tab-me'),
+    ('khata_empty', 'tab-khata'),
   ]) {
     testWidgets(name, (tester) async {
       phone(tester);
@@ -169,16 +169,6 @@ void main() {
       extra: const ['tungro', 'bacterial_leaf_blight', 'brown_spot'],
     );
     await snap(tester, 'which');
-  });
-
-  testWidgets('my khata', (tester) async {
-    phone(tester);
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('tab-me')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('me-khata')));
-    await tester.pumpAndSettle();
-    await snap(tester, 'me_khata');
   });
 
   Future<void> tapAll(WidgetTester tester, List<String> keys) async {

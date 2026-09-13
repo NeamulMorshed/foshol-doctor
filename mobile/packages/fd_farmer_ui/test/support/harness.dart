@@ -563,7 +563,7 @@ Future<void> pumpApp(
   AgronomyRules? rules,
   ModelRegistry? models,
   bool showTestModel = false,
-  FakeDeviceEnrolment? enrolment,
+  DeviceEnrolment? enrolment,
   FakeSyncTrigger? syncTrigger,
   String enrolmentCode = '',
   FakeTelemetry? telemetry,

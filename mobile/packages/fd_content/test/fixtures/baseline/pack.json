@@ -727,14 +727,6 @@
     },
     "text": "অনুমতি দিন"
    },
-   "ui.common.coming_soon": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই অংশটি শিগগিরই আসছে"
-   },
    "ui.common.go_home": {
     "audio": {
      "file": null,

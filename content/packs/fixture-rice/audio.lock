@@ -28,7 +28,6 @@ bn:
   ui.nav.khata: *tts
   ui.common.repeat: *tts
   ui.common.sound_unavailable: *tts
-  ui.common.coming_soon: *tts
   ui.common.allow: *tts
   ui.common.not_now: *tts
   ui.common.go_home: *tts

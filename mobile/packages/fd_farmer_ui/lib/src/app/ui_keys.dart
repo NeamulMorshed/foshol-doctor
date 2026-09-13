@@ -10,7 +10,6 @@ abstract final class UiKeys {
   static const navKhata = 'ui.nav.khata';
   static const repeat = 'ui.common.repeat';
   static const soundUnavailable = 'ui.common.sound_unavailable';
-  static const comingSoon = 'ui.common.coming_soon';
   static const allow = 'ui.common.allow';
   static const notNow = 'ui.common.not_now';
   static const goHome = 'ui.common.go_home';
@@ -190,7 +189,6 @@ abstract final class UiKeys {
     navKhata,
     repeat,
     soundUnavailable,
-    comingSoon,
     allow,
     notNow,
     goHome,

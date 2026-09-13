@@ -37,7 +37,7 @@ void main() {
     (tester) => expectFloorsAfter(tester, () => pumpApp(tester)),
   );
 
-  for (final tab in ['tab-gallery', 'tab-help', 'tab-me']) {
+  for (final tab in ['tab-gallery', 'tab-help', 'tab-khata']) {
     testWidgets(
       tab,
       (tester) => expectFloorsAfter(tester, () async {
@@ -268,17 +268,6 @@ void main() {
         await tester.tap(find.byKey(Key(key)));
         await tester.pumpAndSettle();
       }
-    }),
-  );
-
-  testWidgets(
-    'my khata',
-    (tester) => expectFloorsAfter(tester, () async {
-      await pumpApp(tester);
-      await tester.tap(find.byKey(const Key('tab-me')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('me-khata')));
-      await tester.pumpAndSettle();
     }),
   );
 

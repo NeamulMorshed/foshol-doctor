@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
-// Home · Gallery · Diagnose · Help · Me (amendment-04; PRD §21 had Khata). Diagnose is a
+// Home · Gallery · Diagnose · Help · Khata (amendment-04 G1 reversed 2026-09-13: khata is
+// every diagnosis, automatically; Me is gone, enrolment lives under Help). Diagnose is a
 // raised centre that asks how to show the plant (row 7); it isn't a tab. The prototype's
 // bar (`.bottomnav`), with 56dp targets (reconciliation C10).
 class AppShell extends StatelessWidget {
@@ -40,7 +41,13 @@ class AppShell extends StatelessWidget {
                 ),
                 const Expanded(child: _DiagnoseButton()),
                 _Tab('tab-help', Icons.support_agent, UiKeys.navHelp, shell, 2),
-                _Tab('tab-me', Icons.person_outline, UiKeys.navKhata, shell, 3),
+                _Tab(
+                  'tab-khata',
+                  Icons.menu_book_outlined,
+                  UiKeys.navKhata,
+                  shell,
+                  3,
+                ),
               ],
             ),
           ),

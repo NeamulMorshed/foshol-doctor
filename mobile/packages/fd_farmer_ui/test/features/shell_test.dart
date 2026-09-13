@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('the bar has Home, Gallery, Diagnose, Help and Me', (
+  testWidgets('the bar has Home, Gallery, Diagnose, Help and Khata', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -15,7 +15,7 @@ void main() {
       'tab-gallery',
       'tab-diagnose',
       'tab-help',
-      'tab-me',
+      'tab-khata',
     ]) {
       expect(find.byKey(Key(tab)), findsOneWidget, reason: tab);
     }
