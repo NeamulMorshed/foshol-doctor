@@ -29,3 +29,4 @@
   - `ModelRegistry.forVersion` returns a model together with its pack's calibration, and each case uses the model version it opened with (Task 10).
   - `DiagnoseEvidence` decides on one photo until the Phase 2 evidence loop stores raw scores per photo.
   - `fd_inference_litert` implements `DiagnosisModel` (amendment-05).
+  - **Phase 2b:** each model-eligible photo's raw scores are stored on its `evidence_added` (`model_scores`), and `DecisionPolicy.decideCase` combines every one in the case, so no decision scores a photo twice. A photo that is itself "not a rice leaf" never joins the combination: when the newest photo is one, the case is out of scope on that photo alone (phase-2b decision P2b-19). The describe path's rule scorer records `model_version: describe-rules@<content_version>`, caps the band at `fairly_sure`, and counts its answers as `evidence_count` (at least 1, as the contract requires).

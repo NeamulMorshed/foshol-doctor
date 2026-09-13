@@ -5,7 +5,7 @@ plan: plan.md
 plan_revision: 3   # rev 3 = rev 2 + amendment-01 rev 2 (clean architecture), 2026-09-10
 plan_approved: true
 approved_on: 2026-09-10
-current_phase: phase-2a-gallery   # Phase 1 code done (1a, 1b, 1c merged); the formal Phase 1 exit (the phone checklist on A6) is still pending. phase-2a plan approved 2026-09-12
+current_phase: phase-2b-honesty-and-outcome   # Phase 2a merged 2026-09-13 (#22, #23); the formal Phase 1 exit (A6) is still pending
 phase_plans:
   phase-0:
     file: phase-0-plan.md
@@ -84,6 +84,11 @@ phase_plans:
       - "Release builds (the staging flavor) carry the CC BY placeholder photos with no on-screen credits: keep internal-track testers inside the team, or replace the photos first"
       - "Hardening (only signing-key holders could exploit it): BuiltPack should check that a photo file matches ^images/[0-9a-f]{64}\\.jpg$, and the phone and backend manifest parsers should check that a path's hash equals its sha256"
       - "Follow-ups: the unknown-disease fallback speaks ui.gallery.empty (it needs its own copy key); the Gallery order follows pack.json's problem map (sorted by id), not problem_ids (P2a-9's wording); the e2e test doesn't check that an update's photos exist on disk"
+  phase-2b:
+    file: phase-2b-plan.md
+    source: amendment-04 §7 (2b); plan §12 Phase 2, the Diagnosis and Outcome loop bullets
+    status: in-review   # tasks 1-11 implemented and reviewed; Task 12 steps 1, 5, 6 done (this record). Still pending: CI's proposed golden baselines (Task 12 steps 2-4, after the owner's push approval), the owner's phone checkpoints (T7 Step 10, T9 Step 8, T11's S23 part), and the phase PR's merge. Next once those close: phase-2c-plan.md
+    s6_notification: "With Task 11's adapter (permission-checked, `Importance.high`, the white silhouette `ic_stat_follow_up` status icon, and real `Asia/Dhaka` via `tz.getLocation`), a scheduled follow-up notification does show on Android — confirmed on both API 30 (`fd_lowend_2gb`) and API 35 (`Medium_Tablet`, after granting `POST_NOTIFICATIONS`), including while the app was backgrounded, with the correct `follow_ups` channel at `IMPORTANCE_HIGH`, and a tap on it resumes the app's `MainActivity`. The earlier spike's \"fired and nothing showed\" does not reproduce with this adapter. Two things remain genuinely unverified here (not failures, just untested by this harness): the app-not-running / force-stopped / rebooted persistence path (this session's tooling, `flutter test`, uninstalls the app and cancels its alarms the moment its process exits, so it can never model \"installed but not running\"), and the full F8 Home-routing UI on tap (this test drives the notification adapter directly, not the production widget tree). A true `--release` (R8) run of the actual scheduled-notification check could not be automated either, though a plain `flutter build apk --release` plus manual launch showed no crash. All of that is exactly what the owner's S23 phone run is for."
   model-stage1:
     file: model-stage1-plan.md
     source: amendment-05 (the ML team's Stage 1 rice model, behind the DiagnosisModel port; the owner's approval of 2026-09-12)
