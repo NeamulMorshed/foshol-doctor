@@ -654,6 +654,18 @@ Future<void> settleToResult(WidgetTester tester) async {
       _ => null,
     };
     if (key == null) return;
+    // A screen may leave the button below the fold (incidence leads with the answer):
+    // scroll to it first, as a farmer would.
+    await tester.scrollUntilVisible(
+      find.byKey(Key(key)),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(find.byKey(Key(key)));
     await tester.pumpAndSettle();
   }

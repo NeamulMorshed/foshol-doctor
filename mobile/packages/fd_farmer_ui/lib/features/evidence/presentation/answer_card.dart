@@ -11,15 +11,24 @@ import 'certainty_bar.dart';
 
 // The answer so far: the problem's name, its certainty as a picture and a word, and the
 // rising-certainty bar (rows 13, 15). The provisional screen leads it with "at first
-// look" and asks beneath it; incidence shows it above the first plant, so a "very sure"
-// first photo still hears its answer before any question (PRD §10.4).
+// look" and asks beneath it; incidence shows the name and band above the first plant,
+// so a "very sure" first photo still hears its answer before any question (PRD §10.4).
 class AnswerCard extends ConsumerWidget {
-  const AnswerCard({super.key, required this.result, this.leadKey});
+  const AnswerCard({
+    super.key,
+    required this.result,
+    this.leadKey,
+    this.withCertaintyBar = true,
+  });
 
   final InferenceResult result;
 
   // A line said before the name ("at first look"); none on incidence.
   final String? leadKey;
+
+  // The bar belongs to the evidence loop (row 15). Incidence leaves it out, to keep its
+  // question and buttons on a small phone's screen.
+  final bool withCertaintyBar;
 
   // What the card says, in order. A screen speaks these before its own lines.
   static List<String> linesFor(
@@ -56,8 +65,13 @@ class AnswerCard extends ConsumerWidget {
             filled: bandDots(result.band),
             labelKey: bandKey(result.band),
           ),
-          const SizedBox(height: FasolSize.gap),
-          CertaintyBar(value: result.top.score, labelKey: UiKeys.askCertainty),
+          if (withCertaintyBar) ...[
+            const SizedBox(height: FasolSize.gap),
+            CertaintyBar(
+              value: result.top.score,
+              labelKey: UiKeys.askCertainty,
+            ),
+          ],
         ],
       ),
     );
