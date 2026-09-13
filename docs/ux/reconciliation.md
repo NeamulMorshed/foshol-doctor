@@ -34,7 +34,7 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | 14 | `captureAsk` | Evidence loop | 6 | 2 | ● 2b | no | no | An example image with every ask; at most 3 asks; stop at any time |
 | 15 | `evidenceLoop` | Evidence loop | 6 | 2 | ● 2b | no | no | A rising-certainty row, as in the prototype. TalkBack reads a word, never a number |
 | 16 | `incidence` | Incidence sampling | 7 | 2 | ● 2b | no | no | Skippable; skipping sets the urgency to "monitor". One tap per plant, 3 or 4 plants, no photos (P2b-6) |
-| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ · restyled in 1c | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3 "এটা ঠিক না" records a dispute (2b). |
+| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ · restyled in 1c | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3. "এটা ঠিক না" records a dispute (2b). |
 | 18 | `resultUnsure` | Unsure screen | 9 | 2 | ● 2b | no | no | Replaces the result. No ranked list below the floor. The call centre stands in for the ladder until 2c |
 | 19 | `resultOOS` | Out of scope | 10 | 2 | ● 2b | no | no | A second out-of-scope result in the same case routes to a person. Until 2c: it leads with the call centre |
 | 20 | `escalate` | Ask a person | 14, 15 | 2 | ◐ call-centre dial · restyled in 1c | send case / visit: **yes** (queued). Calls: no (phone network) | optional at send | Add "এই নম্বরটি ভুল". A closed office never looks open (C14) |
