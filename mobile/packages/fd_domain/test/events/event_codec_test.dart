@@ -82,12 +82,12 @@ void main() {
 
   test('a type without a frozen payload schema decodes untyped', () {
     final payload = codec.decode(
-      withPayload(CaseEventType.contextAnswered, {'step': 1}),
+      withPayload(CaseEventType.escalationRaised, {'step': 1}),
     );
     expect(
       payload,
       isA<UntypedPayload>()
-          .having((p) => p.type, 'type', CaseEventType.contextAnswered)
+          .having((p) => p.type, 'type', CaseEventType.escalationRaised)
           .having((p) => p.fields, 'fields', {'step': 1}),
     );
   });
@@ -200,6 +200,90 @@ void main() {
       'action_taken.json': const ActionTaken(
         treatmentId: 'blb_standard',
         stepKey: 'treatment.blb.step.drain',
+      ),
+    };
+    for (final MapEntry(key: name, value: payload) in expected.entries) {
+      final event = fixtureEvent(name);
+      final decoded = codec.decode(event);
+      expect(decoded, payload, reason: name);
+      expect(
+        canonicalSha256(decoded.toJson()),
+        event.payloadSha256,
+        reason: name,
+      );
+    }
+  });
+
+  test('Phase 2b fixtures decode to typed payloads and keep their hashes', () {
+    const scores = {
+      'bacterial_leaf_blight': 0.6,
+      'brown_spot': 0.3,
+      'tungro': 0.05,
+      'healthy': 0.03,
+      'not_rice_leaf': 0.02,
+    };
+    final expected = <String, CasePayload>{
+      'evidence_added.json': const EvidenceAdded(
+        evidenceType: EvidenceType.leafCloseup,
+      ),
+      'evidence_added_scored.json': EvidenceAdded(
+        evidenceType: EvidenceType.lesionMargin,
+        modelScores: ModelScores(
+          modelVersion: 'placeholder-0.1.0',
+          scores: scores,
+        ),
+        qualityWeight: 0.5,
+      ),
+      'inference_recorded.json': InferenceRecorded(
+        InferenceResult(
+          modelVersion: 'placeholder-0.1.0',
+          contentVersion: 'fixture-rice@0.1.0',
+          candidates: [
+            for (final e in scores.entries) Candidate(e.key, e.value),
+          ],
+          band: ConfidenceBand.unsure,
+          abstainReason: null,
+          observedSigns: const [],
+          evidenceCount: 1,
+        ),
+      ),
+      'evidence_requested.json': const EvidenceRequested(
+        evidenceType: EvidenceType.lesionMargin,
+      ),
+      'evidence_skipped.json': const EvidenceSkipped(
+        evidenceType: EvidenceType.lesionMargin,
+      ),
+      'incidence_recorded.json': IncidenceRecorded(
+        Incidence(checked: 4, affected: 3),
+      ),
+      'incidence_recorded_skipped.json': const IncidenceRecorded(
+        Incidence.skipped(),
+      ),
+      'context_answered.json': const ContextAnswered.symptom(
+        'leaf_margin_streaks',
+      ),
+      'context_answered_question.json': const ContextAnswered.question(
+        'spread_fast',
+        answer: true,
+      ),
+      'dispute_raised.json': const DisputeRaised(
+        problemId: 'bacterial_leaf_blight',
+        band: ConfidenceBand.fairlySure,
+      ),
+      'follow_up_scheduled.json': FollowUpScheduled(
+        treatmentId: 'blb_standard',
+        dueOn: DateTime.utc(2026, 10, 8),
+      ),
+      'outcome_recorded.json': const OutcomeRecorded(
+        outcome: Outcome.worse,
+        treatmentId: 'blb_standard',
+      ),
+      'case_closed.json': const CaseClosed(),
+      'case_opened_follow_up.json': const CaseOpened(
+        cropId: 'rice',
+        unionId: 'fixture-union-1',
+        fieldId: FieldId('01920000-0000-7000-8000-0000000000e1'),
+        followsCaseId: CaseId('01920000-0000-7000-8000-0000000000c2'),
       ),
     };
     for (final MapEntry(key: name, value: payload) in expected.entries) {

@@ -223,6 +223,10 @@ void main() {
       await tester.tap(find.byKey(const Key('shutter')));
       await tester.pumpAndSettle();
 
+      // How widespread: skipped (Phase 2b).
+      await tester.tap(find.byKey(const Key('incidence-skip')));
+      await tester.pumpAndSettle();
+
       // The result, spoken, with its plan. Then one step done.
       expect(
         voice.said,
@@ -244,12 +248,14 @@ void main() {
           CaseEventType.caseOpened,
           CaseEventType.evidenceAdded,
           CaseEventType.inferenceRecorded,
+          CaseEventType.incidenceRecorded,
           CaseEventType.diagnosisPresented,
           CaseEventType.treatmentIssued,
+          CaseEventType.followUpScheduled,
           CaseEventType.actionTaken,
         ],
       );
-      expect(await store.waiting(), 7);
+      expect(await store.waiting(), 9);
       expect(trigger.calls, greaterThanOrEqualTo(1));
 
       // The network returns: one pass drains it.
@@ -259,7 +265,7 @@ void main() {
         upload: UploadPendingMedia(queue: store, gateway: server),
         pull: ApplyPulledEvents(gateway: server, store: store),
       )();
-      expect((report.complete, report.pushed, report.uploaded), (true, 6, 1));
+      expect((report.complete, report.pushed, report.uploaded), (true, 8, 1));
       expect(await store.waiting(), 0);
     },
   );

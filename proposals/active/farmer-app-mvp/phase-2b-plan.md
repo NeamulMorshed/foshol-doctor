@@ -198,7 +198,7 @@ T1 ─► T2 ─┬─► T3 ─┬───────────────
 | T1 | 10 payload schemas, `follows_case_id`, the pack's asks and describe-rules schemas, 13 fixtures | — | — |
 | T2 | typed payloads, `CaseState` for 2b, the new decider commands; a treatment schedules its follow-up | — | — |
 | T3 | `EvidencePolicy`, `DescribeScorer`, `FollowUpPolicy`, `decideCase`, `CaseRules` for 2b | 11, 14, 16, 24 | — |
-| T4 | the fixture pack's asks, example photos, describe rules and 79 new strings; validate, build, parse | 11, 14 | — |
+| T4 | the fixture pack's asks, example photos, describe rules and 73 new strings; validate, build, parse | 11, 14 | — |
 | T5 | `eventsOfTypes`: the port, the fake, drift, the shared contract | 24 | — |
 | T6 | the use cases; `DiagnoseEvidence` combines every eligible photo | 11, 13–16, 24, 25 | — |
 | T7 | the provisional answer, the ask with its example, the certainty bar, incidence | 13, 14, 15, 16 | yes |
@@ -3418,16 +3418,16 @@ symptoms:
 questions:
   - id: spread_fast
     key: describe.q.spread_fast
-    yes: {bacterial_leaf_blight: 1.5, tungro: 1.3}
-    no: {brown_spot: 1.3, healthy: 1.2}
+    "yes": {bacterial_leaf_blight: 1.5, tungro: 1.3}
+    "no": {brown_spot: 1.3, healthy: 1.2}
   - id: neighbours_affected
     key: describe.q.neighbours_affected
-    yes: {bacterial_leaf_blight: 1.3, tungro: 1.5, brown_spot: 1.2}
-    no: {healthy: 1.5}
+    "yes": {bacterial_leaf_blight: 1.3, tungro: 1.5, brown_spot: 1.2}
+    "no": {healthy: 1.5}
   - id: rain_or_flood
     key: describe.q.rain_or_flood
-    yes: {bacterial_leaf_blight: 1.6}
-    no: {brown_spot: 1.2}
+    "yes": {bacterial_leaf_blight: 1.6}
+    "no": {brown_spot: 1.2}
 ```
 
 - [ ] **Step 3: Run the content tests to verify they fail**
@@ -3696,7 +3696,7 @@ print(f"added {len(COPY)} keys")
 EOF
 ```
 
-Expected: `added 79 keys`. `audio.lock` ends with the `bn:` mapping, so the appended lines join it.
+Expected: `added 73 keys`. `audio.lock` ends with the `bn:` mapping, so the appended lines join it.
 
 - [ ] **Step 6: Run the content tests to verify they pass**
 

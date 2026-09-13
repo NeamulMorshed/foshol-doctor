@@ -46,11 +46,9 @@ final class DiagnosisNeedsModelPack extends DiagnoseOutcome {
   final String modelVersion;
 }
 
-// Scores one photo with the case's pinned model, decides with DecisionPolicy, and
-// appends evidence_added + inference_recorded (amendment-01 rev 2 §3.3).
-//
-// It decides on this photo alone. Combining it with the case's earlier photos needs
-// their raw scores stored, which arrives with the Phase 2 evidence loop.
+// Scores one photo with the case's pinned model, stores its raw scores, decides on every
+// photo in the case with DecisionPolicy, and appends evidence_added + inference_recorded
+// (amendment-01 rev 2 §3.3; phase-2b P2b-2).
 final class DiagnoseEvidence {
   const DiagnoseEvidence({
     required this.store,
@@ -91,16 +89,14 @@ final class DiagnoseEvidence {
     final installed = await models.forVersion(pinned.modelVersion);
     if (installed == null) return DiagnosisNeedsModelPack(pinned.modelVersion);
 
-    final List<CasePayload> added;
-    switch (CaseDecider.decide(
-      AddEvidence(evidenceType: evidenceType),
-      pinned.state,
-      caseRules,
-    )) {
-      case CaseRejected(:final reason):
-        return DiagnoseRejected(reason);
-      case CaseAccepted(:final events):
-        added = events;
+    // The decider says whether this case takes evidence before anything is scored.
+    if (CaseDecider.decide(
+          AddEvidence(evidenceType: evidenceType),
+          pinned.state,
+          caseRules,
+        )
+        case CaseRejected(:final reason)) {
+      return DiagnoseRejected(reason);
     }
 
     EventDraft draft(CasePayload payload) => pinned.draft(
@@ -115,7 +111,7 @@ final class DiagnoseEvidence {
 
     if (!caseRules.modelEligible.contains(evidenceType)) {
       return EvidenceRecorded(
-        await store.append([for (final p in added) draft(p)]),
+        await store.append([draft(EvidenceAdded(evidenceType: evidenceType))]),
       );
     }
 
@@ -126,22 +122,40 @@ final class DiagnoseEvidence {
         evidenceType: evidenceType,
       ),
     );
+    // Checked above before scoring; should the decider still refuse, say why it did.
+    final List<CasePayload> accepted;
+    switch (CaseDecider.decide(
+      AddEvidence(
+        evidenceType: evidenceType,
+        modelScores: scores,
+        qualityWeight: qualityWeight,
+      ),
+      pinned.state,
+      caseRules,
+    )) {
+      case CaseAccepted(:final events):
+        accepted = events;
+      case CaseRejected(:final reason):
+        return DiagnoseRejected(reason);
+    }
+    // Every earlier photo counts from its stored scores, never by scoring it again (F3);
+    // a photo that isn't a rice leaf stays out of the combination (P2b-19).
     final result =
         DecisionPolicy(
           calibration: installed.calibration,
           modelEligible: caseRules.modelEligible,
           contentVersion: pinned.contentVersion,
-        ).decide([
+        ).decideCase([
+          ...pinned.state.scored,
           ScoredEvidence(
             evidenceType: evidenceType,
             scores: scores,
             qualityWeight: qualityWeight,
           ),
         ]);
-    // The payload is the frozen inference contract (contracts/inference/v1).
     final events = await store.append([
-      for (final p in added) draft(p),
-      draft(UntypedPayload(CaseEventType.inferenceRecorded, result.toJson())),
+      for (final p in accepted) draft(p),
+      draft(InferenceRecorded(result)),
     ]);
     return Diagnosed(events, result);
   }

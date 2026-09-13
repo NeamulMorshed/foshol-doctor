@@ -91,7 +91,11 @@ void main() {
     // packV2 allows three asks; the pack the case opened with allows one.
     rules.activeVersion = packV2;
 
-    final outcome = await run(requestMargin);
+    // A different evidence type: the still-outstanding lesionMargin ask would
+    // otherwise be deduped by the evidence loop (F1) before the cap is even checked.
+    final outcome = await run(
+      const RequestEvidence(evidenceType: EvidenceType.wholePlant),
+    );
 
     expect(
       outcome,

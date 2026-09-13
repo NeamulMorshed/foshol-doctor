@@ -34,6 +34,15 @@ void main() {
     );
   });
 
+  // Distinct evidence types: the evidence loop's F1 rule dedupes a repeated ask for
+  // the same still-outstanding photo, so each seeded ask names a different one.
+  const askTypes = [
+    EvidenceType.lesionMargin,
+    EvidenceType.wholePlant,
+    EvidenceType.leafUnderside,
+    EvidenceType.stemBase,
+  ];
+
   // Opens a case and asks for extra evidence, leaving 1 + asks events pending.
   Future<List<CaseEvent>> seed({int asks = 0}) async {
     await handle(
@@ -45,7 +54,7 @@ void main() {
       await handle(
         caseId: caseId,
         profileId: profileId,
-        command: const RequestEvidence(evidenceType: EvidenceType.lesionMargin),
+        command: RequestEvidence(evidenceType: askTypes[i]),
       );
     }
     return store.all;

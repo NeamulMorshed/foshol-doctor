@@ -33,15 +33,26 @@ class SpokenText extends StatelessWidget {
       TextAlign.end || TextAlign.right => AlignmentDirectional.centerEnd,
       _ => AlignmentDirectional.centerStart,
     };
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => scope.play([textKey]),
-      // Meets the 48dp Android tap-target floor on its own (reconciliation C10): the
-      // minimum height is given to this outer box, with the text aligned inside it at
-      // its own natural size, so the text itself doesn't grow to match.
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: FasolSize.tap),
-        child: Align(alignment: alignment, child: text),
+    void say() => scope.play([textKey]);
+    // One button for TalkBack, named by the line it says (matches StatusPill's shape,
+    // so the two agree: a control that does something is announced as one).
+    return Semantics(
+      container: true,
+      button: true,
+      label: line.text,
+      onTap: say,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: say,
+        // Meets the 48dp Android tap-target floor on its own (reconciliation C10): the
+        // minimum height is given to this outer box, with the text aligned inside it at
+        // its own natural size, so the text itself doesn't grow to match.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: FasolSize.tap),
+          child: Align(alignment: alignment, child: text),
+        ),
       ),
     );
   }

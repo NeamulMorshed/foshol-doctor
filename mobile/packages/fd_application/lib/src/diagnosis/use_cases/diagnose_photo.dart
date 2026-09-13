@@ -1,5 +1,6 @@
 import 'package:fd_domain/fd_domain.dart';
 
+import '../../cases/use_cases/field_for.dart';
 import '../../cases/use_cases/handle_case_command.dart';
 import '../../profiles/ports/profile_store.dart';
 import '../../shared/ports/id_generator.dart';
@@ -62,13 +63,14 @@ final class DiagnosePhoto {
     List<QualityProblem> qualityProblems = const [],
     EvidenceType evidenceType = EvidenceType.leafCloseup,
     CaseId? caseId,
+    CaseId? followsCaseId,
   }) async {
     final profile = await profiles.activeProfile();
     if (profile == null) return const PhotoFailed(PhotoFailure.noProfile);
 
     final id = caseId ?? ids.newCaseId();
     if (caseId == null) {
-      final field = await _field(profile);
+      final field = await fieldFor(profiles, ids, profile);
       final opened = await cases(
         caseId: id,
         profileId: profile.id,
@@ -76,6 +78,7 @@ final class DiagnosePhoto {
           cropId: profile.cropId,
           unionId: profile.unionId,
           fieldId: field.id,
+          followsCaseId: followsCaseId,
         ),
       );
       switch (opened) {
@@ -123,19 +126,5 @@ final class DiagnosePhoto {
         PhotoFailure.modelPackMissing,
       ),
     };
-  }
-
-  // The first diagnosis makes the profile's field, silently (flows §12).
-  Future<FieldRecord> _field(FarmerProfile profile) async {
-    final existing = await profiles.firstField(profile.id);
-    if (existing != null) return existing;
-    final field = FieldRecord(
-      id: ids.newFieldId(),
-      profileId: profile.id,
-      cropId: profile.cropId,
-      unionId: profile.unionId,
-    );
-    await profiles.saveField(field);
-    return field;
   }
 }

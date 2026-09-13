@@ -3,9 +3,11 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../src/app/ask_a_person.dart';
 import '../../../src/app/providers.dart';
+import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 import 'band.dart';
 import 'other_answers.dart';
@@ -25,6 +27,7 @@ class DiagnosisView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inference = result.diagnosis.result;
+    final described = DescribeScorer.isDescribed(inference);
     final copy = result.copy;
     final treatment = result.treatment;
     final others = [
@@ -46,7 +49,13 @@ class DiagnosisView extends ConsumerWidget {
         UiKeys.resultLikely,
         problem.nameKey,
         bandKey(inference.band),
+        if (described) UiKeys.describeLowerCeiling,
         if (result.diagnosis.lessCertain) UiKeys.resultLessCertain,
+        if (result.provisional) UiKeys.resultProvisional,
+        if (result.incidence case final incidence?) ...[
+          if (!incidence.skipped) UiKeys.incidenceSentence(incidence),
+          UiKeys.urgency(incidence.urgency),
+        ],
         if (treatment != null) ...[
           UiKeys.resultPlan,
           for (final step in treatment.steps) step.key,
@@ -55,6 +64,7 @@ class DiagnosisView extends ConsumerWidget {
           ?treatment.actWithinKey,
           ?costKey,
         ],
+        if (result.offerReminders) UiKeys.followUpWillRemind,
         UiKeys.resultSaved,
       ],
       body: ListView(
@@ -88,6 +98,14 @@ class DiagnosisView extends ConsumerWidget {
                   filled: bandDots(inference.band),
                   labelKey: bandKey(inference.band),
                 ),
+                if (described) ...[
+                  const SizedBox(height: 8),
+                  const SpokenText(
+                    UiKeys.describeLowerCeiling,
+                    textAlign: TextAlign.center,
+                    speakOnTap: true,
+                  ),
+                ],
                 if (result.diagnosis.lessCertain) ...[
                   const SizedBox(height: 8),
                   const SpokenText(
@@ -96,9 +114,26 @@ class DiagnosisView extends ConsumerWidget {
                     speakOnTap: true,
                   ),
                 ],
+                if (result.provisional) ...[
+                  const SizedBox(height: 8),
+                  const SpokenText(
+                    UiKeys.resultProvisional,
+                    textAlign: TextAlign.center,
+                    speakOnTap: true,
+                  ),
+                ],
               ],
             ),
           ),
+          if (described) ...[
+            const SizedBox(height: FasolSize.gap),
+            BigButton(
+              key: const Key('ask-person'),
+              textKey: UiKeys.resultAskPerson,
+              icon: Icons.call,
+              onPressed: () => askAPerson(ref),
+            ),
+          ],
           if (others.isNotEmpty) ...[
             const SizedBox(height: FasolSize.gap),
             FasolCard(
@@ -111,6 +146,33 @@ class DiagnosisView extends ConsumerWidget {
               child: _Lines([
                 for (final other in others)
                   SpokenText(other.nameKey, speakOnTap: true),
+              ]),
+            ),
+          ],
+          if (result.incidence case final incidence?) ...[
+            const SizedBox(height: FasolSize.gap),
+            FasolCard(
+              key: const Key('widespread'),
+              titleKey: UiKeys.resultWidespread,
+              speak: [
+                UiKeys.resultWidespread,
+                if (!incidence.skipped) UiKeys.incidenceSentence(incidence),
+                UiKeys.urgency(incidence.urgency),
+              ],
+              child: _Lines([
+                if (!incidence.skipped)
+                  SpokenText(
+                    UiKeys.incidenceSentence(incidence),
+                    speakOnTap: true,
+                  ),
+                StatusPill(
+                  textKey: UiKeys.urgency(incidence.urgency),
+                  icon: Icons.trending_up,
+                  tone: incidence.urgency == Urgency.spreading
+                      ? PillTone.warn
+                      : PillTone.gold,
+                  speakOnTap: true,
+                ),
               ]),
             ),
           ],
@@ -214,12 +276,57 @@ class DiagnosisView extends ConsumerWidget {
             ],
           ],
           const SizedBox(height: FasolSize.pad),
+          if (!described)
+            BigButton(
+              key: const Key('ask-person'),
+              textKey: UiKeys.resultAskPerson,
+              icon: Icons.call,
+              onPressed: () => askAPerson(ref),
+            ),
+          const SizedBox(height: FasolSize.gap),
           BigButton(
-            key: const Key('ask-person'),
-            textKey: UiKeys.resultAskPerson,
-            icon: Icons.call,
-            onPressed: () => askAPerson(ref),
+            key: const Key('not-right'),
+            textKey: UiKeys.resultNotRight,
+            icon: Icons.feedback_outlined,
+            primary: false,
+            onPressed: () async {
+              if (await ref.read(resultProvider.notifier).dispute() &&
+                  context.mounted) {
+                context.push(Routes.dispute);
+              }
+            },
           ),
+          if (result.remindCardOpen) ...[
+            const SizedBox(height: FasolSize.pad),
+            FasolCard(
+              key: const Key('remind-card'),
+              tone: CardTone.alt,
+              icon: Icons.notifications_active_outlined,
+              speak: const [UiKeys.followUpWillRemind],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: FasolSize.gap,
+                children: [
+                  const SpokenText(UiKeys.followUpWillRemind, speakOnTap: true),
+                  BigButton(
+                    key: const Key('remind-allow'),
+                    textKey: UiKeys.allow,
+                    icon: Icons.notifications_active,
+                    onPressed: () =>
+                        ref.read(resultProvider.notifier).allowReminders(),
+                  ),
+                  BigButton(
+                    key: const Key('remind-not-now'),
+                    textKey: UiKeys.notNow,
+                    icon: Icons.notifications_off_outlined,
+                    primary: false,
+                    onPressed: () => ref.read(resultProvider.notifier).notNow(),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: FasolSize.pad),
           const SavedLine(),
         ],

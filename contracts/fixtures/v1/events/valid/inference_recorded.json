@@ -1,0 +1,46 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000032",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 32,
+  "type": "inference_recorded",
+  "schema_version": 1,
+  "device_time": "2026-10-05T08:00:32.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "contract_version": "1.0.0",
+    "model_version": "placeholder-0.1.0",
+    "content_version": "fixture-rice@0.1.0",
+    "candidates": [
+      {
+        "problem_id": "bacterial_leaf_blight",
+        "score": 0.6
+      },
+      {
+        "problem_id": "brown_spot",
+        "score": 0.3
+      },
+      {
+        "problem_id": "tungro",
+        "score": 0.05
+      },
+      {
+        "problem_id": "healthy",
+        "score": 0.03
+      },
+      {
+        "problem_id": "not_rice_leaf",
+        "score": 0.02
+      }
+    ],
+    "band": "unsure",
+    "abstain": false,
+    "abstain_reason": null,
+    "observed_signs": [],
+    "evidence_count": 1
+  },
+  "payload_sha256": "86c0c70672c2cac61300751d99ea9d37afd127d1660105b582ce5dc50ceb266b"
+}

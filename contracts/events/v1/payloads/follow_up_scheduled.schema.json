@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:follow_up_scheduled",
+  "title": "follow_up_scheduled payload, v1",
+  "description": "When to ask how the treated crop is doing: the Asia/Dhaka date the treatment was presented, plus its follow_up_days (phase-2b decision P2b-11). Reminders are rebuilt from these events (plan §3.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["treatment_id", "due_on"],
+  "properties": {
+    "treatment_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "due_on": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+  }
+}

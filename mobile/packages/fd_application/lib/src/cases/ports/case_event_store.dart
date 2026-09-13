@@ -52,4 +52,8 @@ abstract interface class CaseEventStore {
   // Assigns device_seq and writes the events and their outbox rows in one
   // transaction. Returns the stored events in order.
   Future<List<CaseEvent>> append(List<EventDraft> drafts);
+
+  // Events of these types from every case, in projection order: the follow-up
+  // projection's input (plan §3.2; phase-2b decision P2b-16).
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types);
 }

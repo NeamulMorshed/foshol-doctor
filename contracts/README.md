@@ -19,3 +19,9 @@ Both the Dart and Python test suites run the fixtures in `fixtures/v1/`.
 - Phase 1b froze `case_opened` (with an optional `field_id`), `quality_check_failed`,
   `diagnosis_presented`, `treatment_issued` and `action_taken`. `treatment_issued` carries the
   resolved steps, so a later pack never rewrites advice already given (plan §3.2).
+- Phase 2b froze `evidence_added` (with optional raw `model_scores` and `quality_weight`),
+  `inference_recorded` (the inference contract by `$ref`), `evidence_requested`,
+  `evidence_skipped`, `incidence_recorded`, `context_answered`, `dispute_raised`,
+  `follow_up_scheduled`, `outcome_recorded` and `case_closed`, and added `case_opened.follows_case_id`.
+  Optional fields are left out of the JSON when unset, so older events keep their hashes.
+  The content pack gained `rules/evidence_policy.yaml` asks and `describe/rules.yaml`.

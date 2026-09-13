@@ -101,6 +101,8 @@ abstract final class FasolSize {
   static const buttonRadius = 14.0;
   static const pad = 16.0;
   static const gap = 12.0;
+  // The gap between a screen's heading/question card and its first action button.
+  static const actionGap = 24.0;
 }
 
 // The WCAG 2.x contrast ratio between two opaque colours.

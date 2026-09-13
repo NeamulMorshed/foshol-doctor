@@ -228,4 +228,75 @@ void main() {
       ],
     );
   });
+
+  test(
+    'rules carry the asks, the describe rules and the problem ids',
+    () async {
+      final rules = (await PackAgronomyRules(
+        shelf,
+      ).forVersion(baselineVersion))!;
+
+      final margin = rules.asks.single;
+      expect(margin.between, {'bacterial_leaf_blight', 'brown_spot'});
+      expect(margin.evidenceType, EvidenceType.lesionMargin);
+      expect(rules.defaultAsk!.evidenceType, EvidenceType.leafCloseup);
+      expect(
+        [for (final q in rules.describe!.questions) q.id],
+        ['spread_fast', 'neighbours_affected', 'rain_or_flood'],
+      );
+      expect(rules.describe!.symptom('stunted')!.part, 'whole_plant');
+      expect(
+        rules.problemIds,
+        containsAll(['bacterial_leaf_blight', 'healthy', 'not_rice_leaf']),
+      );
+    },
+  );
+
+  test("copy has each ask's example photo and the describe pictures", () async {
+    final copy = await copyOf(shelf);
+    final rules = (await PackAgronomyRules(shelf).forVersion(baselineVersion))!;
+
+    final example = copy.imageUri(rules.asks.single.exampleKey)!;
+    expect(File.fromUri(example).existsSync(), isTrue);
+    final describe = copy.describe!;
+    expect(
+      [for (final p in describe.parts) p.icon],
+      [DescribeIcon.leaf, DescribeIcon.wholePlant],
+    );
+    expect(
+      [for (final s in describe.symptomsFor('leaf')) s.id],
+      ['margin_streaks', 'brown_spots', 'yellow_orange'],
+    );
+    expect(
+      File.fromUri(
+        describe.symptomsFor('whole_plant').single.imageUri,
+      ).existsSync(),
+      isTrue,
+    );
+    expect(copy.line('ask.lesion_margin'), isNotNull);
+  });
+
+  test(
+    'a pack from before Phase 2b has no asks and no describe path',
+    () async {
+      final older = await variant(
+        (pack) => {
+          ...pack,
+          'evidence_policy': {
+            'model_eligible': ['leaf_closeup'],
+            'max_extra_asks': 3,
+          },
+        }..remove('describe'),
+      );
+      final olderShelf = await PackShelf.open([older], appVersion: '0.1.0');
+
+      final rules = (await PackAgronomyRules(
+        olderShelf,
+      ).forVersion(baselineVersion))!;
+      expect(rules.asks, isEmpty);
+      expect(rules.defaultAsk, isNull);
+      expect(rules.describe, isNull);
+      expect((await copyOf(olderShelf)).describe, isNull);
+    },
+  );
 }

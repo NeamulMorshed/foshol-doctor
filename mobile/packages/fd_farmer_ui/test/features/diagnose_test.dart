@@ -9,27 +9,42 @@ import '../support/harness.dart';
 const photo = CapturedPhoto(path: '/files/evidence/1.jpg', problems: []);
 
 void main() {
-  testWidgets('a kept photo is diagnosed, written down, and the result opens', (
-    tester,
-  ) async {
-    final store = InMemoryCaseEventStore();
-    await pumpApp(tester, store: store);
+  testWidgets(
+    'a kept photo is diagnosed and written down; incidence, then the result',
+    (tester) async {
+      final store = InMemoryCaseEventStore();
+      await pumpApp(tester, store: store);
 
-    await go(tester, Routes.diagnose, extra: photo);
+      await go(tester, Routes.diagnose, extra: photo);
 
-    expect(location(tester), Routes.result);
-    expect(
-      [for (final e in store.all) e.type],
-      [
-        CaseEventType.caseOpened,
-        CaseEventType.evidenceAdded,
-        CaseEventType.inferenceRecorded,
-        // The result screen presents the diagnosis on entry (Task 10).
-        CaseEventType.diagnosisPresented,
-        CaseEventType.treatmentIssued,
-      ],
-    );
-  });
+      expect(location(tester), Routes.incidence);
+      expect(
+        [for (final e in store.all) e.type],
+        [
+          CaseEventType.caseOpened,
+          CaseEventType.evidenceAdded,
+          CaseEventType.inferenceRecorded,
+        ],
+      );
+
+      await settleToResult(tester);
+
+      expect(location(tester), Routes.result);
+      expect(
+        [for (final e in store.all) e.type],
+        [
+          CaseEventType.caseOpened,
+          CaseEventType.evidenceAdded,
+          CaseEventType.inferenceRecorded,
+          CaseEventType.incidenceRecorded,
+          // The result screen presents the diagnosis on entry (Task 10).
+          CaseEventType.diagnosisPresented,
+          CaseEventType.treatmentIssued,
+          CaseEventType.followUpScheduled,
+        ],
+      );
+    },
+  );
 
   testWidgets('it says it is looking while the model runs', (tester) async {
     final voice = FakeVoice();

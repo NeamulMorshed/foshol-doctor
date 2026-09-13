@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:inference_recorded",
+  "title": "inference_recorded payload, v1",
+  "description": "The decision after a piece of evidence, or after the describe path's answers: the frozen inference contract, unchanged. Phase 2c's escalation module reads it (amendment-01 §3.6: the second out-of-scope result in a case routes to a human).",
+  "$ref": "urn:fasol-doctor:contracts:inference:v1:inference-result"
+}

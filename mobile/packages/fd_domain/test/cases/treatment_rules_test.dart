@@ -42,6 +42,8 @@ Matcher accepts(List<CasePayload> events) =>
 Matcher rejects(CaseRejection reason) =>
     isA<CaseRejected>().having((d) => d.reason, 'reason', reason);
 
+final presentedAt = DateTime.utc(2026, 9, 28, 8);
+
 void main() {
   group('CaseRules', () {
     test('finds the pack treatment for a problem', () {
@@ -71,12 +73,24 @@ void main() {
       expect(
         given(
           [opened],
-          const PresentDiagnosis(
+          PresentDiagnosis(
             problemId: 'bacterial_leaf_blight',
             band: ConfidenceBand.fairlySure,
+            presentedAt: presentedAt,
           ),
         ),
-        accepts([presentedBlb, TreatmentIssued(blb)]),
+        accepts([
+          presentedBlb,
+          TreatmentIssued(blb),
+          FollowUpScheduled(
+            treatmentId: 'blb_standard',
+            dueOn: DateTime.utc(
+              2026,
+              9,
+              28,
+            ).add(Duration(days: blb.followUpDays)),
+          ),
+        ]),
       );
     });
 
@@ -84,9 +98,10 @@ void main() {
       expect(
         given(
           [opened],
-          const PresentDiagnosis(
+          PresentDiagnosis(
             problemId: null,
             band: ConfidenceBand.dontKnow,
+            presentedAt: presentedAt,
           ),
         ),
         accepts([
@@ -102,9 +117,10 @@ void main() {
       expect(
         given(
           [opened],
-          const PresentDiagnosis(
+          PresentDiagnosis(
             problemId: 'brown_spot',
             band: ConfidenceBand.verySure,
+            presentedAt: presentedAt,
           ),
         ),
         accepts([
@@ -120,9 +136,10 @@ void main() {
       expect(
         given(
           [opened, presentedBlb, TreatmentIssued(blb)],
-          const PresentDiagnosis(
+          PresentDiagnosis(
             problemId: 'bacterial_leaf_blight',
             band: ConfidenceBand.verySure,
+            presentedAt: presentedAt,
           ),
         ),
         accepts([
@@ -138,12 +155,36 @@ void main() {
       expect(
         given(
           const [],
-          const PresentDiagnosis(
+          PresentDiagnosis(
             problemId: null,
             band: ConfidenceBand.dontKnow,
+            presentedAt: presentedAt,
           ),
         ),
         rejects(CaseRejection.notOpen),
+      );
+    });
+
+    test('the follow-up is due on the Dhaka date, whatever the phone says', () {
+      final lateEvening = DateTime.utc(
+        2026,
+        9,
+        28,
+        19,
+      ); // 01:00 on the 29th in Dhaka.
+      final decision =
+          given(
+                [opened],
+                PresentDiagnosis(
+                  problemId: 'bacterial_leaf_blight',
+                  band: ConfidenceBand.fairlySure,
+                  presentedAt: lateEvening,
+                ),
+              )
+              as CaseAccepted;
+      expect(
+        decision.events.whereType<FollowUpScheduled>().single.dueOn,
+        DateTime.utc(2026, 9, 29).add(Duration(days: blb.followUpDays)),
       );
     });
   });

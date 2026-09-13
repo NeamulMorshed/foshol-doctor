@@ -58,6 +58,19 @@ def build_pack(
                 if (photo := _photo(key, images_lock[key], pack_dir, image_dir, dest, problems))
             ]
         problem_defs[path.stem] = problem
+
+    policy = _load(pack_dir / "rules" / "evidence_policy.yaml")
+    default_asks = [policy["default_ask"]] if "default_ask" in policy else []
+    for ask in [*policy.get("asks", []), *default_asks]:
+        key = ask["example_key"]
+        if photo := _photo(key, images_lock[key], pack_dir, image_dir, dest, problems):
+            ask["example"] = photo
+    describe = _load(pack_dir / "describe" / "rules.yaml")
+    for symptom in describe["symptoms"]:
+        key = symptom["image_key"]
+        if photo := _photo(key, images_lock[key], pack_dir, image_dir, dest, problems):
+            symptom["image"] = photo
+
     if problems:
         shutil.rmtree(dest)
         raise BuildError(problems)
@@ -72,7 +85,8 @@ def build_pack(
         "min_app_version": pack["min_app_version"],
         "call_centre": pack.get("call_centre"),
         "problem_ids": pack["problem_ids"],
-        "evidence_policy": _load(pack_dir / "rules" / "evidence_policy.yaml"),
+        "evidence_policy": policy,
+        "describe": describe,
         "locations": _load(pack_dir / "locations.yaml")["districts"],
         "problems": problem_defs,
         "treatments": {t.stem: _load(t) for t in sorted((pack_dir / "treatments").glob("*.yaml"))},

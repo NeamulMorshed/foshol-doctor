@@ -79,6 +79,7 @@ void main() {
         CaseEventType.caseOpened,
         CaseEventType.diagnosisPresented,
         CaseEventType.treatmentIssued,
+        CaseEventType.followUpScheduled,
       ],
     );
   });
@@ -127,5 +128,82 @@ void main() {
 
     expect(again.doneSteps, {drain});
     expect(again.treatment, blb);
+  });
+
+  test(
+    'a treatment\'s first presentation schedules its follow-up, once',
+    () async {
+      final confident = answer(
+        'bacterial_leaf_blight',
+        ConfidenceBand.verySure,
+      );
+
+      final first = await present(
+        caseId: caseId,
+        profileId: profileId,
+        result: confident,
+      );
+      final again = await present(
+        caseId: caseId,
+        profileId: profileId,
+        result: confident,
+      );
+
+      // 08:00 UTC on 28 September is the 28th in Dhaka; the treatment waits 3 days.
+      expect(first.newFollowUp?.dueOn, DateTime.utc(2026, 10, 1));
+      expect(again.newFollowUp, isNull);
+    },
+  );
+
+  test(
+    'a loop stopped below "very sure" is provisional; incidence comes back',
+    () async {
+      await cases(
+        caseId: caseId,
+        profileId: profileId,
+        command: const RequestEvidence(evidenceType: EvidenceType.lesionMargin),
+      );
+      await cases(
+        caseId: caseId,
+        profileId: profileId,
+        command: const SkipEvidence(),
+      );
+      await cases(
+        caseId: caseId,
+        profileId: profileId,
+        command: RecordIncidence(Incidence(checked: 4, affected: 1)),
+      );
+
+      final shown = await present(
+        caseId: caseId,
+        profileId: profileId,
+        result: answer('bacterial_leaf_blight', ConfidenceBand.fairlySure),
+      );
+
+      expect(shown.provisional, isTrue);
+      expect(shown.incidence, Incidence(checked: 4, affected: 1));
+      expect(shown.disputed, isFalse);
+    },
+  );
+
+  test('a "very sure" answer is never provisional', () async {
+    await cases(
+      caseId: caseId,
+      profileId: profileId,
+      command: const RequestEvidence(evidenceType: EvidenceType.lesionMargin),
+    );
+    await cases(
+      caseId: caseId,
+      profileId: profileId,
+      command: const SkipEvidence(),
+    );
+
+    final shown = await present(
+      caseId: caseId,
+      profileId: profileId,
+      result: answer('bacterial_leaf_blight', ConfidenceBand.verySure),
+    );
+
+    expect(shown.provisional, isFalse);
   });
 }

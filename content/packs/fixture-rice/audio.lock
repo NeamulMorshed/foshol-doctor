@@ -25,10 +25,9 @@ bn:
   ui.nav.gallery: *tts
   ui.nav.diagnose: *tts
   ui.nav.help: *tts
-  ui.nav.me: *tts
+  ui.nav.khata: *tts
   ui.common.repeat: *tts
   ui.common.sound_unavailable: *tts
-  ui.common.coming_soon: *tts
   ui.common.allow: *tts
   ui.common.not_now: *tts
   ui.common.go_home: *tts
@@ -89,11 +88,11 @@ bn:
   ui.band.dont_know: *tts
   ui.help.intro: *tts
   ui.help.call_centre: *tts
-  ui.me.connect: *tts
-  ui.me.connected: *tts
-  ui.me.code: *tts
-  ui.me.connecting: *tts
-  ui.me.connect_failed: *tts
+  ui.help.connect: *tts
+  ui.help.connected: *tts
+  ui.help.code: *tts
+  ui.help.connecting: *tts
+  ui.help.connect_failed: *tts
   ui.gallery.intro: *tts
   ui.gallery.photo: *tts
   ui.gallery.previous: *tts
@@ -112,4 +111,83 @@ bn:
   ui.disease.first_steps: *tts
   ui.disease.medicine: *tts
   ui.disease.take_photo: *tts
-  ui.me.khata: *tts
+  ui.khata.intro: *tts
+  ui.khata.empty: *tts
+  ui.khata.open: *tts
+  ui.khata.closed: *tts
+  ui.khata.not_sure: *tts
+  ui.khata.not_rice: *tts
+  ui.khata.healthy: *tts
+  ask.lesion_margin: *tts
+  ask.leaf_closeup: *tts
+  describe.part.leaf: *tts
+  describe.part.whole_plant: *tts
+  describe.symptom.margin_streaks: *tts
+  describe.symptom.brown_spots: *tts
+  describe.symptom.yellow_orange: *tts
+  describe.symptom.stunted: *tts
+  describe.q.spread_fast: *tts
+  describe.q.neighbours_affected: *tts
+  describe.q.rain_or_flood: *tts
+  ui.provisional.first_look: *tts
+  ui.ask.one_more: *tts
+  ui.ask.example: *tts
+  ui.ask.take: *tts
+  ui.ask.enough: *tts
+  ui.ask.certainty: *tts
+  ui.incidence.intro: *tts
+  ui.incidence.plant_1: *tts
+  ui.incidence.plant_2: *tts
+  ui.incidence.plant_3: *tts
+  ui.incidence.plant_4: *tts
+  ui.incidence.yes: *tts
+  ui.incidence.no: *tts
+  ui.incidence.done: *tts
+  ui.incidence.skip: *tts
+  ui.incidence.0_of_3: *tts
+  ui.incidence.1_of_3: *tts
+  ui.incidence.2_of_3: *tts
+  ui.incidence.3_of_3: *tts
+  ui.incidence.0_of_4: *tts
+  ui.incidence.1_of_4: *tts
+  ui.incidence.2_of_4: *tts
+  ui.incidence.3_of_4: *tts
+  ui.incidence.4_of_4: *tts
+  ui.urgency.spreading: *tts
+  ui.urgency.some_plants: *tts
+  ui.urgency.not_spreading: *tts
+  ui.urgency.monitor: *tts
+  ui.result.widespread: *tts
+  ui.result.provisional: *tts
+  ui.unsure.what_to_ask: *tts
+  ui.unsure.one_more_photo: *tts
+  ui.oos.other_crop: *tts
+  ui.oos.only_rice: *tts
+  ui.oos.second: *tts
+  ui.result.not_right: *tts
+  ui.dispute.noted: *tts
+  ui.dispute.new_photo: *tts
+  ui.start.question: *tts
+  ui.start.photo: *tts
+  ui.start.describe: *tts
+  ui.describe.part: *tts
+  ui.describe.symptom: *tts
+  ui.describe.none: *tts
+  ui.describe.yes: *tts
+  ui.describe.no: *tts
+  ui.describe.lower_ceiling: *tts
+  ui.capture.denied_describe: *tts
+  ui.follow_up.question: *tts
+  ui.follow_up.resolved: *tts
+  ui.follow_up.improving: *tts
+  ui.follow_up.no_change: *tts
+  ui.follow_up.worse: *tts
+  ui.follow_up.will_remind: *tts
+  ui.outcome.resolved: *tts
+  ui.outcome.improving: *tts
+  ui.outcome.no_change: *tts
+  ui.outcome.worse: *tts
+  ui.home.follow_up_due: *tts
+  ui.notify.title: *tts
+  ui.notify.body: *tts
+  ui.notify.channel: *tts

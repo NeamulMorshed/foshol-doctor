@@ -1,3 +1,4 @@
+import 'package:fd_application/testing.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
@@ -36,7 +37,7 @@ void main() {
     (tester) => expectFloorsAfter(tester, () => pumpApp(tester)),
   );
 
-  for (final tab in ['tab-gallery', 'tab-help', 'tab-me']) {
+  for (final tab in ['tab-gallery', 'tab-help', 'tab-khata']) {
     testWidgets(
       tab,
       (tester) => expectFloorsAfter(tester, () async {
@@ -53,6 +54,64 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.byKey(const Key('diagnose-now')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
+    'the Diagnose choice',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
+    'the Diagnose choice, a pack with no describe rules',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, copy: testCopy(withDescribe: false));
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  for (final taps in [
+    <String>[],
+    ['part-leaf'],
+    ['part-leaf', 'symptom-margin_streaks'],
+  ]) {
+    testWidgets(
+      'the describe path after ${taps.length} answers',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        await pumpApp(tester);
+        await go(tester, Routes.describe);
+        for (final key in taps) {
+          await tester.tap(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+        }
+      }),
+    );
+  }
+
+  testWidgets(
+    'a described result, capped at "fairly sure" and led by a person',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.describe);
+      for (final key in [
+        'part-leaf',
+        'symptom-margin_streaks',
+        'answer-yes',
+        'answer-yes',
+        'answer-yes',
+      ]) {
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
     }),
   );
 
@@ -72,10 +131,27 @@ void main() {
   );
 
   testWidgets(
+    'camera denied, a pack with no describe rules',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(
+        tester,
+        copy: testCopy(withDescribe: false),
+        camera: FakeCaptureCamera(startsWith: CameraStart.denied),
+      );
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
+  testWidgets(
     'storage low',
     (tester) => expectFloorsAfter(tester, () async {
       await pumpApp(tester, photos: FakeEvidencePhotos(free: 0));
       await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('start-photo')));
       await tester.pumpAndSettle();
     }),
   );
@@ -100,9 +176,40 @@ void main() {
             problems: [],
           ),
         );
+        await settleToResult(tester);
       }),
     );
   }
+
+  testWidgets(
+    'the provisional answer and its ask',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(
+        tester,
+        copy: resultCopy(),
+        models: testModels(lookAlikeScores),
+      );
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+    }),
+  );
+
+  testWidgets(
+    'incidence',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+    }),
+  );
 
   for (final problemId in ['bacterial_leaf_blight', 'brown_spot']) {
     testWidgets(
@@ -164,13 +271,169 @@ void main() {
     }),
   );
 
+  for (final (name, scores) in [
+    ('not a rice leaf, the second time', notRiceScores),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        final store = InMemoryCaseEventStore();
+        await pumpApp(
+          tester,
+          store: store,
+          copy: resultCopy(),
+          models: testModels(scores),
+        );
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: const CapturedPhoto(
+            path: '/files/evidence/1.jpg',
+            problems: [],
+          ),
+        );
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: CapturedPhoto(
+            path: '/files/evidence/2.jpg',
+            problems: const [],
+            request: CaptureRequest(caseId: store.all.first.caseId),
+          ),
+        );
+      }),
+    );
+  }
+
   testWidgets(
-    'my khata',
+    'the dispute screen',
     (tester) => expectFloorsAfter(tester, () async {
-      await pumpApp(tester);
-      await tester.tap(find.byKey(const Key('tab-me')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('me-khata')));
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.dispute);
+    }),
+  );
+
+  testWidgets(
+    'not sure, once the case has asked three times (the try-again fallback)',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      final store = InMemoryCaseEventStore();
+      await pumpApp(
+        tester,
+        store: store,
+        copy: resultCopy(),
+        models: testModels(belowFloorScores),
+      );
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+      final caseId = store.all.first.caseId;
+      for (var ask = 1; ask <= 3; ask++) {
+        await tester.tap(find.byKey(const Key('one-more-photo')));
+        await tester.pumpAndSettle();
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: CapturedPhoto(
+            path: '/files/evidence/${ask + 1}.jpg',
+            problems: const [],
+            request: CaptureRequest(caseId: caseId, ask: testLeafAsk),
+          ),
+        );
+      }
+    }),
+  );
+
+  testWidgets(
+    'the other crop screen',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(tester, Routes.otherCrop);
+    }),
+  );
+
+  for (final outcome in [null, ...Outcome.values]) {
+    testWidgets(
+      'the follow-up, ${outcome?.wire ?? 'asking'}',
+      (tester) => expectFloorsAfter(tester, () async {
+        tallScreen(tester);
+        final store = InMemoryCaseEventStore();
+        final ids = SequentialIds();
+        final caseId = await treatedCase(
+          store,
+          ids,
+          DateTime.utc(2026, 9, 28, 8),
+        );
+        await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+        await go(tester, Routes.followUp(caseId));
+        if (outcome != null) {
+          await tester.tap(find.byKey(Key('outcome-${outcome.wire}')));
+          await tester.pumpAndSettle();
+        }
+      }),
+    );
+  }
+
+  testWidgets(
+    'home with a follow-up due',
+    (tester) => expectFloorsAfter(tester, () async {
+      final store = InMemoryCaseEventStore();
+      final ids = SequentialIds();
+      await treatedCase(store, ids, DateTime.utc(2026, 9, 28, 8));
+      await pumpApp(
+        tester,
+        store: store,
+        ids: ids,
+        clock: MutableClock()..time = DateTime.utc(2026, 10, 1, 3),
+      );
+    }),
+  );
+
+  testWidgets(
+    'the result with a reminder card asking to allow',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      await pumpApp(tester, copy: resultCopy());
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+      await settleToResult(tester);
+    }),
+  );
+
+  testWidgets(
+    'khata with cases',
+    (tester) => expectFloorsAfter(tester, () async {
+      tallScreen(tester);
+      final store = InMemoryCaseEventStore();
+      final ids = SequentialIds();
+      final blbCaseId = await treatedCase(
+        store,
+        ids,
+        DateTime.utc(2026, 9, 20, 8),
+      );
+      await closeCase(store, ids, blbCaseId, DateTime.utc(2026, 9, 21, 8));
+      await abstainedCase(
+        store,
+        ids,
+        DateTime.utc(2026, 9, 25, 8),
+        reason: AbstainReason.belowClassFloor,
+      );
+      await abstainedCase(
+        store,
+        ids,
+        DateTime.utc(2026, 9, 28, 8),
+        reason: AbstainReason.outOfScope,
+      );
+      await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+      await tester.tap(find.byKey(const Key('tab-khata')));
       await tester.pumpAndSettle();
     }),
   );

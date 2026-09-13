@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:content-pack:v1:describe-rules",
+  "title": "Describe-path rules (describe/rules.yaml), v1",
+  "description": "Plant part → symptom picture → 3 to 5 yes/no questions → candidate scores. The rule scorer's band is capped at fairly_sure (plan §2.1 row 12; phase-2b decision P2b-9). The validator checks the cross-references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["floor", "fairly_sure_at", "parts", "symptoms", "questions"],
+  "properties": {
+    "floor": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+    "fairly_sure_at": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+    "parts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name_key", "icon"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name_key": { "$ref": "#/$defs/key" },
+          "icon": { "enum": ["leaf", "stem", "panicle", "whole_plant"] }
+        }
+      }
+    },
+    "symptoms": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "part", "name_key", "image_key", "scores"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "part": { "$ref": "#/$defs/id" },
+          "name_key": { "$ref": "#/$defs/key" },
+          "image_key": { "$ref": "#/$defs/key" },
+          "scores": {
+            "type": "object", "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array", "minItems": 3, "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "key"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "key": { "$ref": "#/$defs/key" },
+          "yes": { "$ref": "#/$defs/factors" },
+          "no": { "$ref": "#/$defs/factors" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z_]+$" },
+    "key": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "factors": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z_]+$" },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 }
+    }
+  }
+}

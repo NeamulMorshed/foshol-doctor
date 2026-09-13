@@ -8,6 +8,8 @@ import '../support/harness.dart';
 Future<void> openCamera(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('diagnose-now')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('start-photo')));
+  await tester.pumpAndSettle();
 }
 
 // Frames arrive a little apart, as a camera sends them.
@@ -96,7 +98,7 @@ void main() {
     await tester.tap(find.byKey(const Key('shutter')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.result);
+    expect(location(tester), Routes.incidence);
     expect(photos.kept, ['/files/evidence/1.jpg']);
     expect(camera.stops, greaterThanOrEqualTo(1));
   });
@@ -185,22 +187,81 @@ void main() {
     await tester.tap(find.byKey(const Key('use-anyway')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.result);
+    expect(location(tester), Routes.incidence);
     expect(photos.discarded, isEmpty);
   });
 
-  testWidgets('camera denied: one sentence, and a person to ask', (
-    tester,
-  ) async {
-    final dialer = FakeDialer();
-    camera = FakeCaptureCamera(startsWith: CameraStart.denied);
-    await pump(tester, dialer: dialer);
-    await openCamera(tester);
+  testWidgets(
+    'camera denied: what is lost, then the describe path, and a person',
+    (tester) async {
+      final dialer = FakeDialer();
+      camera = FakeCaptureCamera(startsWith: CameraStart.denied);
+      await pump(tester, dialer: dialer);
+      await openCamera(tester);
 
-    expect(voice.said.last, UiKeys.captureCameraDenied);
-    await tester.tap(find.byKey(const Key('ask-person')));
-    expect(dialer.dialled, ['16123']);
-  });
+      expect(voice.said.last, UiKeys.captureDeniedDescribe);
+      await tester.tap(find.byKey(const Key('ask-person')));
+      expect(dialer.dialled, ['16123']);
+      await tester.tap(find.byKey(const Key('describe-instead')));
+      await tester.pumpAndSettle();
+      expect(location(tester), Routes.describe);
+    },
+  );
+
+  // A pack without describe rules has no describe path to offer; nobody is trapped at
+  // the camera all the same (flows §5.2): a person, and home.
+  testWidgets(
+    'without describe rules, a denied camera offers a person and home only',
+    (tester) async {
+      final dialer = FakeDialer();
+      camera = FakeCaptureCamera(startsWith: CameraStart.denied);
+      await pumpApp(
+        tester,
+        voice: voice,
+        camera: camera,
+        photos: photos,
+        frameCheck: check,
+        clock: clock,
+        dialer: dialer,
+        copy: testCopy(withDescribe: false),
+      );
+      await openCamera(tester);
+
+      expect(voice.said.last, UiKeys.captureCameraDenied);
+      expect(find.byKey(const Key('describe-instead')), findsNothing);
+      await tester.tap(find.byKey(const Key('ask-person')));
+      expect(dialer.dialled, ['16123']);
+      await tester.tap(find.text(bn(UiKeys.goHome)));
+      await tester.pumpAndSettle();
+      expect(location(tester), Routes.home);
+    },
+  );
+
+  testWidgets(
+    'without describe rules, "I can\'t take a photo" offers a person and home',
+    (tester) async {
+      await pumpApp(
+        tester,
+        voice: voice,
+        camera: camera,
+        photos: photos,
+        frameCheck: check,
+        clock: clock,
+        copy: testCopy(withDescribe: false),
+      );
+      await openCamera(tester);
+
+      await tester.tap(find.byKey(const Key('cant-take-photo')));
+      await tester.pumpAndSettle();
+
+      expect(location(tester), Routes.capture);
+      expect(voice.said.last, UiKeys.captureCameraDenied);
+      expect(camera.stops, greaterThanOrEqualTo(1));
+      expect(find.byKey(const Key('describe-instead')), findsNothing);
+      expect(find.byKey(const Key('ask-person')), findsOneWidget);
+      expect(find.text(bn(UiKeys.goHome)), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'low storage warns before the camera; clearing sent photos opens it',
@@ -219,15 +280,16 @@ void main() {
     },
   );
 
-  testWidgets('"I can\'t take a photo" is always there, and leads to help', (
-    tester,
-  ) async {
-    await pump(tester);
-    await openCamera(tester);
+  testWidgets(
+    '"I can\'t take a photo" is always there, and leads to the describe path',
+    (tester) async {
+      await pump(tester);
+      await openCamera(tester);
 
-    await tester.tap(find.byKey(const Key('cant-take-photo')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cant-take-photo')));
+      await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.help);
-  });
+      expect(location(tester), Routes.describe);
+    },
+  );
 }

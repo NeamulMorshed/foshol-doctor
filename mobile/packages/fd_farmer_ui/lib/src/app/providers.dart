@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../platform/capture_camera.dart';
 import '../platform/dialer.dart';
 import '../platform/evidence_photos.dart';
+import '../platform/follow_up_taps.dart';
+import '../platform/notification_permission.dart';
 import '../platform/sync_trigger.dart';
 import '../platform/telemetry.dart';
 import 'pack_photo.dart';
@@ -126,10 +128,35 @@ final diagnosePhotoProvider = Provider(
   ),
 );
 
+final describeCaseProvider = Provider(
+  (ref) => DescribeCase(
+    profiles: ref.watch(profileStoreProvider),
+    ids: ref.watch(idGeneratorProvider),
+    cases: ref.watch(handleCaseCommandProvider),
+    rules: ref.watch(agronomyRulesProvider),
+    models: ref.watch(modelRegistryProvider),
+  ),
+);
+
 final presentResultProvider = Provider(
   (ref) => PresentResult(
     cases: ref.watch(handleCaseCommandProvider),
     store: ref.watch(caseEventStoreProvider),
+  ),
+);
+
+final readCaseProvider = Provider(
+  (ref) => ReadCase(
+    store: ref.watch(caseEventStoreProvider),
+    rules: ref.watch(agronomyRulesProvider),
+    models: ref.watch(modelRegistryProvider),
+  ),
+);
+
+final nextDiagnosisStepProvider = Provider(
+  (ref) => NextDiagnosisStep(
+    read: ref.watch(readCaseProvider),
+    models: ref.watch(modelRegistryProvider),
   ),
 );
 
@@ -156,3 +183,59 @@ final syncTriggerProvider = Provider<SyncTrigger>(
 final enrolmentCodeProvider = Provider<String>((ref) => '');
 
 final telemetryProvider = Provider<Telemetry>((ref) => const NoTelemetry());
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const _NoReminders(),
+);
+
+// One per app, so rebuilds queue behind each other (F7).
+final rebuildRemindersProvider = Provider(
+  (ref) => RebuildReminders(
+    store: ref.watch(caseEventStoreProvider),
+    scheduler: ref.watch(reminderSchedulerProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+// Whether a case's follow-up is the phone's first: the reminders offer (P2b-14).
+final isFirstFollowUpProvider = Provider(
+  (ref) => IsFirstFollowUp(store: ref.watch(caseEventStoreProvider)),
+);
+
+// This farmer's due follow-ups: the Home card (row 5).
+final dueFollowUpsProvider = FutureProvider.autoDispose<List<FollowUpCase>>((
+  ref,
+) async {
+  final profile = ref.watch(activeProfileProvider);
+  if (profile == null) return const [];
+  return DueFollowUps(
+    store: ref.watch(caseEventStoreProvider),
+    clock: ref.watch(clockProvider),
+  )(profile.id);
+});
+
+// This farmer's khata: every diagnosis, newest first (task K4).
+final listCasesProvider = FutureProvider.autoDispose<List<CaseSummary>>((
+  ref,
+) async {
+  final profile = ref.watch(activeProfileProvider);
+  if (profile == null) return const [];
+  return ListCases(store: ref.watch(caseEventStoreProvider))(profile.id);
+});
+
+final notificationPermissionProvider = Provider<NotificationPermission>(
+  (ref) => const NoNotificationPermission(),
+);
+
+final followUpTapsProvider = Provider<FollowUpTaps>(
+  (ref) => const NoFollowUpTaps(),
+);
+
+// Until farmer_app binds local notifications, nothing is scheduled; the Home card still
+// shows each due follow-up (F6).
+final class _NoReminders implements ReminderScheduler {
+  const _NoReminders();
+
+  @override
+  Future<bool> replaceAll(List<FollowUpReminder> reminders) async => false;
+}

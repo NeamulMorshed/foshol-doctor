@@ -34,6 +34,27 @@ const brownSpot = {
   'healthy': 0.01,
   'not_rice_leaf': 0.01,
 };
+const notRice = {
+  'not_rice_leaf': 0.7,
+  'bacterial_leaf_blight': 0.1,
+  'brown_spot': 0.1,
+  'tungro': 0.05,
+  'healthy': 0.05,
+};
+const lookAlike = {
+  'bacterial_leaf_blight': 0.6,
+  'brown_spot': 0.3,
+  'tungro': 0.05,
+  'healthy': 0.03,
+  'not_rice_leaf': 0.02,
+};
+const sharp = {
+  'bacterial_leaf_blight': 0.95,
+  'brown_spot': 0.02,
+  'tungro': 0.01,
+  'healthy': 0.01,
+  'not_rice_leaf': 0.01,
+};
 
 void main() {
   late InMemoryCaseEventStore store;
@@ -228,4 +249,84 @@ void main() {
       expect(store.all, hasLength(1));
     },
   );
+
+  void answerInTurn(List<Map<String, double>> answers) {
+    models.installed[modelV1] = InstalledModel(
+      model: SequencedModel(modelV1, answers),
+      calibration: calibration,
+    );
+  }
+
+  test(
+    'each photo keeps its raw scores, and later photos are decided together',
+    () async {
+      answerInTurn([lookAlike, sharp]);
+      await openCase();
+
+      await shoot(EvidenceType.leafCloseup);
+      final second = await shoot(EvidenceType.lesionMargin) as Diagnosed;
+
+      expect(second.result.evidenceCount, 2);
+      expect(second.result.band, ConfidenceBand.verySure);
+      final added = [
+        for (final e in store.all)
+          if (e.type == CaseEventType.evidenceAdded)
+            const EventCodec().decode(e) as EvidenceAdded,
+      ];
+      expect(
+        [for (final a in added) a.modelScores!.scores],
+        [lookAlike, sharp],
+      );
+    },
+  );
+
+  test('a decision never scores an earlier photo again (F3)', () async {
+    final model = SequencedModel(modelV1, [lookAlike, sharp]);
+    models.installed[modelV1] = InstalledModel(
+      model: model,
+      calibration: calibration,
+    );
+    await openCase();
+
+    await shoot(EvidenceType.leafCloseup);
+    await shoot(EvidenceType.lesionMargin);
+
+    expect(model.inputs, hasLength(2));
+  });
+
+  test(
+    'a photo that is not a rice leaf does not pull the next answer out of scope',
+    () async {
+      answerInTurn([notRice, blight]);
+      await openCase();
+
+      final first = await shoot(EvidenceType.leafCloseup) as Diagnosed;
+      final second = await shoot(EvidenceType.leafCloseup) as Diagnosed;
+
+      expect(first.result.abstainReason, AbstainReason.outOfScope);
+      expect(second.result.abstainReason, isNull);
+      expect(second.result.top.problemId, 'bacterial_leaf_blight');
+    },
+  );
+
+  test('a kept low-quality photo is stored with its weight', () async {
+    await openCase();
+
+    await diagnose(
+      caseId: caseId,
+      profileId: profileId,
+      imagePath: 'leaf.jpg',
+      evidenceType: EvidenceType.leafCloseup,
+      qualityWeight: 0.5,
+    );
+
+    final added =
+        const EventCodec().decode(
+              store.all.firstWhere(
+                (e) => e.type == CaseEventType.evidenceAdded,
+              ),
+            )
+            as EvidenceAdded;
+    expect(added.qualityWeight, 0.5);
+  });
 }

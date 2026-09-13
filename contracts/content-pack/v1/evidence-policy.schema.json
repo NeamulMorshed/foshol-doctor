@@ -2,20 +2,43 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:fasol-doctor:contracts:content-pack:v1:evidence-policy",
   "title": "Evidence policy (rules/evidence_policy.yaml), v1",
-  "description": "Confusion pairs and example images join in Phase 2 as an additive change.",
+  "description": "What the model may score, the farmer's cap, and which extra photo to ask for: the shot that best separates the top two candidates, with an example picture (plan §3.2 step 4; phase-2b decision P2b-4). asks and default_ask are optional; without them the engine never asks.",
   "type": "object",
   "additionalProperties": false,
   "required": ["model_eligible", "max_extra_asks"],
   "properties": {
     "model_eligible": {
       "type": "array", "minItems": 1, "uniqueItems": true,
-      "items": {
-        "enum": [
-          "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
-          "stem_base", "field_wide", "incidence_plant"
-        ]
-      }
+      "items": { "$ref": "#/$defs/evidence_type" }
     },
-    "max_extra_asks": { "type": "integer", "minimum": 0, "maximum": 3 }
+    "max_extra_asks": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "asks": {
+      "type": "array",
+      "items": { "allOf": [{ "$ref": "#/$defs/ask" }, { "required": ["between"] }] }
+    },
+    "default_ask": { "allOf": [{ "$ref": "#/$defs/ask" }, { "not": { "required": ["between"] } }] }
+  },
+  "$defs": {
+    "evidence_type": {
+      "enum": [
+        "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+        "stem_base", "field_wide", "incidence_plant"
+      ]
+    },
+    "key": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_type", "prompt_key", "example_key"],
+      "properties": {
+        "between": {
+          "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z_]+$" }
+        },
+        "evidence_type": { "$ref": "#/$defs/evidence_type" },
+        "prompt_key": { "$ref": "#/$defs/key" },
+        "example_key": { "$ref": "#/$defs/key" }
+      }
+    }
   }
 }

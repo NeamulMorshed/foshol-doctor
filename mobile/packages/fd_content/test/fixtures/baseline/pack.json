@@ -1,7 +1,161 @@
 {
  "call_centre": "16123",
  "content_version": "fixture-rice@0.1.0",
+ "describe": {
+  "fairly_sure_at": 0.65,
+  "floor": 0.5,
+  "parts": [
+   {
+    "icon": "leaf",
+    "id": "leaf",
+    "name_key": "describe.part.leaf"
+   },
+   {
+    "icon": "whole_plant",
+    "id": "whole_plant",
+    "name_key": "describe.part.whole_plant"
+   }
+  ],
+  "questions": [
+   {
+    "id": "spread_fast",
+    "key": "describe.q.spread_fast",
+    "no": {
+     "brown_spot": 1.3,
+     "healthy": 1.2
+    },
+    "yes": {
+     "bacterial_leaf_blight": 1.5,
+     "tungro": 1.3
+    }
+   },
+   {
+    "id": "neighbours_affected",
+    "key": "describe.q.neighbours_affected",
+    "no": {
+     "healthy": 1.5
+    },
+    "yes": {
+     "bacterial_leaf_blight": 1.3,
+     "brown_spot": 1.2,
+     "tungro": 1.5
+    }
+   },
+   {
+    "id": "rain_or_flood",
+    "key": "describe.q.rain_or_flood",
+    "no": {
+     "brown_spot": 1.2
+    },
+    "yes": {
+     "bacterial_leaf_blight": 1.6
+    }
+   }
+  ],
+  "symptoms": [
+   {
+    "id": "margin_streaks",
+    "image": {
+     "credit": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+     "file": "images/d9b38f929212497c54c7d0b52c1933be37483f4d67d6c67c58ba289c48f42433.jpg",
+     "key": "photo.blb.1",
+     "licence": "CC BY 3.0 US"
+    },
+    "image_key": "photo.blb.1",
+    "name_key": "describe.symptom.margin_streaks",
+    "part": "leaf",
+    "scores": {
+     "bacterial_leaf_blight": 0.6,
+     "brown_spot": 0.15,
+     "healthy": 0.1,
+     "tungro": 0.15
+    }
+   },
+   {
+    "id": "brown_spots",
+    "image": {
+     "credit": "Donald Groth, Louisiana State University AgCenter",
+     "file": "images/0c874c066cb35bacfbb91a209aa2d507b8df0660f985672209c71347a86271d4.jpg",
+     "key": "photo.brown_spot.1",
+     "licence": "CC BY 3.0 US"
+    },
+    "image_key": "photo.brown_spot.1",
+    "name_key": "describe.symptom.brown_spots",
+    "part": "leaf",
+    "scores": {
+     "bacterial_leaf_blight": 0.2,
+     "brown_spot": 0.6,
+     "healthy": 0.1,
+     "tungro": 0.1
+    }
+   },
+   {
+    "id": "yellow_orange",
+    "image": {
+     "credit": "Nozaki Michio (JIRCAS Photo Archive)",
+     "file": "images/4c9154a4b75d8b330cb756dc8220930d9c5982ee0641db42ef2ec7b7bbcd58dd.jpg",
+     "key": "photo.tungro.1",
+     "licence": "CC BY 2.0"
+    },
+    "image_key": "photo.tungro.1",
+    "name_key": "describe.symptom.yellow_orange",
+    "part": "leaf",
+    "scores": {
+     "bacterial_leaf_blight": 0.15,
+     "brown_spot": 0.15,
+     "healthy": 0.1,
+     "tungro": 0.6
+    }
+   },
+   {
+    "id": "stunted",
+    "image": {
+     "credit": "Nozaki Michio (JIRCAS Photo Archive)",
+     "file": "images/4c9154a4b75d8b330cb756dc8220930d9c5982ee0641db42ef2ec7b7bbcd58dd.jpg",
+     "key": "photo.tungro.1",
+     "licence": "CC BY 2.0"
+    },
+    "image_key": "photo.tungro.1",
+    "name_key": "describe.symptom.stunted",
+    "part": "whole_plant",
+    "scores": {
+     "bacterial_leaf_blight": 0.1,
+     "brown_spot": 0.1,
+     "healthy": 0.1,
+     "tungro": 0.7
+    }
+   }
+  ]
+ },
  "evidence_policy": {
+  "asks": [
+   {
+    "between": [
+     "bacterial_leaf_blight",
+     "brown_spot"
+    ],
+    "evidence_type": "lesion_margin",
+    "example": {
+     "credit": "Jitesh Shah, Harshadkumar Prajapati and Vipul Dabhi, Rice Leaf Diseases (UCI Machine Learning Repository)",
+     "file": "images/507dc6894d8ba1f8d8789048518853b6113c78f91f7cf71b9ea0c19e34da40ee.jpg",
+     "key": "photo.blb.2",
+     "licence": "CC BY 4.0"
+    },
+    "example_key": "photo.blb.2",
+    "prompt_key": "ask.lesion_margin"
+   }
+  ],
+  "default_ask": {
+   "evidence_type": "leaf_closeup",
+   "example": {
+    "credit": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+    "file": "images/d9b38f929212497c54c7d0b52c1933be37483f4d67d6c67c58ba289c48f42433.jpg",
+    "key": "photo.blb.1",
+    "licence": "CC BY 3.0 US"
+   },
+   "example_key": "photo.blb.1",
+   "prompt_key": "ask.leaf_closeup"
+  },
   "max_extra_asks": 3,
   "model_eligible": [
    "leaf_closeup",
@@ -141,6 +295,22 @@
  },
  "strings": {
   "bn": {
+   "ask.leaf_closeup": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আরেকটি আক্রান্ত পাতা কাছ থেকে দেখান"
+   },
+   "ask.lesion_margin": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "দাগের কিনারা কাছ থেকে দেখান, যেখানে সবুজ অংশ আর দাগ মিলেছে"
+   },
    "crop.rice.name": {
     "audio": {
      "file": null,
@@ -148,6 +318,78 @@
      "source": "tts-placeholder"
     },
     "text": "ধান"
+   },
+   "describe.part.leaf": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতা"
+   },
+   "describe.part.whole_plant": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পুরো গাছ"
+   },
+   "describe.q.neighbours_affected": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাশের গাছগুলোতেও কি একই রকম দেখা যাচ্ছে?"
+   },
+   "describe.q.rain_or_flood": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "গত কয়েক দিনে কি ঝড়-বৃষ্টি হয়েছে, বা জমিতে বেশি পানি জমেছে?"
+   },
+   "describe.q.spread_fast": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "রোগটা কি কয়েক দিনের মধ্যে দ্রুত ছড়িয়েছে?"
+   },
+   "describe.symptom.brown_spots": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতায় ছোট বাদামি গোল দাগ"
+   },
+   "describe.symptom.margin_streaks": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতার কিনারা থেকে হলদে-সাদা দাগ"
+   },
+   "describe.symptom.stunted": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "গাছ খাটো, কুশি কম"
+   },
+   "describe.symptom.yellow_orange": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতা হলুদ-কমলা হয়ে গেছে"
    },
    "loc.fixture_district": {
     "audio": {
@@ -309,6 +551,46 @@
     },
     "text": "জমির কিনারার সবচেয়ে আক্রান্ত গাছ তুলে নষ্ট করুন"
    },
+   "ui.ask.certainty": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কতটা নিশ্চিত"
+   },
+   "ui.ask.enough": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "থাক, এখনই বলুন"
+   },
+   "ui.ask.example": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এমন একটা ছবি"
+   },
+   "ui.ask.one_more": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আরেকটা ছবি পেলে আরও নিশ্চিত হতে পারি"
+   },
+   "ui.ask.take": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই ছবিটা তুলুন"
+   },
    "ui.band.dont_know": {
     "audio": {
      "file": null,
@@ -372,6 +654,14 @@
      "source": "tts-placeholder"
     },
     "text": "তবুও ছবি তুলুন"
+   },
+   "ui.capture.denied_describe": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ক্যামেরা ছাড়া আমি গাছ দেখতে পারব না। তবে কয়েকটা প্রশ্নের উত্তর দিলে বলতে পারি কী হতে পারে।"
    },
    "ui.capture.hold_steady": {
     "audio": {
@@ -437,14 +727,6 @@
     },
     "text": "অনুমতি দিন"
    },
-   "ui.common.coming_soon": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই অংশটি শিগগিরই আসছে"
-   },
    "ui.common.go_home": {
     "audio": {
      "file": null,
@@ -484,6 +766,54 @@
      "source": "tts-placeholder"
     },
     "text": "পরীক্ষামূলক মডেল — এটা আসল পরামর্শ নয়"
+   },
+   "ui.describe.lower_ceiling": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছবি ছাড়া আমি পুরো নিশ্চিত হতে পারি না। একজন মানুষকে জিজ্ঞেস করা ভালো।"
+   },
+   "ui.describe.no": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "না"
+   },
+   "ui.describe.none": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এর কোনোটার মতো না"
+   },
+   "ui.describe.part": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "গাছের কোন অংশে সমস্যা?"
+   },
+   "ui.describe.symptom": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কোনটার মতো দেখাচ্ছে?"
+   },
+   "ui.describe.yes": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "হ্যাঁ"
    },
    "ui.diagnose.failed": {
     "audio": {
@@ -548,6 +878,22 @@
      "source": "tts-placeholder"
     },
     "text": "পাতার ছবি তুলে দেখুন"
+   },
+   "ui.dispute.new_photo": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "নতুন করে ছবি তুলুন"
+   },
+   "ui.dispute.noted": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার কথা লেখা হলো। এখনই একজন মানুষের সাথে কথা বলতে পারেন।"
    },
    "ui.first_run.camera": {
     "audio": {
@@ -620,6 +966,54 @@
      "source": "tts-placeholder"
     },
     "text": "কোন উপজেলায়?"
+   },
+   "ui.follow_up.improving": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ভালো হচ্ছে"
+   },
+   "ui.follow_up.no_change": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "একই আছে"
+   },
+   "ui.follow_up.question": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার ধান এখন কেমন আছে?"
+   },
+   "ui.follow_up.resolved": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ভালো হয়েছে"
+   },
+   "ui.follow_up.will_remind": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কয়েক দিন পরে জানতে চাইব আপনার ধান কেমন আছে। মনে করিয়ে দেওয়ার অনুমতি দিন।"
+   },
+   "ui.follow_up.worse": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "খারাপ হয়েছে"
    },
    "ui.gallery.empty": {
     "audio": {
@@ -725,6 +1119,46 @@
     },
     "text": "কল সেন্টারে ফোন করুন"
    },
+   "ui.help.code": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কৃষি কর্মীর দেওয়া কোডটি লিখুন"
+   },
+   "ui.help.connect": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই ফোন যুক্ত করুন"
+   },
+   "ui.help.connect_failed": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "যুক্ত করা গেল না। কোডটি আবার দেখুন, বা পরে চেষ্টা করুন।"
+   },
+   "ui.help.connected": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই ফোন যুক্ত আছে"
+   },
+   "ui.help.connecting": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "যুক্ত করছি"
+   },
    "ui.help.intro": {
     "audio": {
      "file": null,
@@ -749,6 +1183,14 @@
     },
     "text": "এখনই রোগ দেখুন"
    },
+   "ui.home.follow_up_due": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার ধান কেমন আছে, জানান"
+   },
    "ui.home.tip": {
     "audio": {
      "file": null,
@@ -757,6 +1199,206 @@
     },
     "text": "প্রতিদিন সকালে জমি ঘুরে পাতার রং দেখুন। আগে ধরা পড়লে কম খরচে সারে।"
    },
+   "ui.incidence.0_of_3": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৩টি গাছের কোনোটিতে রোগ নেই।"
+   },
+   "ui.incidence.0_of_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৪টি গাছের কোনোটিতে রোগ নেই।"
+   },
+   "ui.incidence.1_of_3": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৩টি গাছের ১টিতে রোগ আছে।"
+   },
+   "ui.incidence.1_of_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৪টি গাছের ১টিতে রোগ আছে।"
+   },
+   "ui.incidence.2_of_3": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৩টি গাছের ২টিতে রোগ আছে — ছড়াচ্ছে।"
+   },
+   "ui.incidence.2_of_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৪টি গাছের ২টিতে রোগ আছে — ছড়াচ্ছে।"
+   },
+   "ui.incidence.3_of_3": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৩টি গাছের সবকটিতে রোগ আছে — ছড়াচ্ছে।"
+   },
+   "ui.incidence.3_of_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৪টি গাছের ৩টিতে রোগ আছে — ছড়াচ্ছে।"
+   },
+   "ui.incidence.4_of_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার দেখানো ৪টি গাছের সবকটিতে রোগ আছে — ছড়াচ্ছে।"
+   },
+   "ui.incidence.done": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "তিনটাই যথেষ্ট"
+   },
+   "ui.incidence.intro": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আরও তিন-চারটি গাছ দেখান, তাহলে বলতে পারব কতদূর ছড়িয়েছে।"
+   },
+   "ui.incidence.no": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "না, নেই"
+   },
+   "ui.incidence.plant_1": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "প্রথম গাছ: এতেও কি একই দাগ আছে?"
+   },
+   "ui.incidence.plant_2": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "দ্বিতীয় গাছ: এতেও কি একই দাগ আছে?"
+   },
+   "ui.incidence.plant_3": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "তৃতীয় গাছ: এতেও কি একই দাগ আছে?"
+   },
+   "ui.incidence.plant_4": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "চতুর্থ গাছ: এতেও কি একই দাগ আছে?"
+   },
+   "ui.incidence.skip": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "গাছ দেখাব না"
+   },
+   "ui.incidence.yes": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "হ্যাঁ, আছে"
+   },
+   "ui.khata.closed": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "শেষ"
+   },
+   "ui.khata.empty": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "খাতা এখনো খালি। প্রথম রোগটা দেখুন।"
+   },
+   "ui.khata.healthy": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "সুস্থ"
+   },
+   "ui.khata.intro": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার খাতা: আগে যা যা দেখেছেন, নতুনটা আগে।"
+   },
+   "ui.khata.not_rice": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ধানের পাতা নয়"
+   },
+   "ui.khata.not_sure": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "নিশ্চিত হওয়া যায়নি"
+   },
+   "ui.khata.open": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "চলছে"
+   },
    "ui.language.bn": {
     "audio": {
      "file": null,
@@ -764,54 +1406,6 @@
      "source": "tts-placeholder"
     },
     "text": "বাংলা"
-   },
-   "ui.me.code": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "কৃষি কর্মীর দেওয়া কোডটি লিখুন"
-   },
-   "ui.me.connect": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই ফোন যুক্ত করুন"
-   },
-   "ui.me.connect_failed": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "যুক্ত করা গেল না। কোডটি আবার দেখুন, বা পরে চেষ্টা করুন।"
-   },
-   "ui.me.connected": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "এই ফোন যুক্ত আছে"
-   },
-   "ui.me.connecting": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "যুক্ত করছি"
-   },
-   "ui.me.khata": {
-    "audio": {
-     "file": null,
-     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-     "source": "tts-placeholder"
-    },
-    "text": "আমার খাতা"
    },
    "ui.nav.diagnose": {
     "audio": {
@@ -845,13 +1439,101 @@
     },
     "text": "হোম"
    },
-   "ui.nav.me": {
+   "ui.nav.khata": {
     "audio": {
      "file": null,
      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
      "source": "tts-placeholder"
     },
-    "text": "আমি"
+    "text": "খাতা"
+   },
+   "ui.notify.body": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "চাপ দিয়ে জানান"
+   },
+   "ui.notify.channel": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ধানের খোঁজ মনে করানো"
+   },
+   "ui.notify.title": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আপনার ধান কেমন আছে?"
+   },
+   "ui.oos.only_rice": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এই অ্যাপ এখন শুধু ধান চেনে। অন্য ফসলের জন্য কল সেন্টারে কথা বলুন।"
+   },
+   "ui.oos.other_crop": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "অন্য ফসল"
+   },
+   "ui.oos.second": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "দুবার ছবিতে ধানের পাতা পাইনি। চলুন একজন মানুষের সাথে কথা বলি।"
+   },
+   "ui.outcome.improving": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ভালো খবর। কাজগুলো চালিয়ে যান। খারাপ হলে একজন মানুষের সাথে কথা বলুন।"
+   },
+   "ui.outcome.no_change": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "একটা নতুন ছবি দেখান, আবার দেখি।"
+   },
+   "ui.outcome.resolved": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "খুব ভালো! আপনার জমির খাতায় লেখা হলো।"
+   },
+   "ui.outcome.worse": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "খারাপ হয়ে থাকলে এখনই একজন মানুষের সাথে কথা বলুন।"
+   },
+   "ui.provisional.first_look": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "প্রথম দেখায় মনে হচ্ছে"
    },
    "ui.quality.blurry": {
     "audio": {
@@ -973,6 +1655,14 @@
     },
     "text": "এটা তো ধানের পাতা মনে হচ্ছে না। আরেকবার চেষ্টা করি?"
    },
+   "ui.result.not_right": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এটা ঠিক না"
+   },
    "ui.result.not_sure": {
     "audio": {
      "file": null,
@@ -988,6 +1678,14 @@
      "source": "tts-placeholder"
     },
     "text": "এখন যা করবেন"
+   },
+   "ui.result.provisional": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এখন পর্যন্ত এটাই আমার সবচেয়ে ভালো ধারণা"
    },
    "ui.result.ruled_out": {
     "audio": {
@@ -1037,6 +1735,38 @@
     },
     "text": "এই রোগে সাধারণত দেখা যায়"
    },
+   "ui.result.widespread": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কতদূর ছড়িয়েছে"
+   },
+   "ui.start.describe": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছবি ছাড়া প্রশ্নের উত্তর দিন"
+   },
+   "ui.start.photo": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "পাতার ছবি তুলুন"
+   },
+   "ui.start.question": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কীভাবে দেখাবেন?"
+   },
    "ui.sync.waiting": {
     "audio": {
      "file": null,
@@ -1044,6 +1774,54 @@
      "source": "tts-placeholder"
     },
     "text": "কিছু তথ্য পাঠানোর অপেক্ষায় আছে। ইন্টারনেট পেলে নিজেই চলে যাবে।"
+   },
+   "ui.unsure.one_more_photo": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "আরেকটা ছবি তুলুন"
+   },
+   "ui.unsure.what_to_ask": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছবিটা একজন মানুষকে দেখিয়ে জিজ্ঞেস করুন এটা কোন রোগ।"
+   },
+   "ui.urgency.monitor": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কতদূর ছড়িয়েছে জানি না — জমিতে নজর রাখুন"
+   },
+   "ui.urgency.not_spreading": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "এখনো ছড়ায়নি — নজর রাখুন"
+   },
+   "ui.urgency.some_plants": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "কিছু গাছে আছে — তাড়াতাড়ি কাজ শুরু করুন"
+   },
+   "ui.urgency.spreading": {
+    "audio": {
+     "file": null,
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "source": "tts-placeholder"
+    },
+    "text": "ছড়াচ্ছে — আজই কাজ শুরু করুন"
    }
   }
  },

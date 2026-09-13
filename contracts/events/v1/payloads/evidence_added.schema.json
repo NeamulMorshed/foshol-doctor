@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fasol-doctor:contracts:events:v1:payloads:evidence_added",
+  "title": "evidence_added payload, v1",
+  "description": "A photo joined the case. model_scores holds the model's raw, uncalibrated scores for a model-eligible photo, so a later decision never needs the photo again (phase-2b decision P2b-2). Absent on Phase 0 and 1 events and on photos the pack doesn't mark model-eligible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_type"],
+  "properties": {
+    "evidence_type": {
+      "enum": [
+        "leaf_closeup", "lesion_margin", "whole_plant", "leaf_underside",
+        "stem_base", "field_wide", "incidence_plant"
+      ]
+    },
+    "model_scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_version", "scores", "observed_signs"],
+      "properties": {
+        "model_version": { "type": "string", "minLength": 1 },
+        "scores": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z_]+$" },
+          "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "observed_signs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "quality_weight": {
+      "type": "number", "exclusiveMinimum": 0, "maximum": 1,
+      "description": "Present only below 1: a photo kept after a failed quality check counts for less (DiagnosePhoto.usedAnywayWeight)."
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Fixture rules for the describe path (plan §4.4; phase-2b decision P2b-9). Not
+# agronomist-reviewed: A3 replaces them before any farmer build. The pictures reuse the
+# Gallery's development photos.
+floor: 0.5
+fairly_sure_at: 0.65
+parts:
+  - {id: leaf, name_key: describe.part.leaf, icon: leaf}
+  - {id: whole_plant, name_key: describe.part.whole_plant, icon: whole_plant}
+symptoms:
+  - id: margin_streaks
+    part: leaf
+    name_key: describe.symptom.margin_streaks
+    image_key: photo.blb.1
+    scores: {bacterial_leaf_blight: 0.6, brown_spot: 0.15, tungro: 0.15, healthy: 0.1}
+  - id: brown_spots
+    part: leaf
+    name_key: describe.symptom.brown_spots
+    image_key: photo.brown_spot.1
+    scores: {brown_spot: 0.6, bacterial_leaf_blight: 0.2, tungro: 0.1, healthy: 0.1}
+  - id: yellow_orange
+    part: leaf
+    name_key: describe.symptom.yellow_orange
+    image_key: photo.tungro.1
+    scores: {tungro: 0.6, bacterial_leaf_blight: 0.15, brown_spot: 0.15, healthy: 0.1}
+  - id: stunted
+    part: whole_plant
+    name_key: describe.symptom.stunted
+    image_key: photo.tungro.1
+    scores: {tungro: 0.7, bacterial_leaf_blight: 0.1, brown_spot: 0.1, healthy: 0.1}
+questions:
+  - id: spread_fast
+    key: describe.q.spread_fast
+    "yes": {bacterial_leaf_blight: 1.5, tungro: 1.3}
+    "no": {brown_spot: 1.3, healthy: 1.2}
+  - id: neighbours_affected
+    key: describe.q.neighbours_affected
+    "yes": {bacterial_leaf_blight: 1.3, tungro: 1.5, brown_spot: 1.2}
+    "no": {healthy: 1.5}
+  - id: rain_or_flood
+    key: describe.q.rain_or_flood
+    "yes": {bacterial_leaf_blight: 1.6}
+    "no": {brown_spot: 1.2}

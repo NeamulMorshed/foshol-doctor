@@ -8,9 +8,6 @@ import 'diagnosis_view.dart';
 import 'other_answers.dart';
 import 'result_notifier.dart';
 
-// The model class for a healthy plant (plan §7), like Calibration's out-of-scope id.
-const healthyProblemId = 'healthy';
-
 class ResultScreen extends ConsumerWidget {
   const ResultScreen({super.key});
 
@@ -33,14 +30,21 @@ class ResultScreen extends ConsumerWidget {
   // (flows §5.9–5.10).
   Widget _answer(ResultState result) {
     final inference = result.diagnosis.result;
+    final caseId = result.diagnosis.caseId;
     return switch (inference.abstainReason) {
-      AbstainReason.outOfScope => const NotRiceView(),
-      AbstainReason.belowClassFloor => const NotSureView(),
+      AbstainReason.outOfScope => NotRiceView(
+        caseId: caseId,
+        second: result.outOfScopeCount >= 2,
+      ),
+      AbstainReason.belowClassFloor => NotSureView(
+        caseId: caseId,
+        moreAsk: result.moreAsk,
+      ),
       null when inference.top.problemId == healthyProblemId =>
         const HealthyView(),
       null => switch (result.copy.problem(inference.top.problemId)) {
         final problem? => DiagnosisView(result: result, problem: problem),
-        null => const NotSureView(),
+        null => NotSureView(caseId: caseId),
       },
     };
   }

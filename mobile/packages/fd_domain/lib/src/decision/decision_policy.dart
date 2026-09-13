@@ -80,6 +80,25 @@ final class DecisionPolicy {
     );
   }
 
+  // A case's decision over all its scored photos. A photo that is itself "not a rice
+  // leaf" never joins the combination: when the newest photo is one, the case is out of
+  // scope on that photo alone; otherwise only the photos of rice count (phase-2b P2b-19).
+  InferenceResult decideCase(List<ScoredEvidence> evidence) {
+    final eligible = [
+      for (final e in evidence)
+        if (modelEligible.contains(e.evidenceType)) e,
+    ];
+    if (eligible.isEmpty) {
+      throw ArgumentError('no model-eligible evidence to decide on');
+    }
+    final newest = decide([eligible.last]);
+    if (newest.abstainReason == AbstainReason.outOfScope) return newest;
+    return decide([
+      for (final e in eligible)
+        if (decide([e]).abstainReason != AbstainReason.outOfScope) e,
+    ]);
+  }
+
   ConfidenceBand _band(double score) {
     if (score >= calibration.verySureAt) return ConfidenceBand.verySure;
     if (score >= calibration.fairlySureAt) return ConfidenceBand.fairlySure;

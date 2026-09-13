@@ -8,6 +8,7 @@ import '../content/ports/catalogue.dart';
 import '../content/ports/content_updates.dart';
 import '../content/ports/pack_installer.dart';
 import '../diagnosis/ports/model_registry.dart';
+import '../follow_up/ports/reminder_scheduler.dart';
 import '../profiles/ports/profile_store.dart';
 import '../shared/ports/clock.dart';
 import '../shared/ports/id_generator.dart';
@@ -56,6 +57,20 @@ final class InMemoryCaseEventStore
       serverSeq: _serverSeqs[e.eventId],
     ),
   );
+
+  @override
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types) async =>
+      orderForProjection(
+        [
+          for (final e in _events)
+            if (types.contains(e.type)) e,
+        ],
+        (e) => EventOrderKey(
+          eventId: e.eventId,
+          deviceSeq: e.deviceSeq,
+          serverSeq: _serverSeqs[e.eventId],
+        ),
+      );
 
   @override
   Future<List<CaseEvent>> append(List<EventDraft> drafts) async {
@@ -409,5 +424,23 @@ final class InMemoryPackInstaller implements PackInstaller {
   Future<void> commit(String contentVersion, PackOffer offer) async {
     if (diskFails) throw const SyncFailure('disk full');
     installed[contentVersion] = _staged.remove(contentVersion) ?? {};
+  }
+}
+
+final class FakeReminderScheduler implements ReminderScheduler {
+  FakeReminderScheduler({this.fails = false});
+
+  bool fails;
+  final scheduled = <FollowUpReminder>[];
+  var calls = 0;
+
+  @override
+  Future<bool> replaceAll(List<FollowUpReminder> reminders) async {
+    calls++;
+    if (fails) return false;
+    scheduled
+      ..clear()
+      ..addAll(reminders);
+    return true;
   }
 }

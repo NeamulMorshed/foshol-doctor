@@ -113,17 +113,17 @@ Written in Phase 0 Task 12. Index: [`decisions/README.md`](../../../decisions/RE
 | 3 | Guided capture, post-capture quality screen ("retake" / "use anyway") | P1 |
 | 4 | On-device model behind the contract | P0 placeholder, P1 wired, P4 model v1 |
 | 5 | Provisional result on image one | P1 |
-| 6 | Evidence loop (≤3 asks, stoppable, rising-certainty bar, example image per ask) | P2 |
-| 7 | Incidence sampling (skippable → urgency "monitor") | P2 |
+| 6 | Evidence loop (≤3 asks, stoppable, rising-certainty bar, example image per ask) | P2 Built in Phase 2b. |
+| 7 | Incidence sampling (skippable → urgency "monitor") | P2 Built in Phase 2b. |
 | 8 | Result screen, the 12-part anatomy of PRD §10.7 | P1 core, P2 complete |
 | 9 | Confidence bands + abstention screen (no ranked list below the floor) | P1 bands, P2 screen |
-| 10 | Out-of-scope screen. **The second out-of-scope in a case routes to a human** (3-roles §6) | P2 |
+| 10 | Out-of-scope screen. **The second out-of-scope in a case routes to a human** (3-roles §6) | P2 Built in Phase 2b. |
 | 11 | Treatment plan: ordered, free-first, quantity not rate, "do not" warning, spoken safety, **gated chemical steps + "call your field worker"**, **"done" tap per step** (`action_taken`) | P1 steps, P2 gating, P3 quantity |
-| 12 | Describe path: part pictures → symptom pictures → 3–5 yes/no (tap or constrained voice with read-back). **Rule scorer, band capped at "fairly sure"**. Camera denied goes here | P2 |
+| 12 | Describe path: part pictures → symptom pictures → 3–5 yes/no (tap or constrained voice with read-back). **Rule scorer, band capped at "fairly sure"**. Camera denied goes here | P2 Built in Phase 2b. |
 | 13 | Voice note (≤ 60 s, never transcribed, playback/re-record/send, stated commitment) | P2 |
 | 14 | Escalation ladder: named worker (call · request visit · send case), DAE office (**hours, closed-never-looks-open, directions, last-verified, "this number is wrong"**), call centre | P2 |
 | 15 | Call-centre quick dial, works offline | P2 |
-| 16 | **Follow-up and outcome** (moved from P3): local reminder → 4 picture answers → "no change" re-diagnose / "worse" escalates immediately, top priority. **One reminder, then quiet.** Consented before/after photo | **P2** |
+| 16 | **Follow-up and outcome** (moved from P3): local reminder → 4 picture answers → "no change" re-diagnose / "worse" escalates immediately, top priority. **One reminder, then quiet.** Consented before/after photo | **P2** Built in Phase 2b. |
 | 17 | Nearby alerts (targeted crop × stage × radius, **staff-approved**, no counts below k) | P3 |
 | 18 | Share with a neighbour (on-device card: **pack reference symptom image** + name + first free action + audio; preview; hosted fallback link) | P3 |
 | 19 | History (khata, under Me since amendment-04) grouped by field; "diagnose again" / "ask about this" | P3 |
@@ -132,8 +132,8 @@ Written in Phase 0 Task 12. Index: [`decisions/README.md`](../../../decisions/RE
 | 22 | Offline-first sync, built **before** features | P1 |
 | 23 | Full audio on every screen, enforced in CI | P1 onward |
 | 24 | Settings (language, **voice speed**, auto-play, alert radius, notifications, storage, consent) | P3 |
-| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Gallery · Diagnose · Help · Me** (PRD §21 had Khata; amendment-04) | P1 shell, P3 cards |
-| — | **"This isn't right"** (dispute) on the result screen → review queue | P2 |
+| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Gallery · Diagnose · Help · Khata** (PRD §21 had Khata in slot 2; amendment-04 moved it under Me; amendment-06 returns it to the bar, in slot 4) | P1 shell, P3 cards |
+| — | **"This isn't right"** (dispute) on the result screen → review queue | P2 Built in Phase 2b. |
 | — | **My escalated cases** under Help (sent vs waiting vs answered) | P2 |
 | — | Coming Soon states (labelled, no fake data, demand tap) | P3 (first to cut) |
 | — | Cross-cutting states: offline marker, syncing count, determinate loading, camera denied, storage full (warn before capture, offer to clear synced images), audio unavailable marker, stale content marker, spoken empty states (flows §15) | every phase, in the Definition of Done |

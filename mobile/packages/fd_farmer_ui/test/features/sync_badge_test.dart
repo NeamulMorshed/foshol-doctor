@@ -32,6 +32,7 @@ void main() {
         Routes.diagnose,
         extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
       );
+      await settleToResult(tester);
       expect(trigger.calls, 1);
 
       ProviderScope.containerOf(
@@ -40,8 +41,8 @@ void main() {
       await tester.pump(const Duration(seconds: 16));
       await tester.pumpAndSettle();
 
-      // Five events (opened, evidence, inference, presented, treatment) and one photo.
-      expect(find.text('৬'), findsOneWidget);
+      // Seven events (opened, evidence, inference, incidence, presented, treatment, follow-up) and one photo.
+      expect(find.text('৮'), findsOneWidget);
     },
   );
 }

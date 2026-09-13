@@ -20,32 +20,32 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | 2 | `onboardName` | Me › this profile | 2, 20 | 3 | ○ | no | no | Name is optional and asked later, with the profile chooser; a voice clip or typed. Not part of first run (C1) |
 | 3 | `onboardLocation` | first run | 1 | 1 | ● as a list picker · restyled in 1c | no | **no** | Replaced by the district → upazila → union picker that's already built. No GPS at first run (C2) |
 | 4 | `profileChooser` | L0 profile chooser | 2 | 3 | ○ | no | no | Only shown when there's more than 1 profile. "Helping someone else" is the role answer from first run |
-| 5 | `home` | Home | Home row | 1 shell · 2 & 3 cards | ◐ · restyled in 1c | no | no | A computed ranking with at most 4 cards, a new "worker replied" card, and a spoken empty state (C6) |
+| 5 | `home` | Home | Home row | 1 shell · 2 & 3 cards | ◐ · restyled in 1c · the follow-up card in 2b | no | no | A computed ranking with at most 4 cards, a new "worker replied" card, and a spoken empty state (C6). A due follow-up comes first (2b) |
 | 6 | `alertDetail` | Alert detail | 17 | 3 | ○ | arrives by sync | no | No count below k = 5. "আমার জমি দেখুন" opens Diagnose with this problem as the hypothesis |
-| 7 | `diagnoseEntry` | Diagnose | 3, 12, 13 | 2 | ○ (the camera opens directly) | no | no | Keep all three inputs; the photo is the default and the largest |
+| 7 | `diagnoseEntry` | Diagnose | 3, 12, 13 | 2 | ◐ photo and describe (2b); the voice note is 2c | no | no | Keep all three inputs; the photo is the default and the largest |
 | 8 | `capturePhoto` · view | Guided capture | 3 | 1 | ● · restyled in 1c | no | no | Checklist chips and the coaching line already match. Restyle only |
 | 8b | `capturePhoto` · rejected | Quality check | 3 | 1 | ● quality screen · restyled in 1c | no | no | Keep "use anyway" (PRD #3) |
 | 8c | `capturePhoto` · gallery | — | 3 | — | withdrawn | no | no | Withdrawn: only the Gallery tab is called গ্যালারি (amendment-04 G6) |
 | 9 | `captureMatch` | Describe path | 12 | 2 | replaced | no | no | Replaced by the Gallery tab (amendment-04 §2.8); the describe path keeps row 11 |
 | 10 | `captureVoice` | Voice note | 13 | 2 | ○ | **to send** (queued) | optional at send | 60 s or less, never transcribed. States when a reply will come. Queued, then sent, then answered (C7) |
-| 11 | `symptomQ` | Describe path | 12 | 2 | ○ | no | no | Rule scorer, 3–5 questions, picture answers where possible |
+| 11 | `symptomQ` | Describe path | 12 | 2 | ● 2b | no | no | Rule scorer, 3–5 questions, picture answers where possible. Taps only; spoken yes/no is deferred (C20) |
 | 12 | `whichField` | Which field? | 20 | 3 | ○ | no | no | Asked **after** the provisional result, and only with more than 1 field (C5) |
-| 13 | `provisional` | Provisional result | 5, 9 | 1 core · 2 | ◐ result on image one · restyled in 1c | no | no | Three dots: 3 = `very_sure`, 2 = `fairly_sure`, 1 = `unsure`; `dont_know` shows none and replaces the screen (C3; decided in phase-1c P1c-3) |
-| 14 | `captureAsk` | Evidence loop | 6 | 2 | ○ | no | no | An example image with every ask; at most 3 asks; stop at any time |
-| 15 | `evidenceLoop` | Evidence loop | 6 | 2 | ○ | no | no | A rising-certainty row, as in the prototype |
-| 16 | `incidence` | Incidence sampling | 7 | 2 | ○ | no | no | Skippable; skipping sets the urgency to "monitor" |
-| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ · restyled in 1c | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3 |
-| 18 | `resultUnsure` | Unsure screen | 9 | 2 | ○ | no | no | Replaces the result. No ranked list below the floor |
-| 19 | `resultOOS` | Out of scope | 10 | 2 | ○ | no | no | A second out-of-scope result in the same case routes to a person |
+| 13 | `provisional` | Provisional result | 5, 9 | 1 core · 2 | ● 2b | no | no | Three dots: 3 = `very_sure`, 2 = `fairly_sure`, 1 = `unsure`; `dont_know` shows none and replaces the screen (C3; decided in phase-1c P1c-3) |
+| 14 | `captureAsk` | Evidence loop | 6 | 2 | ● 2b | no | no | An example image with every ask; at most 3 asks; stop at any time |
+| 15 | `evidenceLoop` | Evidence loop | 6 | 2 | ● 2b | no | no | A rising-certainty row, as in the prototype. TalkBack reads a word, never a number |
+| 16 | `incidence` | Incidence sampling | 7 | 2 | ● 2b | no | no | Skippable; skipping sets the urgency to "monitor". One tap per plant, 3 or 4 plants, no photos (P2b-6) |
+| 17 | `resultConfident` | Result | 8, 11 | 1 core · 2 complete · 3 extras | ◐ · restyled in 1c | no | no | What I saw, what I ruled out, act within, steps with cost, the don't warning, gated chemical steps, a done tap per step. The nearby line, "worked for others" and Share come in Phase 3. "এটা ঠিক না" records a dispute (2b). |
+| 18 | `resultUnsure` | Unsure screen | 9 | 2 | ● 2b | no | no | Replaces the result. No ranked list below the floor. The call centre stands in for the ladder until 2c |
+| 19 | `resultOOS` | Out of scope | 10 | 2 | ● 2b | no | no | A second out-of-scope result in the same case routes to a person. Until 2c: it leads with the call centre |
 | 20 | `escalate` | Ask a person | 14, 15 | 2 | ◐ call-centre dial · restyled in 1c | send case / visit: **yes** (queued). Calls: no (phone network) | optional at send | Add "এই নম্বরটি ভুল". A closed office never looks open (C14) |
-| 21 | `history` | আমি › আমার খাতা | 19 | 3 | ○ (coming-soon card under Me, 2a) | no | no | Grouped by field. Moved under Me (amendment-04 G1) |
+| 21 | `history` | খাতা (slot 4) | 19 | 2b | ● 2b | no | no | Every diagnosis, newest first, from the event log (`CaseHistory`/`ListCases`, no new event type). Returns to the nav bar (amendment-06) |
 | 22 | `fieldDetail` | Field | 20 | 3 | ○ | no | no | The field's name is a voice clip, never transcribed. No size or GPS entry |
 | 23 | `caseDetail` | Case | 19 | 3 | ○ | no | no | What was found, what was advised, what happened. Diagnose again · ask about this |
-| 24 | `followUp` | Follow-up | 16 | 2 | ○ | no | no | The prompt names the farmer and the field. One reminder, then quiet |
-| 25 | `outcomeRecorded` | Outcome | 16 | 2 | ○ | "worse" escalation: queued | no | "খারাপ হয়েছে" escalates immediately, top priority |
+| 24 | `followUp` | Follow-up | 16 | 2 | ● 2b | no | no | The prompt names the farmer and the field (from Phase 3, C21). One reminder, then quiet |
+| 25 | `outcomeRecorded` | Outcome | 16 | 2 | ● 2b (the escalation itself is 2c) | "worse" escalation: queued | no | "খারাপ হয়েছে" escalates immediately, top priority |
 | 26 | `help` | সাহায্য | 14, 15 | 2 | ◐ · restyled in 1c | calls: no | no | — |
 | 27 | `sentCases` | My sent cases | — | 2 | ○ | status arrives by sync | no | Queued, sent and answered look different (C7) |
-| 28 | `me` | আমি | — | 1 · 3 | ◐ · restyled in 1c | no | no | Sync status as a plain sentence. Switch farmer comes in Phase 3 |
+| 28 | `me` | আমি | — | 1 · 3 | removed (amendment-06) | no | no | Enrolment under Help |
 | 29 | `settings` | Settings | 24 | 3 | ○ | no | no | Consent withdrawal gets its own confirmation screen (C8) |
 | 30 | `learn` | শিখুন | 21 | 3 | ○ | no | no | Browsed by picture category. No search |
 | 31 | `learnTopic` | Learn topic | 21 | 3 | ○ | no | no | Fully offline, from the content pack |
@@ -76,7 +76,9 @@ Legend. **Today:** ● built and working (unstyled) · ◐ partly built · ○ n
 | C16 | Prototype has a dark mode | Outdoor sunlight | Keep the dark tokens. Light is the default; dark follows the system setting. Check outdoor contrast in Phase 3.5 |
 | C17 | IA §4: a field-worker console | ADR-0007: a review page instead for the MVP; the console is the first post-MVP increment | Carry the console's queue types and override screen over to the Phase 2 review page. Build the console after the MVP |
 | C18 | IA §5 institutional dashboard · IA §6 SMS | Neither is in plan §12's phases | Post-MVP unless the owner reopens them. The IA sections stay as the target |
-| C19 | The owner (2026-09-12): the second tab becomes a Gallery of disease photos | PRD §21 and IA §3.1: slot 2 is খাতা | amendment-04: slot 2 is the Gallery; Khata moves under Me, still Phase 3 |
+| C19 | The owner (2026-09-12): the second tab becomes a Gallery of disease photos | PRD §21 and IA §3.1: slot 2 is খাতা | amendment-04: slot 2 is the Gallery; Khata moves under Me, still Phase 3. amendment-06 (2026-09-13): Khata returns to the bar in slot 4, Me removed |
+| C20 | PRD §10.2: the describe path's questions by tap or constrained voice, read back | Phase 2b: taps only (phase-2b decision P2b-9) | Constrained voice needs an offline Bangla recogniser and a dependency review. Revisit in Phase 3.5 |
+| C21 | Row 24: the follow-up names the farmer and the field | Phase 2b: "আপনার ধান কেমন আছে?" (P2b-13) | Profiles and fields get names in Phase 3 (rows 2 and 22); the notification names them then |
 
 ## 4. Definition of done for a screen (Phases 1c, 2 and 3)
 

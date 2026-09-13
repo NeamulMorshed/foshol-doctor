@@ -52,11 +52,9 @@ void main() {
     );
   });
 
-  testWidgets('my khata says "coming soon" on a quiet card', (tester) async {
+  testWidgets('khata is empty on a quiet card', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('tab-me')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('me-khata')));
+    await tester.tap(find.byKey(const Key('tab-khata')));
     await tester.pumpAndSettle();
 
     expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
@@ -68,6 +66,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('diagnose-now')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start-photo')));
     await tester.pumpAndSettle();
 
     final shutter = tester.widget<FilledButton>(
@@ -118,6 +118,7 @@ void main() {
       models: testModels(scores),
     );
     await go(tester, Routes.diagnose, extra: photo);
+    await settleToResult(tester);
   }
 
   testWidgets(
@@ -203,7 +204,12 @@ void main() {
   testWidgets('"not sure" is one quiet card, with no plan', (tester) async {
     await result(tester, scores: belowFloorScores);
 
-    expect(tester.widget<FasolCard>(find.byType(FasolCard)).tone, CardTone.alt);
+    // The band card is quiet; task 8 adds a second card ("what to ask a
+    // person") alongside it, so only the first is asserted here.
+    expect(
+      tester.widget<FasolCard>(find.byType(FasolCard).first).tone,
+      CardTone.alt,
+    );
     expect(find.byType(NumberedStep), findsNothing);
   });
 

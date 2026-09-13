@@ -24,13 +24,27 @@ final class DriftCaseEventStore
   final DateTime Function() _now;
 
   @override
-  Future<List<CaseEvent>> eventsFor(CaseId caseId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT envelope, server_seq FROM case_events WHERE case_id = ?',
-          variables: [Variable.withString(caseId)],
-        )
-        .get();
+  Future<List<CaseEvent>> eventsFor(CaseId caseId) => _ordered(
+    'SELECT envelope, server_seq FROM case_events WHERE case_id = ?',
+    [Variable.withString(caseId)],
+  );
+
+  // The type lives inside the envelope; SQLite's JSON functions read it, so schema v1
+  // needs no new column (phase-2b decision P2b-16).
+  @override
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types) async {
+    if (types.isEmpty) return const [];
+    final wires = [for (final t in types) t.wire];
+    return _ordered(
+      'SELECT envelope, server_seq FROM case_events '
+      "WHERE json_extract(envelope, '\$.type') IN "
+      '(${List.filled(wires.length, '?').join(', ')})',
+      [for (final w in wires) Variable.withString(w)],
+    );
+  }
+
+  Future<List<CaseEvent>> _ordered(String sql, List<Variable> variables) async {
+    final rows = await _db.customSelect(sql, variables: variables).get();
     final events = [
       for (final row in rows)
         (

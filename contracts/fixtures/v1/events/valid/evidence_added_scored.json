@@ -1,0 +1,29 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000031",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 31,
+  "type": "evidence_added",
+  "schema_version": 1,
+  "device_time": "2026-10-05T08:00:31.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "evidence_type": "lesion_margin",
+    "model_scores": {
+      "model_version": "placeholder-0.1.0",
+      "scores": {
+        "bacterial_leaf_blight": 0.6,
+        "brown_spot": 0.3,
+        "tungro": 0.05,
+        "healthy": 0.03,
+        "not_rice_leaf": 0.02
+      },
+      "observed_signs": []
+    },
+    "quality_weight": 0.5
+  },
+  "payload_sha256": "d1c63c1dacc24cb50267ea5557ee1e2077b40b1839d0c70a61a85d201a869a12"
+}

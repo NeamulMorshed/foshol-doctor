@@ -38,10 +38,15 @@ def test_builds_rules_copy_and_locations_into_one_file(pack, tmp_path):
     assert out["format"] == 1
     assert out["content_version"] == "fixture-rice@0.1.0"
     assert out["call_centre"] == "16123"
-    assert out["evidence_policy"] == {
-        "model_eligible": ["leaf_closeup", "lesion_margin"],
-        "max_extra_asks": 3,
-    }
+    lock = yaml.safe_load((pack / "images.lock").read_text(encoding="utf-8"))
+    policy = out["evidence_policy"]
+    assert policy["model_eligible"] == ["leaf_closeup", "lesion_margin"]
+    assert policy["max_extra_asks"] == 3
+    [margin] = policy["asks"]
+    assert margin["between"] == ["bacterial_leaf_blight", "brown_spot"]
+    assert margin["example"]["file"] == f"images/{lock['photo.blb.2']['sha256']}.jpg"
+    assert (dest / margin["example"]["file"]).is_file()
+    assert policy["default_ask"]["example"]["key"] == "photo.blb.1"
     assert out["treatments"]["blb_standard"]["act_within_key"] == "treatment.blb.act_within"
     assert out["problems"]["bacterial_leaf_blight"]["treatment_id"] == "blb_standard"
     [district] = out["locations"]
@@ -165,3 +170,19 @@ def test_a_real_photo_missing_from_the_image_dir_fails(pack, tmp_path):
         build_pack(pack, "dev", tmp_path / "out")
 
     assert f"images.lock: photo.blb.1 is a photo but {sha}.jpg is missing" in error.value.errors
+
+
+def test_builds_the_describe_rules_with_their_pictures(pack, tmp_path):
+    dest = build_pack(pack, "dev", tmp_path / "out")
+    describe = built(dest)["describe"]
+    lock = yaml.safe_load((pack / "images.lock").read_text(encoding="utf-8"))
+
+    assert [p["id"] for p in describe["parts"]] == ["leaf", "whole_plant"]
+    stunted = next(s for s in describe["symptoms"] if s["id"] == "stunted")
+    assert stunted["image"]["file"] == f"images/{lock['photo.tungro.1']['sha256']}.jpg"
+    assert (dest / stunted["image"]["file"]).is_file()
+    assert [q["id"] for q in describe["questions"]] == [
+        "spread_fast",
+        "neighbours_affected",
+        "rain_or_flood",
+    ]

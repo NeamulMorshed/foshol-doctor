@@ -62,14 +62,16 @@ class QualityScreen extends ConsumerWidget {
               speakOnTap: true,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           BigButton(
             key: const Key('retake'),
             textKey: UiKeys.qualityRetake,
             icon: Icons.replay,
             onPressed: () async {
               await ref.read(evidencePhotosProvider).discard(photo.path);
-              if (context.mounted) context.pushReplacement(Routes.capture);
+              if (context.mounted) {
+                context.pushReplacement(Routes.capture, extra: photo.request);
+              }
             },
           ),
           const SizedBox(height: FasolSize.gap),

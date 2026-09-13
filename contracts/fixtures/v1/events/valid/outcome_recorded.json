@@ -1,0 +1,18 @@
+{
+  "event_id": "01920000-0000-7000-8000-000000000041",
+  "case_id": "01920000-0000-7000-8000-0000000000c3",
+  "profile_id": "01920000-0000-7000-8000-0000000000f1",
+  "organization_id": "01920000-0000-7000-8000-0000000000a1",
+  "device_id": "01920000-0000-7000-8000-0000000000d1",
+  "device_seq": 41,
+  "type": "outcome_recorded",
+  "schema_version": 1,
+  "device_time": "2026-10-05T08:00:41.000Z",
+  "content_version": "fixture-rice@0.1.0",
+  "model_version": "placeholder-0.1.0",
+  "payload": {
+    "outcome": "worse",
+    "treatment_id": "blb_standard"
+  },
+  "payload_sha256": "f32f71d38b4d86fe32318427a7a600af115cbe8af2ad80a2ec91fc9631c4b389"
+}

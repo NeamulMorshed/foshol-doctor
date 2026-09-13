@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 
-// Home · Gallery · Diagnose · Help · Me (amendment-04; PRD §21 had Khata). Diagnose is a
-// centre that opens the camera directly (flows §5.1); it isn't a tab. The prototype's
+// Home · Gallery · Diagnose · Help · Khata (amendment-04 G1 reversed 2026-09-13: khata is
+// every diagnosis, automatically; Me is gone, enrolment lives under Help). Diagnose is a
+// raised centre that asks how to show the plant (row 7); it isn't a tab. The prototype's
 // bar (`.bottomnav`), with 56dp targets (reconciliation C10).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -40,7 +41,13 @@ class AppShell extends StatelessWidget {
                 ),
                 const Expanded(child: _DiagnoseButton()),
                 _Tab('tab-help', Icons.support_agent, UiKeys.navHelp, shell, 2),
-                _Tab('tab-me', Icons.person_outline, UiKeys.navMe, shell, 3),
+                _Tab(
+                  'tab-khata',
+                  Icons.menu_book_outlined,
+                  UiKeys.navKhata,
+                  shell,
+                  3,
+                ),
               ],
             ),
           ),
@@ -69,7 +76,7 @@ class _DiagnoseButton extends StatelessWidget {
               padding: EdgeInsets.zero,
               minimumSize: const Size.square(64),
             ),
-            onPressed: () => context.push(Routes.capture),
+            onPressed: () => context.push(Routes.start),
             child: Icon(Icons.photo_camera, size: 30, semanticLabel: label),
           ),
         ),

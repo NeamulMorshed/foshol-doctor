@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('the bar has Home, Gallery, Diagnose, Help and Me', (
+  testWidgets('the bar has Home, Gallery, Diagnose, Help and Khata', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -15,21 +15,19 @@ void main() {
       'tab-gallery',
       'tab-diagnose',
       'tab-help',
-      'tab-me',
+      'tab-khata',
     ]) {
       expect(find.byKey(Key(tab)), findsOneWidget, reason: tab);
     }
   });
 
-  testWidgets('Diagnose in the bar opens the camera, not a tab', (
-    tester,
-  ) async {
+  testWidgets('Diagnose in the bar asks how to show the plant', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.byKey(const Key('tab-diagnose')));
     await tester.pumpAndSettle();
 
-    expect(location(tester), Routes.capture);
+    expect(location(tester), Routes.start);
   });
 
   testWidgets('Help dials the call centre from the pack', (tester) async {

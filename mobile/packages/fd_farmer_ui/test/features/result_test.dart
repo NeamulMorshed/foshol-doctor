@@ -67,6 +67,7 @@ void main() {
       showTestModel: showTestModel,
     );
     await go(tester, Routes.diagnose, extra: photo);
+    await settleToResult(tester);
   }
 
   List<CaseEventType> types() => [for (final e in store.all) e.type];

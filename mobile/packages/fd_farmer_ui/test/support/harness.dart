@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:fd_application/fd_application.dart';
@@ -22,6 +23,24 @@ final class FakeVoice implements Voice {
 
   @override
   Future<void> stop() async {}
+}
+
+// A store whose read fails, as a real one occasionally does (F9): a screen built on
+// it must show its empty state, never an uncaught error.
+final class FailingCaseEventStore implements CaseEventStore {
+  const FailingCaseEventStore();
+
+  @override
+  Future<List<CaseEvent>> eventsFor(CaseId caseId) =>
+      throw UnimplementedError('not used by this fake');
+
+  @override
+  Future<List<CaseEvent>> append(List<EventDraft> drafts) =>
+      throw UnimplementedError('not used by this fake');
+
+  @override
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types) =>
+      throw StateError('the store failed to read');
 }
 
 final class FakeDialer implements Dialer {
@@ -128,18 +147,169 @@ final class MutableClock implements Clock {
   void pass(Duration d) => time = time.add(d);
 }
 
+final class FakeNotificationPermission implements NotificationPermission {
+  FakeNotificationPermission({
+    this.isGranted = false,
+    this.grantsOnRequest = true,
+  });
+
+  bool isGranted;
+  final bool grantsOnRequest;
+  var requests = 0;
+
+  // Set to make the next request() fail, as a plugin channel occasionally does.
+  Object? requestError;
+
+  @override
+  Future<bool> granted() async => isGranted;
+
+  @override
+  Future<bool> request() async {
+    requests++;
+    if (requestError case final error?) throw error;
+    isGranted = grantsOnRequest;
+    return isGranted;
+  }
+}
+
+final class FakeFollowUpTaps implements FollowUpTaps {
+  FakeFollowUpTaps({this.launched});
+
+  final CaseId? launched;
+  final _taps = StreamController<CaseId>.broadcast();
+
+  void tap(CaseId caseId) => _taps.add(caseId);
+
+  @override
+  Future<CaseId?> launchedWith() async => launched;
+
+  @override
+  Stream<CaseId> get taps => _taps.stream;
+}
+
+// A treated case, as the result screen leaves it: due three days after `at`.
+Future<CaseId> treatedCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  DateTime at,
+) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  final caseId = ids.newCaseId();
+  for (final command in [
+    const OpenCase(cropId: 'rice', unionId: 'fixture-union-1'),
+    PresentDiagnosis(
+      problemId: 'bacterial_leaf_blight',
+      band: ConfidenceBand.verySure,
+      presentedAt: at,
+    ),
+  ]) {
+    await cases(caseId: caseId, profileId: testProfile.id, command: command);
+  }
+  return caseId;
+}
+
+// A case where the app never named a problem: the LAST diagnosis_presented has a null
+// problemId, exactly as PresentResult writes for every abstain reason (task K4). `reason`
+// distinguishes "not rice" (out of scope) from "not sure" (below the confidence floor) —
+// the only place that distinction survives is the case's inference_recorded event.
+Future<CaseId> abstainedCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  DateTime at, {
+  required AbstainReason reason,
+}) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  final caseId = ids.newCaseId();
+  final topId = reason == AbstainReason.outOfScope
+      ? 'not_rice_leaf'
+      : 'bacterial_leaf_blight';
+  final topScore = reason == AbstainReason.outOfScope ? 0.7 : 0.3;
+  for (final command in [
+    const OpenCase(cropId: 'rice', unionId: 'fixture-union-1'),
+    RecordInference(
+      InferenceResult(
+        modelVersion: 'placeholder-0.1.0',
+        contentVersion: 'fixture-rice@0.1.0',
+        candidates: [Candidate(topId, topScore)],
+        band: ConfidenceBand.dontKnow,
+        abstainReason: reason,
+        observedSigns: const [],
+        evidenceCount: 1,
+      ),
+    ),
+    PresentDiagnosis(
+      problemId: null,
+      band: ConfidenceBand.dontKnow,
+      presentedAt: at,
+    ),
+  ]) {
+    await cases(caseId: caseId, profileId: testProfile.id, command: command);
+  }
+  return caseId;
+}
+
+// Closes an existing case (e.g. after treatedCase), for a khata row's "closed" pill.
+Future<void> closeCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  CaseId caseId,
+  DateTime at,
+) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  await cases(
+    caseId: caseId,
+    profileId: testProfile.id,
+    command: const CloseCase(),
+  );
+}
+
 const testPackKeys = [
   'loc.fixture_district',
   'loc.fixture_upazila',
   'loc.fixture_union_1',
   'loc.fixture_union_2',
+  'ask.lesion_margin',
+  'ask.leaf_closeup',
+  'describe.part.leaf',
+  'describe.part.whole_plant',
+  'describe.symptom.margin_streaks',
+  'describe.symptom.brown_spots',
+  'describe.symptom.yellow_orange',
+  'describe.symptom.stunted',
+  'describe.q.spread_fast',
+  'describe.q.neighbours_affected',
+  'describe.q.rain_or_flood',
 ];
 
-// Every line's text is "bn:<key>", so tests find copy without knowing Bangla.
+// Every line's text is "bn:<key>", so tests find copy without knowing Bangla. [texts]
+// swaps in real words for a few keys, for a test that measures their fit.
 PackCopy testCopy({
   List<String> extraKeys = const [],
   Map<String, ProblemCopy> problems = const {},
   String? callCentre = '16123',
+  bool withDescribe = true,
+  Map<String, String> texts = const {},
 }) => PackCopy(
   contentVersion: 'fixture-rice@0.1.0',
   language: 'bn',
@@ -162,9 +332,11 @@ PackCopy testCopy({
   ],
   lines: {
     for (final key in [...UiKeys.all, ...testPackKeys, ...extraKeys])
-      key: CopyLine(key: key, text: 'bn:$key'),
+      key: CopyLine(key: key, text: texts[key] ?? 'bn:$key'),
   },
   problems: problems,
+  images: {'photo.blb.1': photoUri('blb.1'), 'photo.blb.2': photoUri('blb.2')},
+  describe: withDescribe ? testDescribeCopy() : null,
 );
 
 const testProfile = FarmerProfile(
@@ -228,6 +400,63 @@ const lookAlikeScores = {
   'not_rice_leaf': 0.02,
 };
 
+// A second look at the lesion margin that settles a look-alike: with lookAlikeScores it
+// combines to BLB at about 0.90, "very sure".
+const sharpScores = {
+  'bacterial_leaf_blight': 0.98,
+  'brown_spot': 0.005,
+  'tungro': 0.005,
+  'healthy': 0.005,
+  'not_rice_leaf': 0.005,
+};
+
+// The fixture pack's asks (content/packs/fixture-rice/rules/evidence_policy.yaml).
+final testMarginAsk = EvidenceAsk(
+  evidenceType: EvidenceType.lesionMargin,
+  promptKey: 'ask.lesion_margin',
+  exampleKey: 'photo.blb.2',
+  between: {'bacterial_leaf_blight', 'brown_spot'},
+);
+final testLeafAsk = EvidenceAsk(
+  evidenceType: EvidenceType.leafCloseup,
+  promptKey: 'ask.leaf_closeup',
+  exampleKey: 'photo.blb.1',
+);
+
+// Answers each photo with the next scores in turn, then repeats the last.
+final class InTurnModel implements DiagnosisModel {
+  InTurnModel(this.answers);
+
+  final List<Map<String, double>> answers;
+  var _next = 0;
+
+  @override
+  String get modelVersion => 'placeholder-0.1.0';
+
+  @override
+  Future<ModelScores> score(ModelInput input) async {
+    final i = _next < answers.length ? _next : answers.length - 1;
+    _next++;
+    return ModelScores(modelVersion: modelVersion, scores: answers[i]);
+  }
+}
+
+ModelRegistry testModelsInTurn(List<Map<String, double>> answers) =>
+    InMemoryModelRegistry(
+      activeVersion: 'placeholder-0.1.0',
+      installed: {
+        'placeholder-0.1.0': InstalledModel(
+          model: InTurnModel(answers),
+          calibration: const Calibration(
+            temperature: 1,
+            defaultFloor: 0.5,
+            verySureAt: 0.85,
+            fairlySureAt: 0.65,
+          ),
+        ),
+      },
+    );
+
 ModelRegistry testModels([Map<String, double> scores = confidentBlb]) =>
     InMemoryModelRegistry(
       activeVersion: 'placeholder-0.1.0',
@@ -266,10 +495,138 @@ AgronomyRules testRules() => FakeAgronomyRules(
   activeVersion: 'fixture-rice@0.1.0',
   packs: {
     'fixture-rice@0.1.0': CaseRules(
-      modelEligible: {EvidenceType.leafCloseup},
+      modelEligible: {EvidenceType.leafCloseup, EvidenceType.lesionMargin},
       treatments: [testBlbTreatment],
+      asks: [testMarginAsk],
+      defaultAsk: testLeafAsk,
+      describe: testDescribeRules,
+      problemIds: const [
+        'bacterial_leaf_blight',
+        'brown_spot',
+        'tungro',
+        'healthy',
+        'not_rice_leaf',
+      ],
     ),
   },
+);
+
+// The fixture pack's describe rules (content/packs/fixture-rice/describe/rules.yaml).
+final testDescribeRules = DescribeRules(
+  floor: 0.5,
+  fairlySureAt: 0.65,
+  symptoms: [
+    DescribeSymptom(
+      id: 'margin_streaks',
+      part: 'leaf',
+      scores: const {
+        'bacterial_leaf_blight': 0.6,
+        'brown_spot': 0.15,
+        'tungro': 0.15,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'brown_spots',
+      part: 'leaf',
+      scores: const {
+        'brown_spot': 0.6,
+        'bacterial_leaf_blight': 0.2,
+        'tungro': 0.1,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'yellow_orange',
+      part: 'leaf',
+      scores: const {
+        'tungro': 0.6,
+        'bacterial_leaf_blight': 0.15,
+        'brown_spot': 0.15,
+        'healthy': 0.1,
+      },
+    ),
+    DescribeSymptom(
+      id: 'stunted',
+      part: 'whole_plant',
+      scores: const {
+        'tungro': 0.7,
+        'bacterial_leaf_blight': 0.1,
+        'brown_spot': 0.1,
+        'healthy': 0.1,
+      },
+    ),
+  ],
+  questions: [
+    DescribeQuestion(
+      id: 'spread_fast',
+      yes: const {'bacterial_leaf_blight': 1.5, 'tungro': 1.3},
+      no: const {'brown_spot': 1.3, 'healthy': 1.2},
+    ),
+    DescribeQuestion(
+      id: 'neighbours_affected',
+      yes: const {
+        'bacterial_leaf_blight': 1.3,
+        'tungro': 1.5,
+        'brown_spot': 1.2,
+      },
+      no: const {'healthy': 1.5},
+    ),
+    DescribeQuestion(
+      id: 'rain_or_flood',
+      yes: const {'bacterial_leaf_blight': 1.6},
+      no: const {'brown_spot': 1.2},
+    ),
+  ],
+);
+
+DescribeCopy testDescribeCopy() => DescribeCopy(
+  parts: const [
+    DescribePartCopy(
+      id: 'leaf',
+      nameKey: 'describe.part.leaf',
+      icon: DescribeIcon.leaf,
+    ),
+    DescribePartCopy(
+      id: 'whole_plant',
+      nameKey: 'describe.part.whole_plant',
+      icon: DescribeIcon.wholePlant,
+    ),
+  ],
+  symptoms: [
+    DescribeSymptomCopy(
+      id: 'margin_streaks',
+      part: 'leaf',
+      nameKey: 'describe.symptom.margin_streaks',
+      imageUri: photoUri('blb.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'brown_spots',
+      part: 'leaf',
+      nameKey: 'describe.symptom.brown_spots',
+      imageUri: photoUri('brown_spot.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'yellow_orange',
+      part: 'leaf',
+      nameKey: 'describe.symptom.yellow_orange',
+      imageUri: photoUri('tungro.1'),
+    ),
+    DescribeSymptomCopy(
+      id: 'stunted',
+      part: 'whole_plant',
+      nameKey: 'describe.symptom.stunted',
+      imageUri: photoUri('tungro.1'),
+    ),
+  ],
+  questions: const [
+    DescribeQuestionCopy(id: 'spread_fast', key: 'describe.q.spread_fast'),
+    DescribeQuestionCopy(
+      id: 'neighbours_affected',
+      key: 'describe.q.neighbours_affected',
+    ),
+    DescribeQuestionCopy(id: 'rain_or_flood', key: 'describe.q.rain_or_flood'),
+  ],
 );
 
 const testDevice = DeviceContext(
@@ -286,6 +643,9 @@ Future<void> pumpApp(
   InMemoryProfileStore? profiles,
   SequentialIds? ids,
   InMemoryCaseEventStore? store,
+  // Overrides caseEventStoreProvider alone (F9: a store read that fails), leaving
+  // mediaQueueProvider/syncBacklogProvider on the normal in-memory store.
+  CaseEventStore? caseEventStore,
   FakeCaptureCamera? camera,
   FakeEvidencePhotos? photos,
   FakeFrameCheck? frameCheck,
@@ -293,10 +653,13 @@ Future<void> pumpApp(
   AgronomyRules? rules,
   ModelRegistry? models,
   bool showTestModel = false,
-  FakeDeviceEnrolment? enrolment,
+  DeviceEnrolment? enrolment,
   FakeSyncTrigger? syncTrigger,
   String enrolmentCode = '',
   FakeTelemetry? telemetry,
+  FakeReminderScheduler? reminders,
+  FakeNotificationPermission? permission,
+  FakeFollowUpTaps? followUpTaps,
 }) async {
   final packCopy = copy ?? testCopy();
   final profileStore = profiles ?? InMemoryProfileStore();
@@ -323,7 +686,7 @@ Future<void> pumpApp(
           frameCheck ?? FakeFrameCheck(),
         ),
         clockProvider.overrideWithValue(clock ?? MutableClock()),
-        caseEventStoreProvider.overrideWithValue(events),
+        caseEventStoreProvider.overrideWithValue(caseEventStore ?? events),
         agronomyRulesProvider.overrideWithValue(rules ?? testRules()),
         modelRegistryProvider.overrideWithValue(models ?? testModels()),
         deviceContextProvider.overrideWithValue(testDevice),
@@ -334,6 +697,14 @@ Future<void> pumpApp(
         syncTriggerProvider.overrideWithValue(syncTrigger ?? FakeSyncTrigger()),
         enrolmentCodeProvider.overrideWithValue(enrolmentCode),
         if (telemetry != null) telemetryProvider.overrideWithValue(telemetry),
+        reminderSchedulerProvider.overrideWithValue(
+          reminders ?? FakeReminderScheduler(),
+        ),
+        notificationPermissionProvider.overrideWithValue(
+          permission ?? FakeNotificationPermission(),
+        ),
+        if (followUpTaps != null)
+          followUpTapsProvider.overrideWithValue(followUpTaps),
       ],
       child: const FasolApp(),
     ),
@@ -365,10 +736,38 @@ String location(WidgetTester tester) {
       : configuration.uri.path;
 }
 
+// Walks the photo flow's in-between screens the quickest way: "থাক" at an ask, and
+// skip incidence (phase-2b Task 7).
+Future<void> settleToResult(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    final key = switch (location(tester)) {
+      Routes.provisional => 'ask-enough',
+      Routes.incidence => 'incidence-skip',
+      _ => null,
+    };
+    if (key == null) return;
+    // A screen may leave the button below the fold (incidence leads with the answer):
+    // scroll to it first, as a farmer would.
+    await tester.scrollUntilVisible(
+      find.byKey(Key(key)),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+}
+
 String bn(String key) => 'bn:$key';
 
 // The fixture pack's BLB and brown-spot copy, as the result screen reads it.
-PackCopy resultCopy() => testCopy(
+PackCopy resultCopy({Map<String, String> texts = const {}}) => testCopy(
+  texts: texts,
   extraKeys: const [
     'problem.blb.name',
     'problem.blb.sign.margin',

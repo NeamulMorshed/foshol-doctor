@@ -13,6 +13,11 @@ const _device = DeviceContext(
 );
 const _opened = CaseOpened(cropId: 'rice', unionId: 'u1');
 const _leaf = EvidenceAdded(evidenceType: EvidenceType.leafCloseup);
+final _followUp = FollowUpScheduled(
+  treatmentId: 'blb_standard',
+  dueOn: DateTime.utc(2026, 10, 1),
+);
+const _closed = CaseClosed();
 
 var _nextId = 0;
 
@@ -151,6 +156,42 @@ void caseEventStoreContract(
         expect(await store.eventsFor(contractCaseA), hasLength(2));
       },
     );
+
+    test(
+      'eventsOfTypes finds those types in every case, in device_seq order',
+      () async {
+        await store.append([
+          contractDraft(contractCaseA, _opened),
+          contractDraft(contractCaseA, _followUp),
+        ]);
+        await store.append([
+          contractDraft(contractCaseB, _opened),
+          contractDraft(contractCaseB, _followUp),
+          contractDraft(contractCaseB, _closed),
+        ]);
+
+        final events = await store.eventsOfTypes({
+          CaseEventType.followUpScheduled,
+          CaseEventType.caseClosed,
+        });
+
+        expect(
+          [for (final e in events) (e.caseId, e.type, e.deviceSeq)],
+          [
+            (contractCaseA, CaseEventType.followUpScheduled, 2),
+            (contractCaseB, CaseEventType.followUpScheduled, 4),
+            (contractCaseB, CaseEventType.caseClosed, 5),
+          ],
+        );
+        expect(events.first.payload, _followUp.toJson());
+      },
+    );
+
+    test('eventsOfTypes with no types finds nothing', () async {
+      await store.append([contractDraft(contractCaseA, _opened)]);
+
+      expect(await store.eventsOfTypes({}), isEmpty);
+    });
 
     test('a deferred event leaves pending until its retry time', () async {
       final [opened, leaf] = await store.append([
