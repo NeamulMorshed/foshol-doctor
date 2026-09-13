@@ -93,7 +93,8 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
     return _questionStep(question, describe.questions.length);
   }
 
-  Widget _heading(String key) => FasolCard(
+  Widget _heading(String key, {required IconData icon}) => FasolCard(
+    icon: icon,
     speak: [key],
     child: SpokenText(
       key,
@@ -107,7 +108,7 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
     lines: const [UiKeys.describePart],
     body: ListView(
       children: [
-        _heading(UiKeys.describePart),
+        _heading(UiKeys.describePart, icon: Icons.eco_outlined),
         const SizedBox(height: FasolSize.gap),
         for (final part in describe.parts)
           ChoiceTile(
@@ -125,7 +126,7 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
     lines: const [UiKeys.describeSymptom],
     body: ListView(
       children: [
-        _heading(UiKeys.describeSymptom),
+        _heading(UiKeys.describeSymptom, icon: Icons.grain),
         const SizedBox(height: FasolSize.gap),
         for (final symptom in describe.symptomsFor(_part!))
           ChoiceTile.picture(
@@ -150,7 +151,7 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
         lines: [question.key],
         body: ListView(
           children: [
-            _heading(question.key),
+            _heading(question.key, icon: Icons.help_outline),
             const SizedBox(height: FasolSize.pad),
             BigButton(
               key: const Key('answer-yes'),
