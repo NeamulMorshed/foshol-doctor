@@ -96,6 +96,8 @@ class _KhataList extends ConsumerWidget {
   }
 }
 
+// No dates in v1: there's no spoken-date helper yet, so a row shows only its title,
+// band and status — not when it was opened.
 class _KhataRow extends StatelessWidget {
   const _KhataRow({required this.caseSummary, required this.titleKey});
 
