@@ -84,7 +84,7 @@ class _NotSureViewState extends ConsumerState<NotSureView> {
             speak: [UiKeys.unsureWhatToAsk],
             child: SpokenText(UiKeys.unsureWhatToAsk, speakOnTap: true),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           BigButton(
             key: const Key('ask-person'),
             textKey: UiKeys.resultAskPerson,
@@ -170,7 +170,7 @@ class NotRiceView extends ConsumerWidget {
               speakOnTap: true,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           if (second) ...[
             askPerson,
             const SizedBox(height: FasolSize.gap),
@@ -208,7 +208,7 @@ class OtherCropScreen extends ConsumerWidget {
           speak: [UiKeys.oosOnlyRice],
           child: SpokenText(UiKeys.oosOnlyRice, speakOnTap: true),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: FasolSize.actionGap),
         BigButton(
           key: const Key('ask-person'),
           textKey: UiKeys.resultAskPerson,
@@ -261,7 +261,7 @@ class HealthyView extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: FasolSize.actionGap),
         BigButton(
           key: const Key('ask-person'),
           textKey: UiKeys.resultAskPerson,

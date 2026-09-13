@@ -53,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
             speak: [UiKeys.homeTip],
             child: SpokenText(UiKeys.homeTip, speakOnTap: true),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: FasolSize.actionGap),
           BigButton(
             key: const Key('diagnose-now'),
             textKey: UiKeys.homeDiagnoseNow,

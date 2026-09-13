@@ -77,7 +77,7 @@ class FirstRunScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FasolSize.actionGap),
             BigButton(
               textKey: UiKeys.allow,
               icon: Icons.check,

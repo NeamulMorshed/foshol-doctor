@@ -164,7 +164,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               speak: [UiKeys.captureStorageLow],
               child: SpokenText(UiKeys.captureStorageLow, speakOnTap: true),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FasolSize.actionGap),
             BigButton(
               key: const Key('clear-sent'),
               textKey: UiKeys.captureClearSent,
@@ -193,7 +193,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               speak: [deniedLine],
               child: SpokenText(deniedLine, speakOnTap: true),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FasolSize.actionGap),
             if (canDescribe) ...[
               BigButton(
                 key: const Key('describe-instead'),

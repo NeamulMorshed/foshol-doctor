@@ -22,7 +22,7 @@ class DisputeScreen extends ConsumerWidget {
           speak: [UiKeys.disputeNoted],
           child: SpokenText(UiKeys.disputeNoted, speakOnTap: true),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: FasolSize.actionGap),
         BigButton(
           key: const Key('ask-person'),
           textKey: UiKeys.resultAskPerson,

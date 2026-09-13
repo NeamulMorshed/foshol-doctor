@@ -135,7 +135,7 @@ class _FollowUpScreenState extends ConsumerState<FollowUpScreen> {
               speakOnTap: true,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           if (outcome == Outcome.noChange) ...[
             BigButton(
               key: const Key('take-photo'),

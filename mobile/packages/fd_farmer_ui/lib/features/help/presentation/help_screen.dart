@@ -90,7 +90,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         tone: CardTone.accent,
         icon: Icons.verified_outlined,
         speak: [UiKeys.helpConnected],
-        child: SpokenText(UiKeys.helpConnected),
+        child: SpokenText(UiKeys.helpConnected, speakOnTap: true),
       );
     }
     return Column(
@@ -143,7 +143,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
             speak: [UiKeys.helpIntro],
             child: SpokenText(UiKeys.helpIntro, speakOnTap: true),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: FasolSize.actionGap),
           if (hasNumber)
             BigButton(
               key: const Key('call-centre'),

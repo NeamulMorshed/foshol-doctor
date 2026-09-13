@@ -62,7 +62,7 @@ class QualityScreen extends ConsumerWidget {
               speakOnTap: true,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           BigButton(
             key: const Key('retake'),
             textKey: UiKeys.qualityRetake,

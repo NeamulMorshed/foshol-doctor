@@ -28,7 +28,7 @@ class StartScreen extends ConsumerWidget {
               speakOnTap: true,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FasolSize.actionGap),
           BigButton(
             key: const Key('start-photo'),
             textKey: UiKeys.startPhoto,

@@ -97,7 +97,7 @@ class _DiagnoseScreenState extends ConsumerState<DiagnoseScreen>
               speak: [UiKeys.diagnoseFailed],
               child: SpokenText(UiKeys.diagnoseFailed, speakOnTap: true),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FasolSize.actionGap),
             BigButton(
               textKey: UiKeys.resultTryAgain,
               icon: Icons.photo_camera,
