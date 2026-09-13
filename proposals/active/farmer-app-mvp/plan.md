@@ -132,7 +132,7 @@ Written in Phase 0 Task 12. Index: [`decisions/README.md`](../../../decisions/RE
 | 22 | Offline-first sync, built **before** features | P1 |
 | 23 | Full audio on every screen, enforced in CI | P1 onward |
 | 24 | Settings (language, **voice speed**, auto-play, alert radius, notifications, storage, consent) | P3 |
-| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Gallery · Diagnose · Help · Me** (PRD §21 had Khata; amendment-04) | P1 shell, P3 cards |
+| — | **Home** (ranked: Diagnose Now · alerts · follow-ups due · active problems · tips; spoken empty state) and **bottom nav Home · Gallery · Diagnose · Help · Khata** (PRD §21 had Khata in slot 2; amendment-04 moved it under Me; amendment-06 returns it to the bar, in slot 4) | P1 shell, P3 cards |
 | — | **"This isn't right"** (dispute) on the result screen → review queue | P2 Built in Phase 2b. |
 | — | **My escalated cases** under Help (sent vs waiting vs answered) | P2 |
 | — | Coming Soon states (labelled, no fake data, demand tap) | P3 (first to cut) |
