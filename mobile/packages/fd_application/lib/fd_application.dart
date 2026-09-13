@@ -2,6 +2,7 @@ library;
 
 export 'src/cases/ports/case_event_store.dart';
 export 'src/cases/use_cases/handle_case_command.dart';
+export 'src/cases/use_cases/list_cases.dart';
 export 'src/cases/use_cases/present_result.dart';
 export 'src/cases/use_cases/read_case.dart';
 export 'src/content/ports/agronomy_rules.dart';
