@@ -14,9 +14,8 @@ import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 import '../../capture/presentation/captured_photo.dart';
 import '../../diagnose/presentation/current_diagnosis.dart';
-import '../../result/presentation/band.dart';
 import '../../result/presentation/other_answers.dart';
-import 'certainty_bar.dart';
+import 'answer_card.dart';
 
 // The first answer, shown at once (PRD §10.4), with the one photo that would make it
 // surer (rows 13–15). The farmer can stop here with "থাক" (flows §5.5).
@@ -89,13 +88,12 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
   Widget build(BuildContext context) {
     final result = ref.watch(currentDiagnosisProvider)!.result;
     final copy = ref.watch(activeCopyProvider);
-    final problem = copy.problem(result.top.problemId);
     final example = copy.imageUri(widget.ask.exampleKey);
-    final answer = [
-      UiKeys.provisionalFirstLook,
-      if (problem != null) problem.nameKey,
-      bandKey(result.band),
-    ];
+    final answer = AnswerCard.linesFor(
+      result,
+      copy,
+      leadKey: UiKeys.provisionalFirstLook,
+    );
     return SpokenScreen(
       lines: [...answer, UiKeys.askOneMore, widget.ask.promptKey],
       body: ListView(
@@ -104,36 +102,7 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
             const TestModelMarker(),
             const SizedBox(height: FasolSize.gap),
           ],
-          FasolCard(
-            speak: answer,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SpokenText(
-                  UiKeys.provisionalFirstLook,
-                  textAlign: TextAlign.center,
-                  speakOnTap: true,
-                ),
-                if (problem != null)
-                  SpokenText(
-                    problem.nameKey,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                    speakOnTap: true,
-                  ),
-                const SizedBox(height: 8),
-                BandPicture(
-                  filled: bandDots(result.band),
-                  labelKey: bandKey(result.band),
-                ),
-                const SizedBox(height: FasolSize.gap),
-                CertaintyBar(
-                  value: result.top.score,
-                  labelKey: UiKeys.askCertainty,
-                ),
-              ],
-            ),
-          ),
+          AnswerCard(result: result, leadKey: UiKeys.provisionalFirstLook),
           const SizedBox(height: FasolSize.gap),
           FasolCard(
             key: const Key('ask-card'),

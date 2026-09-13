@@ -1,4 +1,3 @@
-import 'package:fd_application/fd_application.dart';
 import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import '../../../src/app/providers.dart';
 import '../../../src/app/router.dart';
 import '../../../src/app/ui_keys.dart';
 import '../../diagnose/presentation/current_diagnosis.dart';
+import '../../evidence/presentation/answer_card.dart';
 
 // How widespread: one tap per nearby plant, 3 or 4 plants (PRD §10.5; row 16). Each
 // plant is its own question. Skipping never blocks; it sets the urgency to "monitor".
@@ -57,15 +57,25 @@ class _IncidenceScreenState extends ConsumerState<IncidenceScreen> {
         ? _answers.length + 1
         : Incidence.maxPlants;
     final question = UiKeys.incidencePlant(plant);
-    final lines = [if (plant == 1) UiKeys.incidenceIntro, question];
+    final ask = [if (plant == 1) UiKeys.incidenceIntro, question];
+    // The answer comes first, on the way in (PRD §10.4): a "very sure" first photo comes
+    // straight here, and a second photo may have changed it. Information, not a question.
+    final result = ref.watch(currentDiagnosisProvider)?.result;
+    final answer = result == null || plant != 1
+        ? const <String>[]
+        : AnswerCard.linesFor(result, ref.watch(activeCopyProvider));
     return SpokenScreen(
       key: ValueKey(plant),
-      lines: lines,
+      lines: [...answer, ...ask],
       body: ListView(
         children: [
+          if (result != null) ...[
+            AnswerCard(result: result),
+            const SizedBox(height: FasolSize.gap),
+          ],
           FasolCard(
             icon: Icons.grass,
-            speak: lines,
+            speak: ask,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

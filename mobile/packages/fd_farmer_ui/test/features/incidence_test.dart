@@ -50,6 +50,34 @@ void main() {
     },
   );
 
+  // The first answer is never gated (PRD §10.4): a "very sure" first photo comes
+  // straight here, so this screen says the answer before it asks about any plant.
+  testWidgets(
+    'a "very sure" first photo hears and sees the answer before plant 1',
+    (tester) async {
+      await reachIncidence(tester);
+
+      expect(location(tester), Routes.incidence);
+      expect(
+        voice.said,
+        containsAllInOrder([
+          'problem.blb.name',
+          UiKeys.bandVerySure,
+          UiKeys.incidenceIntro,
+          UiKeys.incidencePlant(1),
+        ]),
+      );
+      final name = find.text(bn('problem.blb.name'));
+      expect(name, findsOneWidget);
+      expect(find.text(bn(UiKeys.bandVerySure)), findsOneWidget);
+      expect(
+        tester.getTopLeft(name).dy,
+        lessThan(tester.getTopLeft(find.text(bn(UiKeys.incidencePlant(1)))).dy),
+      );
+      expect(voice.said, isNot(contains(UiKeys.provisionalFirstLook)));
+    },
+  );
+
   testWidgets('the fourth answer records it and opens the result', (
     tester,
   ) async {
