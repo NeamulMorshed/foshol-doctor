@@ -111,6 +111,9 @@ class _FollowUpScreenState extends ConsumerState<FollowUpScreen> {
             key: Key('outcome-${outcome.wire}'),
             textKey: UiKeys.followUpAnswer(outcome),
             icon: _icon(outcome),
+            tone: outcome == Outcome.worse
+                ? ChoiceTileTone.warn
+                : ChoiceTileTone.accent,
             onTap: () => _answer(outcome),
           ),
       ],

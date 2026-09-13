@@ -101,6 +101,56 @@ void main() {
     });
   });
 
+  group('ChoiceTile', () {
+    Container disc(WidgetTester tester) => tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(ChoiceTile),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.decoration is BoxDecoration,
+            ),
+          )
+          .first,
+    );
+
+    testWidgets('the default tone is unchanged: the accent disc', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        ChoiceTile(
+          textKey: 'k.title',
+          icon: Icons.place_outlined,
+          onTap: () {},
+        ),
+      );
+
+      expect(
+        (disc(tester).decoration as BoxDecoration).color,
+        FasolColors.light.accentSoft,
+      );
+    });
+
+    testWidgets('a warn tile fills its disc with the warn colour', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        ChoiceTile(
+          textKey: 'k.title',
+          icon: Icons.place_outlined,
+          onTap: () {},
+          tone: ChoiceTileTone.warn,
+        ),
+      );
+
+      expect(
+        (disc(tester).decoration as BoxDecoration).color,
+        FasolColors.light.warnSoft,
+      );
+    });
+  });
+
   testWidgets("StatusPill shows its words in the tone's text colour", (
     tester,
   ) async {
