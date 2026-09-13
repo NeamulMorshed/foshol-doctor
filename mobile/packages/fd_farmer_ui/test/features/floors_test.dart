@@ -68,6 +68,15 @@ void main() {
     }),
   );
 
+  testWidgets(
+    'the Diagnose choice, a pack with no describe rules',
+    (tester) => expectFloorsAfter(tester, () async {
+      await pumpApp(tester, copy: testCopy(withDescribe: false));
+      await tester.tap(find.byKey(const Key('diagnose-now')));
+      await tester.pumpAndSettle();
+    }),
+  );
+
   for (final taps in [
     <String>[],
     ['part-leaf'],

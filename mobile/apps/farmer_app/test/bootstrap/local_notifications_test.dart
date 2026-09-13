@@ -3,30 +3,46 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class FakeBackend implements NotificationsBackend {
-  FakeBackend({this.fails = false, this.launch});
+  FakeBackend({
+    this.fails = false,
+    this.launch,
+    this.initFailures = 0,
+    this.failing = const {},
+  });
 
   final bool fails;
   final String? launch;
+
+  // The first [initFailures] initialize() calls throw, like a plugin not ready yet.
+  int initFailures;
+
+  // Plugin calls that throw even though initialize() succeeded.
+  final Set<String> failing;
   var initialized = 0;
   void Function(String? payload)? onTap;
   final calls = <String>[];
   final scheduled =
       <({int id, DateTime at, String title, String body, String payload})>[];
 
-  void _maybeFail() {
+  void _maybeFail([String? call]) {
     if (fails) throw StateError('plugin unavailable');
+    if (failing.contains(call)) throw StateError('$call failed');
   }
 
   @override
   Future<void> initialize(void Function(String? payload) onTap) async {
     initialized++;
+    if (initFailures > 0) {
+      initFailures--;
+      throw StateError('plugin not ready');
+    }
     _maybeFail();
     this.onTap = onTap;
   }
 
   @override
   Future<void> cancelAll() async {
-    _maybeFail();
+    _maybeFail('cancelAll');
     calls.add('cancelAll');
     scheduled.clear();
   }
@@ -39,25 +55,28 @@ final class FakeBackend implements NotificationsBackend {
     required String body,
     required String payload,
   }) async {
-    _maybeFail();
+    _maybeFail('schedule');
     calls.add('schedule');
     scheduled.add((id: id, at: at, title: title, body: body, payload: payload));
   }
 
   @override
   Future<bool> enabled() async {
-    _maybeFail();
+    _maybeFail('enabled');
     return true;
   }
 
   @override
   Future<bool> request() async {
-    _maybeFail();
+    _maybeFail('request');
     return true;
   }
 
   @override
-  Future<String?> launchPayload() async => launch;
+  Future<String?> launchPayload() async {
+    _maybeFail('launchPayload');
+    return launch;
+  }
 }
 
 const caseId = CaseId('01920000-0000-7000-8000-0000000000c1');
@@ -101,6 +120,47 @@ void main() {
       expect(await local.launchedWith(), isNull);
     },
   );
+
+  // The case above fails at initialize(), so it never reaches the per-call guards; each
+  // of these gets past initialize() and has one later plugin call throw.
+  for (final call in [
+    'cancelAll',
+    'schedule',
+    'enabled',
+    'request',
+    'launchPayload',
+  ]) {
+    test(
+      'after a good init, a throwing $call is false or null, never thrown (F9)',
+      () async {
+        final backend = FakeBackend(failing: {call}, launch: caseId);
+        final local = notifications(backend);
+
+        final replaced = await local.replaceAll([reminder]);
+        final granted = await local.granted();
+        final requested = await local.request();
+        final launched = await local.launchedWith();
+
+        expect(backend.initialized, 1);
+        expect(
+          replaced,
+          call == 'cancelAll' || call == 'schedule' ? isFalse : isTrue,
+        );
+        expect(granted, call == 'enabled' ? isFalse : isTrue);
+        expect(requested, call == 'request' ? isFalse : isTrue);
+        expect(launched, call == 'launchPayload' ? isNull : caseId);
+      },
+    );
+  }
+
+  test('a failed init is tried again on the next call, not kept', () async {
+    final backend = FakeBackend(initFailures: 1);
+    final local = notifications(backend);
+
+    expect(await local.granted(), isFalse);
+    expect(await local.granted(), isTrue);
+    expect(backend.initialized, 2);
+  });
 
   test('the plugin is initialised once', () async {
     final backend = FakeBackend();

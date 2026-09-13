@@ -220,6 +220,7 @@ PackCopy testCopy({
   List<String> extraKeys = const [],
   Map<String, ProblemCopy> problems = const {},
   String? callCentre = '16123',
+  bool withDescribe = true,
 }) => PackCopy(
   contentVersion: 'fixture-rice@0.1.0',
   language: 'bn',
@@ -246,7 +247,7 @@ PackCopy testCopy({
   },
   problems: problems,
   images: {'photo.blb.1': photoUri('blb.1'), 'photo.blb.2': photoUri('blb.2')},
-  describe: testDescribeCopy(),
+  describe: withDescribe ? testDescribeCopy() : null,
 );
 
 const testProfile = FarmerProfile(

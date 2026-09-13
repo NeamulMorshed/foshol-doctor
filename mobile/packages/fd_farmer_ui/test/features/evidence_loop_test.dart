@@ -3,8 +3,10 @@ import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/capture_screen.dart';
 import 'package:fd_farmer_ui/features/capture/presentation/captured_photo.dart';
 import 'package:fd_farmer_ui/features/evidence/presentation/certainty_bar.dart';
+import 'package:fd_farmer_ui/features/evidence/presentation/provisional_screen.dart';
 import 'package:fd_farmer_ui/fd_farmer_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
@@ -203,6 +205,54 @@ void main() {
       ),
     );
     expect(button.onPressed, isNull);
+  });
+
+  // Showing the ask records it (F1). A "থাক" tapped before that record lands would skip
+  // an ask the case doesn't have yet, so both ask buttons wait for it.
+  testWidgets('the ask buttons wait until the ask is recorded', (tester) async {
+    tallScreen(tester);
+    await pumpApp(
+      tester,
+      voice: voice,
+      store: store,
+      copy: resultCopy(),
+      models: testModelsInTurn([lookAlikeScores]),
+    );
+    ProviderScope.containerOf(
+      tester.element(find.byType(FasolApp)),
+    ).read(routerProvider).push(Routes.diagnose, extra: photo);
+    // Frame by frame, to stop on the provisional screen's first frame: its ask record
+    // starts in initState and lands after that frame is built. The in-memory store
+    // records within that frame's microtasks; a phone's database takes many frames. The
+    // incoming route is offstage for its first frame (MaterialApp's HeroController
+    // measures it), so the finders look offstage too.
+    final provisional = find.byType(ProvisionalScreen, skipOffstage: false);
+    for (var i = 0; i < 200; i++) {
+      if (provisional.evaluate().isNotEmpty) break;
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(provisional, findsOneWidget);
+
+    VoidCallback? pressed(String key) => tester
+        .widget<ButtonStyleButton>(
+          find.descendant(
+            of: find.byKey(Key(key), skipOffstage: false),
+            matching: find.byWidgetPredicate(
+              (w) => w is ButtonStyleButton,
+              skipOffstage: false,
+            ),
+            skipOffstage: false,
+          ),
+        )
+        .onPressed;
+    expect(pressed('ask-enough'), isNull);
+    expect(pressed('ask-take'), isNull);
+
+    await tester.pumpAndSettle();
+
+    expect(types().last, CaseEventType.evidenceRequested);
+    expect(pressed('ask-enough'), isNotNull);
+    expect(pressed('ask-take'), isNotNull);
   });
 
   testWidgets('the certainty bar gives TalkBack a word, never a number', (

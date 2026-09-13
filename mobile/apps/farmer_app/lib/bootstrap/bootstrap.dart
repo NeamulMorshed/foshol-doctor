@@ -26,6 +26,7 @@ import 'platform_credential_store.dart';
 import 'platform_device_key.dart';
 import 'platform_dialer.dart';
 import 'plugin_capture_camera.dart';
+import 'rebuild_on_resume.dart';
 import 'sentry_telemetry.dart';
 import 'sync_scheduler.dart';
 
@@ -90,12 +91,6 @@ Future<Widget> bootstrap() async {
     scheduler: notifications,
     clock: const SystemClock(),
   );
-  // Every app open rebuilds the reminders from the events (plan §3.2), after the first
-  // frame, so a slow or failing plugin never delays start-up (F9).
-  SchedulerBinding.instance.addPostFrameCallback((_) {
-    unawaited(rebuildReminders());
-  });
-
   return ProviderScope(
     overrides: [
       catalogueProvider.overrideWithValue(catalogue),
@@ -130,7 +125,13 @@ Future<Widget> bootstrap() async {
       notificationPermissionProvider.overrideWithValue(notifications),
       followUpTapsProvider.overrideWithValue(notifications),
     ],
-    child: const FasolApp(),
+    // Every app open rebuilds the reminders from the events (plan §3.2): after the first
+    // frame and on each return to the foreground, never awaited, so a slow or failing
+    // plugin never delays a screen (F9).
+    child: RebuildOnResume(
+      rebuild: rebuildReminders.call,
+      child: const FasolApp(),
+    ),
   );
 }
 

@@ -31,6 +31,10 @@ class ProvisionalScreen extends ConsumerStatefulWidget {
 class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
   var _busy = false;
 
+  // Whether showing the ask is on record yet. Until it is, "থাক" could skip an ask the
+  // case doesn't have, so both ask buttons wait for it (F1).
+  var _recorded = false;
+
   PhotoDiagnosed get _diagnosis => ref.read(currentDiagnosisProvider)!;
 
   ProfileId get _profileId => ref.read(activeProfileProvider)!.id;
@@ -53,10 +57,12 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
     } catch (_) {
       // The photo still helps if it's taken; nothing to show the farmer (F9).
     }
+    // Recorded or not, the farmer goes on from here (F9).
+    if (mounted) setState(() => _recorded = true);
   }
 
   void _take() {
-    if (_busy) return;
+    if (_busy || !_recorded) return;
     setState(() => _busy = true);
     context.pushReplacement(
       Routes.capture,
@@ -65,7 +71,7 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
   }
 
   Future<void> _enough() async {
-    if (_busy) return;
+    if (_busy || !_recorded) return;
     setState(() => _busy = true);
     var next = Routes.result;
     try {
@@ -126,7 +132,7 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
             key: const Key('ask-take'),
             textKey: UiKeys.askTake,
             icon: Icons.photo_camera,
-            onPressed: _busy ? null : _take,
+            onPressed: _busy || !_recorded ? null : _take,
           ),
           const SizedBox(height: FasolSize.gap),
           BigButton(
@@ -134,7 +140,7 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
             textKey: UiKeys.askEnough,
             icon: Icons.check,
             primary: false,
-            onPressed: _busy ? null : _enough,
+            onPressed: _busy || !_recorded ? null : _enough,
           ),
           const SizedBox(height: FasolSize.gap),
           BigButton(

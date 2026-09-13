@@ -124,11 +124,18 @@ final class LocalNotifications
   final _taps = StreamController<CaseId>.broadcast();
   Future<bool>? _ready;
 
-  Future<bool> _init() => _ready ??= _guard('init', () {
-    return _backend.initialize((payload) {
-      if (payload != null && payload.isNotEmpty) _taps.add(CaseId(payload));
+  Future<bool> _init() {
+    final ready = _ready ??= _guard('init', () {
+      return _backend.initialize((payload) {
+        if (payload != null && payload.isNotEmpty) _taps.add(CaseId(payload));
+      });
     });
-  });
+    return ready.then((ok) {
+      // A failed init isn't kept for the process: the next call tries again.
+      if (!ok && identical(_ready, ready)) _ready = null;
+      return ok;
+    });
+  }
 
   @override
   Future<bool> replaceAll(List<FollowUpReminder> reminders) async {

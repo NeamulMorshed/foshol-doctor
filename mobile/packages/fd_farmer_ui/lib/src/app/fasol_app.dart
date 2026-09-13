@@ -10,6 +10,18 @@ import 'copy_scope.dart';
 import 'providers.dart';
 import 'router.dart';
 
+// Where the router is: a pushed route's own location when the top match is imperative,
+// since go_router's `uri` leaves those out. Empty until the first route is parsed, which
+// a notification tap can beat: it must not throw inside the taps listener (F9).
+@visibleForTesting
+String currentLocation(RouteMatchList configuration) {
+  if (configuration.matches.isEmpty) return configuration.uri.path;
+  final last = configuration.matches.last;
+  return last is ImperativeRouteMatch
+      ? last.matchedLocation
+      : configuration.uri.path;
+}
+
 class FasolApp extends ConsumerStatefulWidget {
   const FasolApp({super.key});
 
@@ -39,16 +51,10 @@ class _FasolAppState extends ConsumerState<FasolApp> {
   void _open(CaseId caseId) {
     final router = ref.read(routerProvider);
     final target = Routes.followUp(caseId);
-    if (_currentLocation(router) == target) return;
+    if (currentLocation(router.routerDelegate.currentConfiguration) == target) {
+      return;
+    }
     router.push(target);
-  }
-
-  String _currentLocation(GoRouter router) {
-    final configuration = router.routerDelegate.currentConfiguration;
-    final last = configuration.matches.last;
-    return last is ImperativeRouteMatch
-        ? last.matchedLocation
-        : configuration.uri.path;
   }
 
   @override

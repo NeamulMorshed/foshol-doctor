@@ -47,6 +47,19 @@ void main() {
     },
   );
 
+  testWidgets('a pack with no describe rules offers only the photo', (
+    tester,
+  ) async {
+    await pumpApp(tester, voice: voice, copy: testCopy(withDescribe: false));
+
+    await tap(tester, 'tab-diagnose');
+
+    expect(location(tester), Routes.start);
+    expect(voice.said.last, UiKeys.startQuestion);
+    expect(find.byKey(const Key('start-photo')), findsOneWidget);
+    expect(find.byKey(const Key('start-describe')), findsNothing);
+  });
+
   testWidgets(
     'part, symptom, three questions, then an answer capped at "fairly sure"',
     (tester) async {
