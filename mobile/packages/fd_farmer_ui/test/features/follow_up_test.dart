@@ -336,6 +336,42 @@ void main() {
     expect(find.byKey(const Key('remind-card')), findsNothing);
   });
 
+  // Asked the first time a follow-up is scheduled (P2b-14), not at every treatment: a
+  // farmer who said "not now" keeps the Home card (F6).
+  testWidgets(
+    "a later case's treatment asks nothing once another case has a follow-up",
+    (tester) async {
+      await treatedCase(store, ids, presented);
+      final permission = FakeNotificationPermission();
+      tallScreen(tester);
+      await pumpApp(
+        tester,
+        voice: voice,
+        store: store,
+        ids: ids,
+        copy: resultCopy(),
+        reminders: reminders,
+        permission: permission,
+      );
+      await go(
+        tester,
+        Routes.diagnose,
+        extra: const CapturedPhoto(path: '/files/evidence/1.jpg', problems: []),
+      );
+      await settleToResult(tester);
+
+      expect(location(tester), Routes.result);
+      expect(
+        store.all.where((e) => e.type == CaseEventType.followUpScheduled),
+        hasLength(2),
+        reason: 'this case scheduled its own follow-up',
+      );
+      expect(find.byKey(const Key('remind-card')), findsNothing);
+      expect(voice.said, isNot(contains(UiKeys.followUpWillRemind)));
+      expect(permission.requests, 0);
+    },
+  );
+
   testWidgets('with reminders already allowed, nothing is asked', (
     tester,
   ) async {

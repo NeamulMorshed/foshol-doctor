@@ -18,6 +18,7 @@ export 'src/diagnosis/use_cases/diagnose_photo.dart';
 export 'src/diagnosis/use_cases/next_diagnosis_step.dart';
 export 'src/follow_up/ports/reminder_scheduler.dart';
 export 'src/follow_up/use_cases/due_follow_ups.dart';
+export 'src/follow_up/use_cases/is_first_follow_up.dart';
 export 'src/follow_up/use_cases/rebuild_reminders.dart';
 export 'src/profiles/ports/profile_store.dart';
 export 'src/profiles/use_cases/complete_first_run.dart';

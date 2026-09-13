@@ -46,8 +46,9 @@ final class ResultState {
   // Set when this result scheduled the case's follow-up.
   final FollowUpScheduled? newFollowUp;
 
-  // Reminders were off when the follow-up was scheduled: the result says so, once
-  // (flows §0.6). Fixed for the screen's life, so its lines are spoken once.
+  // Reminders were off when the phone's first follow-up was scheduled: the result says
+  // so, once (flows §0.6; P2b-14). Fixed for the screen's life, so its lines are spoken
+  // once.
   final bool offerReminders;
   final bool remindCardOpen;
 
@@ -96,7 +97,10 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
     final step = diagnosis.result.abstainReason == AbstainReason.belowClassFloor
         ? await ref.read(nextDiagnosisStepProvider)(diagnosis.caseId)
         : null;
-    final offer = shown.newFollowUp != null && !await _remindersGranted();
+    final offer =
+        shown.newFollowUp != null &&
+        !await _remindersGranted() &&
+        await _firstFollowUp(diagnosis.caseId);
     if (shown.newFollowUp != null) unawaited(_rebuildReminders());
     return ResultState(
       diagnosis: diagnosis,
@@ -186,6 +190,16 @@ class ResultNotifier extends AsyncNotifier<ResultState> {
       return await ref.read(notificationPermissionProvider).granted();
     } catch (_) {
       return false;
+    }
+  }
+
+  // Asked the first time a follow-up is scheduled (P2b-14). If the events can't be read,
+  // ask: the card only closes, and the Home card carries the follow-up anyway (F6, F9).
+  Future<bool> _firstFollowUp(CaseId caseId) async {
+    try {
+      return await ref.read(isFirstFollowUpProvider)(caseId);
+    } catch (_) {
+      return true;
     }
   }
 

@@ -197,6 +197,11 @@ final rebuildRemindersProvider = Provider(
   ),
 );
 
+// Whether a case's follow-up is the phone's first: the reminders offer (P2b-14).
+final isFirstFollowUpProvider = Provider(
+  (ref) => IsFirstFollowUp(store: ref.watch(caseEventStoreProvider)),
+);
+
 // This farmer's due follow-ups: the Home card (row 5).
 final dueFollowUpsProvider = FutureProvider.autoDispose<List<FollowUpCase>>((
   ref,
