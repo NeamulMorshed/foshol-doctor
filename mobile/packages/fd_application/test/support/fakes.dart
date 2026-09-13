@@ -91,8 +91,9 @@ final class FakeMediaGateway implements MediaGateway {
     PendingMedia media, {
     required Future<void> Function(Uri uploadUrl) onCreated,
   }) async {
-    if (missing.contains(media.evidenceId))
+    if (missing.contains(media.evidenceId)) {
       throw MediaFileMissing(media.evidenceId);
+    }
     if (media.uploadUrl == null) {
       await onCreated(
         Uri.parse('http://tus.test/v1/media/${media.evidenceId}'),

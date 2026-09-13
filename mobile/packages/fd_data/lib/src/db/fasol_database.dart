@@ -41,7 +41,8 @@ final class FasolDatabase extends GeneratedDatabase {
     '''
     CREATE TABLE outbox (
       event_id    TEXT PRIMARY KEY REFERENCES case_events (event_id),
-      enqueued_at INTEGER NOT NULL
+      enqueued_at INTEGER NOT NULL,
+      retry_after INTEGER
     ) STRICT
     ''',
     '''

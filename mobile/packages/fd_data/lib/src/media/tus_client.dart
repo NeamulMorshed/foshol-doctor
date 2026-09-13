@@ -54,8 +54,9 @@ final class TusClient implements MediaGateway {
   Future<int?> _serverOffset(Uri url) async {
     final response = await _http.head(url, headers: _tus);
     if (response.statusCode == 404 || response.statusCode == 410) return null;
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw TusUploadException(response.statusCode, 'HEAD');
+    }
     final offsetHeader = response.headers['upload-offset'];
     if (offsetHeader == null) {
       throw TusUploadException(
@@ -76,8 +77,9 @@ final class TusClient implements MediaGateway {
             'evidence_id ${base64Encode(utf8.encode(evidenceId))}',
       },
     );
-    if (response.statusCode != 201)
+    if (response.statusCode != 201) {
       throw TusUploadException(response.statusCode, 'POST');
+    }
     final location = response.headers['location'];
     if (location == null) {
       throw TusUploadException(response.statusCode, 'missing Location header');

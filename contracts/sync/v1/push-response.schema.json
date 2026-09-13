@@ -27,7 +27,7 @@
         "required": ["event_id", "reason", "retryable"],
         "properties": {
           "event_id": { "type": "string", "format": "uuid" },
-          "reason": { "enum": ["conflict", "seq_conflict", "forbidden", "invalid"] },
+          "reason": { "enum": ["conflict", "seq_conflict", "forbidden", "profile_claimed", "invalid"] },
           "retryable": { "type": "boolean" }
         }
       }

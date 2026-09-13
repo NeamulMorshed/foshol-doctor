@@ -32,6 +32,34 @@ async def test_startup_builds_the_context_and_shutdown_disposes_it():
     await worker.shutdown(ctx)
 
 
+async def _started_with(monkeypatch, env: dict[str, str]) -> list[dict]:
+    inits: list[dict] = []
+    monkeypatch.setattr("sentry_sdk.init", lambda **kwargs: inits.append(kwargs))
+    monkeypatch.delenv("FASOL_SENTRY_DSN", raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    worker.get_settings.cache_clear()
+    ctx = {}
+    try:
+        await worker.startup(ctx)
+    finally:
+        await worker.shutdown(ctx)
+        worker.get_settings.cache_clear()
+    return inits
+
+
+async def test_startup_sends_worker_errors_to_sentry_when_a_dsn_is_set(monkeypatch):
+    inits = await _started_with(
+        monkeypatch, {"FASOL_SENTRY_DSN": "https://key@example.invalid/1", "FASOL_ENV": "staging"}
+    )
+
+    assert inits == [{"dsn": "https://key@example.invalid/1", "environment": "staging"}]
+
+
+async def test_startup_leaves_sentry_off_without_a_dsn(monkeypatch):
+    assert await _started_with(monkeypatch, {}) == []
+
+
 def test_every_subscribed_topic_is_module_dot_event():
     for topic in build_subscribers(None):
         assert re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", topic)

@@ -23,6 +23,7 @@ dependencies = [
 fasol-openapi = "fasol_api.openapi_export:main"
 fasol-enrolment-code = "fasol_api.admin_cli:main"
 fasol-publish-pack = "fasol_api.content_cli:main"
+fasol-outbox-requeue = "fasol_api.outbox_cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11.14,<0.12.0"]

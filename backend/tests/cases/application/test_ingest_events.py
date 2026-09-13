@@ -95,15 +95,16 @@ async def test_pushing_a_new_profile_claims_it_for_the_device(
     assert profiles.owners[event.profile_id] == principal.device_id
 
 
-async def test_a_profile_owned_by_another_device_is_forbidden(
+async def test_a_profile_claimed_by_another_device_is_retryable(
     ingest, profiles, uow, principal, make_record
 ):
+    # Transient: Phase 2 handover moves the claim, and then the same push succeeds.
     event = make_record(1)
     profiles.owners[event.profile_id] = DeviceId(uuid4())
 
     result = await ingest(principal, [event])
 
-    assert [(r.reason, r.retryable) for r in result.rejected] == [("forbidden", False)]
+    assert [(r.reason, r.retryable) for r in result.rejected] == [("profile_claimed", True)]
     assert uow.case_events.rows == {}
 
 

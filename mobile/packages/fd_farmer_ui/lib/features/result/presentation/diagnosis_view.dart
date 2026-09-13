@@ -213,7 +213,7 @@ class DiagnosisView extends ConsumerWidget {
               // In the order the card shows it: when to act, the steps, the cost.
               speak: [
                 UiKeys.resultPlan,
-                if (treatment.actWithinKey case final k?) k,
+                ?treatment.actWithinKey,
                 for (final step in treatment.steps) step.key,
                 costKey!,
               ],
@@ -238,7 +238,7 @@ class DiagnosisView extends ConsumerWidget {
                           ref.read(resultProvider.notifier).markDone(step.key),
                     ),
                   StatusPill(
-                    textKey: costKey!,
+                    textKey: costKey,
                     icon: Icons.payments_outlined,
                     tone: treatment.needsPurchase
                         ? PillTone.gold

@@ -192,5 +192,39 @@ void caseEventStoreContract(
 
       expect(await store.eventsOfTypes({}), isEmpty);
     });
+
+    test('a deferred event leaves pending until its retry time', () async {
+      final [opened, leaf] = await store.append([
+        contractDraft(contractCaseA, _opened),
+        contractDraft(contractCaseA, _leaf),
+      ]);
+
+      await outbox.defer([_claimed(opened.eventId)], const Duration(hours: 6));
+
+      expect(
+        [for (final e in await outbox.pending(limit: 10)) e.eventId],
+        [leaf.eventId],
+      );
+    });
+
+    test(
+      'a deferred event whose time has come is pending again, in device_seq order',
+      () async {
+        final [opened, leaf] = await store.append([
+          contractDraft(contractCaseA, _opened),
+          contractDraft(contractCaseA, _leaf),
+        ]);
+
+        await outbox.defer([_claimed(opened.eventId)], Duration.zero);
+
+        expect(
+          [for (final e in await outbox.pending(limit: 10)) e.eventId],
+          [opened.eventId, leaf.eventId],
+        );
+      },
+    );
   });
 }
+
+RejectedEvent _claimed(EventId eventId) =>
+    RejectedEvent(eventId: eventId, reason: 'profile_claimed', retryable: true);

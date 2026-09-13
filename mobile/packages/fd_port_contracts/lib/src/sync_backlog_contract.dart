@@ -64,5 +64,22 @@ void syncBacklogContract(
 
       expect(await s.backlog.waiting(), 0);
     });
+
+    // Deferred (profile_claimed) is still unsent: the badge must not say "all sent".
+    test('a deferred event is still waiting', () async {
+      final [opened] = await s.store.append([
+        contractDraft(contractCaseA, _opened),
+      ]);
+
+      await s.outbox.defer([
+        RejectedEvent(
+          eventId: opened.eventId,
+          reason: 'profile_claimed',
+          retryable: true,
+        ),
+      ], const Duration(hours: 6));
+
+      expect(await s.backlog.waiting(), 1);
+    });
   });
 }
