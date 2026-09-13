@@ -214,6 +214,15 @@ final dueFollowUpsProvider = FutureProvider.autoDispose<List<FollowUpCase>>((
   )(profile.id);
 });
 
+// This farmer's khata: every diagnosis, newest first (task K4).
+final listCasesProvider = FutureProvider.autoDispose<List<CaseSummary>>((
+  ref,
+) async {
+  final profile = ref.watch(activeProfileProvider);
+  if (profile == null) return const [];
+  return ListCases(store: ref.watch(caseEventStoreProvider))(profile.id);
+});
+
 final notificationPermissionProvider = Provider<NotificationPermission>(
   (ref) => const NoNotificationPermission(),
 );

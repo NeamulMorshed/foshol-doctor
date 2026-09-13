@@ -25,6 +25,24 @@ final class FakeVoice implements Voice {
   Future<void> stop() async {}
 }
 
+// A store whose read fails, as a real one occasionally does (F9): a screen built on
+// it must show its empty state, never an uncaught error.
+final class FailingCaseEventStore implements CaseEventStore {
+  const FailingCaseEventStore();
+
+  @override
+  Future<List<CaseEvent>> eventsFor(CaseId caseId) =>
+      throw UnimplementedError('not used by this fake');
+
+  @override
+  Future<List<CaseEvent>> append(List<EventDraft> drafts) =>
+      throw UnimplementedError('not used by this fake');
+
+  @override
+  Future<List<CaseEvent>> eventsOfTypes(Set<CaseEventType> types) =>
+      throw StateError('the store failed to read');
+}
+
 final class FakeDialer implements Dialer {
   final dialled = <String>[];
 
@@ -195,6 +213,75 @@ Future<CaseId> treatedCase(
     await cases(caseId: caseId, profileId: testProfile.id, command: command);
   }
   return caseId;
+}
+
+// A case where the app never named a problem: the LAST diagnosis_presented has a null
+// problemId, exactly as PresentResult writes for every abstain reason (task K4). `reason`
+// distinguishes "not rice" (out of scope) from "not sure" (below the confidence floor) —
+// the only place that distinction survives is the case's inference_recorded event.
+Future<CaseId> abstainedCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  DateTime at, {
+  required AbstainReason reason,
+}) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  final caseId = ids.newCaseId();
+  final topId = reason == AbstainReason.outOfScope
+      ? 'not_rice_leaf'
+      : 'bacterial_leaf_blight';
+  final topScore = reason == AbstainReason.outOfScope ? 0.7 : 0.3;
+  for (final command in [
+    const OpenCase(cropId: 'rice', unionId: 'fixture-union-1'),
+    RecordInference(
+      InferenceResult(
+        modelVersion: 'placeholder-0.1.0',
+        contentVersion: 'fixture-rice@0.1.0',
+        candidates: [Candidate(topId, topScore)],
+        band: ConfidenceBand.dontKnow,
+        abstainReason: reason,
+        observedSigns: const [],
+        evidenceCount: 1,
+      ),
+    ),
+    PresentDiagnosis(
+      problemId: null,
+      band: ConfidenceBand.dontKnow,
+      presentedAt: at,
+    ),
+  ]) {
+    await cases(caseId: caseId, profileId: testProfile.id, command: command);
+  }
+  return caseId;
+}
+
+// Closes an existing case (e.g. after treatedCase), for a khata row's "closed" pill.
+Future<void> closeCase(
+  InMemoryCaseEventStore store,
+  SequentialIds ids,
+  CaseId caseId,
+  DateTime at,
+) async {
+  final cases = HandleCaseCommand(
+    store: store,
+    rules: testRules(),
+    models: testModels(),
+    clock: FixedClock(at),
+    ids: ids,
+    device: testDevice,
+  );
+  await cases(
+    caseId: caseId,
+    profileId: testProfile.id,
+    command: const CloseCase(),
+  );
 }
 
 const testPackKeys = [
@@ -556,6 +643,9 @@ Future<void> pumpApp(
   InMemoryProfileStore? profiles,
   SequentialIds? ids,
   InMemoryCaseEventStore? store,
+  // Overrides caseEventStoreProvider alone (F9: a store read that fails), leaving
+  // mediaQueueProvider/syncBacklogProvider on the normal in-memory store.
+  CaseEventStore? caseEventStore,
   FakeCaptureCamera? camera,
   FakeEvidencePhotos? photos,
   FakeFrameCheck? frameCheck,
@@ -596,7 +686,7 @@ Future<void> pumpApp(
           frameCheck ?? FakeFrameCheck(),
         ),
         clockProvider.overrideWithValue(clock ?? MutableClock()),
-        caseEventStoreProvider.overrideWithValue(events),
+        caseEventStoreProvider.overrideWithValue(caseEventStore ?? events),
         agronomyRulesProvider.overrideWithValue(rules ?? testRules()),
         modelRegistryProvider.overrideWithValue(models ?? testModels()),
         deviceContextProvider.overrideWithValue(testDevice),

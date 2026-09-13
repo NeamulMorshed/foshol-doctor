@@ -317,4 +317,32 @@ void main() {
     );
     await snap(tester, 'home_follow_up');
   });
+
+  testWidgets('khata', (tester) async {
+    phone(tester);
+    final store = InMemoryCaseEventStore();
+    final ids = SequentialIds();
+    final blbCaseId = await treatedCase(
+      store,
+      ids,
+      DateTime.utc(2026, 9, 20, 8),
+    );
+    await closeCase(store, ids, blbCaseId, DateTime.utc(2026, 9, 21, 8));
+    await abstainedCase(
+      store,
+      ids,
+      DateTime.utc(2026, 9, 25, 8),
+      reason: AbstainReason.belowClassFloor,
+    );
+    await abstainedCase(
+      store,
+      ids,
+      DateTime.utc(2026, 9, 28, 8),
+      reason: AbstainReason.outOfScope,
+    );
+    await pumpApp(tester, store: store, ids: ids, copy: resultCopy());
+    await tester.tap(find.byKey(const Key('tab-khata')));
+    await tester.pumpAndSettle();
+    await snap(tester, 'khata');
+  });
 }
