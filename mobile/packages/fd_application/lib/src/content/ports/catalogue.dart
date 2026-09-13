@@ -184,6 +184,13 @@ final class PackCopy {
 
   CopyLine? line(String key) => _lines[key];
 
+  // Every key this pack has a line for, in this language: every ui.* key a screen
+  // reads and every content key (asks, describe parts/questions/symptoms, problems,
+  // treatments, locations, crop names — whatever strings.<lang> carries). Read-only;
+  // no screen uses this today (Task 12 fix round 1: the honest-copy scan needs the
+  // whole pack, not a prefix-filtered list).
+  Iterable<String> get lineKeys => _lines.keys;
+
   ProblemCopy? problem(String problemId) => _problems[problemId];
 
   // Every photo the pack names, by its images.lock key: Gallery photos, the asks'
