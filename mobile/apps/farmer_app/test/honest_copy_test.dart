@@ -28,14 +28,38 @@ const _phase2bPrefixes = [
   'ui.capture.denied_describe',
 ];
 
-// "sent", "I sent", "sent it", "will let you know", "will answer".
+// "has been sent", "was sent", "is being sent", "will be sent", "I sent", "sent it",
+// "will let you know", "will answer", "will contact", "will call". "পাঠানো" alone is
+// too wide: the pack rightly says "sent photos" (ui.capture.clear_sent,
+// ui.capture.storage_low) and "waiting to send" (ui.sync.waiting), so only its
+// "was / is / will be sent" forms count. The call-centre imperatives ("ফোন করুন",
+// "কল করুন") ask the farmer to call; they promise nothing and must not match.
 const _promises = [
   'পাঠানো হয়েছে',
+  'পাঠানো হলো',
+  'পাঠানো হচ্ছে',
+  'পাঠানো হবে',
   'পাঠিয়েছি',
   'পাঠিয়ে দিয়েছি',
   'জানাবেন',
   'উত্তর দেবেন',
   'উত্তর দেবে',
+  'যোগাযোগ করবে',
+  'যোগাযোগ করবেন',
+  'ফোন করবে',
+  'ফোন করবেন',
+  // "I / we will call / contact": the first-person forms (করব, করবো) as well.
+  'ফোন করব',
+  'যোগাযোগ করব',
+];
+
+// Lines the scan must let through: asking the farmer to call, and the photos already
+// sent.
+const _allowed = [
+  'কল সেন্টারে ফোন করুন',
+  'কল করুন',
+  'পাঠানো ছবি মুছুন',
+  'কিছু তথ্য পাঠানোর অপেক্ষায় আছে।',
 ];
 
 void main() {
@@ -78,5 +102,22 @@ void main() {
     // clean: feed it a synthetic line carrying a forbidden phrase.
     const planted = 'চিন্তা করবেন না, আমরা আপনাকে জানাবেন';
     expect(_promises.where(planted.contains), isNotEmpty);
+    for (final line in [
+      'আপনার ছবি বিশেষজ্ঞের কাছে পাঠানো হলো',
+      'একজন কৃষি কর্মকর্তা আপনার সাথে যোগাযোগ করবেন',
+      'আমরা আপনাকে ফোন করবো',
+      'কেউ আপনাকে ফোন করবে',
+    ]) {
+      expect(_promises.where(line.contains), isNotEmpty, reason: line);
+    }
   });
+
+  test(
+    'asking the farmer to call, or naming sent photos, is not a promise',
+    () {
+      for (final line in _allowed) {
+        expect(_promises.where(line.contains), isEmpty, reason: line);
+      }
+    },
+  );
 }
