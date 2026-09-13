@@ -13,6 +13,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -76,4 +77,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // flutter_local_notifications' scheduled notifications need it (spikes/RESULTS.md, S6).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
