@@ -15,6 +15,7 @@ final class CaseSummary {
     required this.problemId,
     required this.band,
     required this.closed,
+    required this.outOfScope,
     this.followsCaseId,
   });
 
@@ -26,6 +27,10 @@ final class CaseSummary {
   final String? problemId;
   final ConfidenceBand band;
   final bool closed;
+  // Whether the case's LATEST inference_recorded abstained because the photo wasn't a
+  // rice leaf (task K4 amendment): a null problemId alone can't tell "not rice" from
+  // "not sure" apart, since PresentResult writes null for every abstain reason.
+  final bool outOfScope;
   // The case this one re-checks (phase-2b P2b-12), from case_opened.
   final CaseId? followsCaseId;
 
@@ -38,6 +43,7 @@ final class CaseSummary {
       other.problemId == problemId &&
       other.band == band &&
       other.closed == closed &&
+      other.outOfScope == outOfScope &&
       other.followsCaseId == followsCaseId;
 
   @override
@@ -48,12 +54,14 @@ final class CaseSummary {
     problemId,
     band,
     closed,
+    outOfScope,
     followsCaseId,
   );
 
   @override
   String toString() =>
-      'CaseSummary($caseId, $problemId, ${band.wire}, closed: $closed)';
+      'CaseSummary($caseId, $problemId, ${band.wire}, closed: $closed, '
+      'outOfScope: $outOfScope)';
 }
 
 // Every case with at least one presented diagnosis: the farmer's khata (flows §15).
@@ -61,6 +69,7 @@ abstract final class CaseHistory {
   // The event types the projection reads.
   static const eventTypes = {
     CaseEventType.caseOpened,
+    CaseEventType.inferenceRecorded,
     CaseEventType.diagnosisPresented,
     CaseEventType.caseClosed,
   };
@@ -97,12 +106,15 @@ abstract final class CaseHistory {
     CaseOpened? opened;
     CaseEvent? openedEvent;
     DiagnosisPresented? presented;
+    InferenceRecorded? latestInference;
     var closed = false;
     for (final event in events) {
       switch (codec.decode(event)) {
         case final CaseOpened payload:
           opened = payload;
           openedEvent = event;
+        case final InferenceRecorded payload:
+          latestInference = payload;
         case final DiagnosisPresented payload:
           presented = payload;
         case CaseClosed():
@@ -122,6 +134,8 @@ abstract final class CaseHistory {
         problemId: presented.problemId,
         band: presented.band,
         closed: closed,
+        outOfScope:
+            latestInference?.result.abstainReason == AbstainReason.outOfScope,
         followsCaseId: opened.followsCaseId,
       ),
       openedEvent.deviceSeq,

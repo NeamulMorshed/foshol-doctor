@@ -66,6 +66,7 @@ void main() {
       expect(cases[0].band, ConfidenceBand.fairlySure);
       expect(cases[0].openedAt, day2);
       expect(cases[0].closed, isFalse);
+      expect(cases[0].outOfScope, isFalse);
       expect(
         cases[1].caseId,
         const CaseId('01920000-0000-7000-8000-0000000000c1'),
@@ -74,6 +75,7 @@ void main() {
       expect(cases[1].band, ConfidenceBand.verySure);
       expect(cases[1].openedAt, day1);
       expect(cases[1].closed, isFalse);
+      expect(cases[1].outOfScope, isFalse);
     },
   );
 
@@ -99,6 +101,7 @@ void main() {
     expect(cases, hasLength(1));
     expect(cases.single.problemId, 'blast');
     expect(cases.single.band, ConfidenceBand.verySure);
+    expect(cases.single.outOfScope, isFalse);
   });
 
   test('a case with case_closed: closed is true', () {
@@ -115,6 +118,7 @@ void main() {
     ]);
 
     expect(cases.single.closed, isTrue);
+    expect(cases.single.outOfScope, isFalse);
   });
 
   test('a case with case_opened only (no diagnosis) is not listed', () {
@@ -139,6 +143,7 @@ void main() {
 
     expect(cases.single.problemId, isNull);
     expect(cases.single.band, ConfidenceBand.dontKnow);
+    expect(cases.single.outOfScope, isFalse);
   });
 
   test('followsCaseId is carried from CaseOpened', () {
@@ -164,6 +169,7 @@ void main() {
       cases.single.followsCaseId,
       const CaseId('01920000-0000-7000-8000-0000000000c1'),
     );
+    expect(cases.single.outOfScope, isFalse);
   });
 
   test('two cases opened at the same instant: the higher deviceSeq first', () {
@@ -204,6 +210,7 @@ void main() {
         const CaseId('01920000-0000-7000-8000-0000000000c1'),
       ],
     );
+    expect(cases.every((c) => !c.outOfScope), isTrue);
   });
 
   test('events of other types mixed in are ignored, not thrown on', () {
@@ -221,5 +228,84 @@ void main() {
 
     expect(cases, hasLength(1));
     expect(cases.single.problemId, 'bacterial_leaf_blight');
+    expect(cases.single.outOfScope, isFalse);
   });
+
+  test('a case whose only inference is out of scope: outOfScope is true', () {
+    final cases = CaseHistory.fromEvents([
+      event('c1', const CaseOpened(cropId: 'rice', unionId: 'u1')),
+      event(
+        'c1',
+        InferenceRecorded(
+          InferenceResult(
+            modelVersion: 'model@0.1.0',
+            contentVersion: 'fixture-rice@0.1.0',
+            candidates: const [Candidate('not_rice_leaf', 0.9)],
+            band: ConfidenceBand.dontKnow,
+            abstainReason: AbstainReason.outOfScope,
+            observedSigns: const [],
+            evidenceCount: 1,
+          ),
+        ),
+      ),
+      event(
+        'c1',
+        const DiagnosisPresented(
+          problemId: null,
+          band: ConfidenceBand.dontKnow,
+        ),
+      ),
+    ]);
+
+    expect(cases.single.problemId, isNull);
+    expect(cases.single.band, ConfidenceBand.dontKnow);
+    expect(cases.single.outOfScope, isTrue);
+  });
+
+  test(
+    'an out-of-scope inference followed by a named one: the latest wins',
+    () {
+      final cases = CaseHistory.fromEvents([
+        event('c1', const CaseOpened(cropId: 'rice', unionId: 'u1')),
+        event(
+          'c1',
+          InferenceRecorded(
+            InferenceResult(
+              modelVersion: 'model@0.1.0',
+              contentVersion: 'fixture-rice@0.1.0',
+              candidates: const [Candidate('not_rice_leaf', 0.9)],
+              band: ConfidenceBand.dontKnow,
+              abstainReason: AbstainReason.outOfScope,
+              observedSigns: const [],
+              evidenceCount: 1,
+            ),
+          ),
+        ),
+        event(
+          'c1',
+          InferenceRecorded(
+            InferenceResult(
+              modelVersion: 'model@0.1.0',
+              contentVersion: 'fixture-rice@0.1.0',
+              candidates: const [Candidate('bacterial_leaf_blight', 0.9)],
+              band: ConfidenceBand.verySure,
+              abstainReason: null,
+              observedSigns: const [],
+              evidenceCount: 2,
+            ),
+          ),
+        ),
+        event(
+          'c1',
+          const DiagnosisPresented(
+            problemId: 'bacterial_leaf_blight',
+            band: ConfidenceBand.verySure,
+          ),
+        ),
+      ]);
+
+      expect(cases.single.problemId, 'bacterial_leaf_blight');
+      expect(cases.single.outOfScope, isFalse);
+    },
+  );
 }
