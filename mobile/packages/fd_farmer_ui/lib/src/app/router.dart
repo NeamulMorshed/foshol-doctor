@@ -144,7 +144,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const OtherCropScreen(),
       ),
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
-      GoRoute(path: Routes.describe, builder: (_, _) => const DescribeScreen()),
+      // The extra, when set, is the case a "no change" follow-up is checking again.
+      GoRoute(
+        path: Routes.describe,
+        builder: (_, state) =>
+            DescribeScreen(followsCaseId: state.extra as CaseId?),
+      ),
       GoRoute(
         path: '/follow-up/:caseId',
         builder: (_, state) =>

@@ -1,4 +1,5 @@
 import 'package:fd_application/fd_application.dart';
+import 'package:fd_domain/fd_domain.dart';
 import 'package:fd_ui_kit/fd_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,11 @@ import '../../diagnose/presentation/current_diagnosis.dart';
 // the pack's yes/no questions, one per screen, answered by tap (phase-2b decision P2b-9).
 // The answers are written together at the end (DescribeCase).
 class DescribeScreen extends ConsumerStatefulWidget {
-  const DescribeScreen({super.key});
+  const DescribeScreen({super.key, this.followsCaseId});
+
+  // Set when a "no change" follow-up's check came here instead of taking a photo: the
+  // new case stays linked to the one it follows.
+  final CaseId? followsCaseId;
 
   @override
   ConsumerState<DescribeScreen> createState() => _DescribeScreenState();
@@ -38,6 +43,7 @@ class _DescribeScreenState extends ConsumerState<DescribeScreen> {
         partId: _part!,
         symptomId: _symptom,
         answers: Map.of(_answers),
+        followsCaseId: widget.followsCaseId,
       );
     } catch (_) {
       // Said below, with a person to ask (F9).

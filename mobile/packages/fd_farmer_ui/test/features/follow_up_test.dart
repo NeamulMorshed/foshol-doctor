@@ -156,6 +156,35 @@ void main() {
     },
   );
 
+  testWidgets(
+    '"no change", then no photo: the described check is still linked to it',
+    (tester) async {
+      final caseId = await pumpWithFollowUp(tester);
+      await go(tester, Routes.followUp(caseId));
+      await tap(tester, 'outcome-no_change');
+      await tap(tester, 'take-photo');
+
+      await tap(tester, 'cant-take-photo');
+      expect(location(tester), Routes.describe);
+      for (final key in [
+        'part-leaf',
+        'symptom-margin_streaks',
+        'answer-yes',
+        'answer-yes',
+        'answer-yes',
+      ]) {
+        await tap(tester, key);
+      }
+
+      expect(location(tester), Routes.result);
+      final opened = store.all.lastWhere(
+        (e) => e.type == CaseEventType.caseOpened,
+      );
+      expect(opened.caseId, isNot(caseId));
+      expect(opened.payload['follows_case_id'], caseId);
+    },
+  );
+
   testWidgets('an answered follow-up opens Home instead (F8)', (tester) async {
     final caseId = await pumpWithFollowUp(tester);
     await go(tester, Routes.followUp(caseId));

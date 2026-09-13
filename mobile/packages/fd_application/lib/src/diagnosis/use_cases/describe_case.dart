@@ -53,6 +53,8 @@ final class DescribeCase {
     required String partId,
     String? symptomId,
     Map<String, bool> answers = const {},
+    // The case a "no change" follow-up is checking again, when that check had no photo.
+    CaseId? followsCaseId,
   }) async {
     final profile = await profiles.activeProfile();
     if (profile == null) return const DescribeFailed(DescribeFailure.noProfile);
@@ -88,6 +90,7 @@ final class DescribeCase {
         cropId: profile.cropId,
         unionId: profile.unionId,
         fieldId: field.id,
+        followsCaseId: followsCaseId,
       ),
       AnswerContext(ContextAnswered.part(partId)),
       AnswerContext(

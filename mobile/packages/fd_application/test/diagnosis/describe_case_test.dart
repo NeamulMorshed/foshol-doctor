@@ -153,6 +153,30 @@ void main() {
     },
   );
 
+  test(
+    "a follow-up's described check is linked to the case it follows",
+    () async {
+      const earlier = CaseId('01920000-0000-7000-8000-0000000000e1');
+
+      final outcome = await describe(
+        partId: 'leaf',
+        symptomId: 'margin_streaks',
+        answers: allYes,
+        followsCaseId: earlier,
+      );
+
+      expect(outcome, isA<Described>());
+      expect(
+        payloads().first,
+        isA<CaseOpened>().having(
+          (o) => o.followsCaseId,
+          'followsCaseId',
+          earlier,
+        ),
+      );
+    },
+  );
+
   test('a pack without describe rules says so, and writes nothing', () async {
     rules.packs[pack] = CaseRules();
 

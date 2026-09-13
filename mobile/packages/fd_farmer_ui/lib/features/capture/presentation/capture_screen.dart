@@ -120,6 +120,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     await _startCamera();
   }
 
+  // No photo after all: the describe path, still linked to the case a "no change"
+  // follow-up is checking again.
+  void _describe() => context.pushReplacement(
+    Routes.describe,
+    extra: widget.request?.followsCaseId,
+  );
+
   @override
   void dispose() {
     _camera.stop();
@@ -174,7 +181,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             key: const Key('describe-instead'),
             textKey: UiKeys.startDescribe,
             icon: Icons.list_alt,
-            onPressed: () => context.pushReplacement(Routes.describe),
+            onPressed: _describe,
           ),
           const SizedBox(height: FasolSize.gap),
           BigButton(
@@ -286,7 +293,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           // (phase-1b deviation 7).
           TextButton(
             key: const Key('cant-take-photo'),
-            onPressed: () => context.pushReplacement(Routes.describe),
+            onPressed: _describe,
             child: const SpokenText(UiKeys.captureCant),
           ),
         ],
