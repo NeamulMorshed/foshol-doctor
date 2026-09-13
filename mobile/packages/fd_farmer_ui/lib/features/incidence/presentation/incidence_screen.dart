@@ -70,7 +70,7 @@ class _IncidenceScreenState extends ConsumerState<IncidenceScreen> {
       body: ListView(
         children: [
           if (result != null) ...[
-            AnswerCard(result: result, withCertaintyBar: false),
+            AnswerCard(result: result, compact: true),
             const SizedBox(height: FasolSize.gap),
           ],
           FasolCard(

@@ -7,6 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
 
+// The fixture pack's words for this screen (content/packs/fixture-rice/strings/bn.yaml).
+final _packWords = {
+  'problem.blb.name': 'ব্যাকটেরিয়াল লিফ ব্লাইট',
+  UiKeys.bandVerySure: 'খুব নিশ্চিত',
+  UiKeys.incidenceIntro:
+      'আরও তিন-চারটি গাছ দেখান, তাহলে বলতে পারব কতদূর ছড়িয়েছে।',
+  UiKeys.incidencePlant(1): 'প্রথম গাছ: এতেও কি একই দাগ আছে?',
+  UiKeys.incidencePlant(2): 'দ্বিতীয় গাছ: এতেও কি একই দাগ আছে?',
+  UiKeys.incidenceYes: 'হ্যাঁ, আছে',
+  UiKeys.incidenceNo: 'না, নেই',
+  UiKeys.incidenceSkip: 'গাছ দেখাব না',
+};
+
 void main() {
   late FakeVoice voice;
   late InMemoryCaseEventStore store;
@@ -77,6 +90,58 @@ void main() {
       expect(voice.said, isNot(contains(UiKeys.provisionalFirstLook)));
     },
   );
+
+  // A 360x640dp phone with a 24dp status bar and a 48dp 3-button nav bar: the answer
+  // card above the question mustn't push either answer below the fold, on any plant
+  // (the list starts at the top again for each plant). Measured with the harness's
+  // stand-in words, and with the fixture pack's own Bangla for this screen (BLB's name
+  // is the pack's longest).
+  for (final (words, copy) in [
+    ("the harness's words", resultCopy()),
+    ("the pack's Bangla", resultCopy(texts: _packWords)),
+  ]) {
+    testWidgets(
+      'on a small phone both answers show without scrolling ($words)',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+        tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 48);
+        addTearDown(tester.view.reset);
+        await pumpApp(tester, voice: voice, store: store, copy: copy);
+        await go(
+          tester,
+          Routes.diagnose,
+          extra: const CapturedPhoto(
+            path: '/files/evidence/1.jpg',
+            problems: [],
+          ),
+        );
+        expect(location(tester), Routes.incidence);
+
+        void expectBothAnswersShow(int plant) {
+          final list = tester.getRect(find.byType(ListView));
+          for (final key in ['incidence-yes', 'incidence-no']) {
+            final answer = find.byKey(Key(key));
+            expect(answer, findsOneWidget, reason: '$key, plant $plant');
+            final rect = tester.getRect(answer);
+            expect(
+              rect.top >= list.top && rect.bottom <= list.bottom,
+              isTrue,
+              reason: '$key, plant $plant: $rect, list $list',
+            );
+          }
+        }
+
+        expect(find.byKey(const Key('answer-card')), findsOneWidget);
+        expectBothAnswersShow(1);
+        await tester.tap(find.byKey(const Key('incidence-yes')));
+        await tester.pumpAndSettle();
+        expect(voice.said.last, UiKeys.incidencePlant(2));
+        expectBothAnswersShow(2);
+      },
+    );
+  }
 
   testWidgets('the fourth answer records it and opens the result', (
     tester,

@@ -11,14 +11,14 @@ import 'certainty_bar.dart';
 
 // The answer so far: the problem's name, its certainty as a picture and a word, and the
 // rising-certainty bar (rows 13, 15). The provisional screen leads it with "at first
-// look" and asks beneath it; incidence shows the name and band above the first plant,
-// so a "very sure" first photo still hears its answer before any question (PRD §10.4).
+// look" and asks beneath it. Incidence shows the compact form above the first plant, so
+// a "very sure" first photo still hears its answer before any question (PRD §10.4).
 class AnswerCard extends ConsumerWidget {
   const AnswerCard({
     super.key,
     required this.result,
     this.leadKey,
-    this.withCertaintyBar = true,
+    this.compact = false,
   });
 
   final InferenceResult result;
@@ -26,9 +26,10 @@ class AnswerCard extends ConsumerWidget {
   // A line said before the name ("at first look"); none on incidence.
   final String? leadKey;
 
-  // The bar belongs to the evidence loop (row 15). Incidence leaves it out, to keep its
-  // question and buttons on a small phone's screen.
-  final bool withCertaintyBar;
+  // Just the name and the band, with the card's speaker beside them rather than on a
+  // row of its own, and no certainty bar (that belongs to the evidence loop, row 15).
+  // It keeps incidence's question and both its answers on a 360x640dp phone's screen.
+  final bool compact;
 
   // What the card says, in order. A screen speaks these before its own lines.
   static List<String> linesFor(
@@ -45,9 +46,40 @@ class AnswerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = ref.watch(activeCopyProvider);
     final problem = copy.problem(result.top.problemId);
+    final lines = linesFor(result, copy, leadKey: leadKey);
+    final band = BandPicture(
+      filled: bandDots(result.band),
+      labelKey: bandKey(result.band),
+    );
+    if (compact) {
+      return FasolCard(
+        key: const Key('answer-card'),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  if (problem != null)
+                    SpokenText(
+                      problem.nameKey,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  band,
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            SpeakButton(lines: lines),
+          ],
+        ),
+      );
+    }
     return FasolCard(
       key: const Key('answer-card'),
-      speak: linesFor(result, copy, leadKey: leadKey),
+      speak: lines,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -61,17 +93,9 @@ class AnswerCard extends ConsumerWidget {
               speakOnTap: true,
             ),
           const SizedBox(height: 8),
-          BandPicture(
-            filled: bandDots(result.band),
-            labelKey: bandKey(result.band),
-          ),
-          if (withCertaintyBar) ...[
-            const SizedBox(height: FasolSize.gap),
-            CertaintyBar(
-              value: result.top.score,
-              labelKey: UiKeys.askCertainty,
-            ),
-          ],
+          band,
+          const SizedBox(height: FasolSize.gap),
+          CertaintyBar(value: result.top.score, labelKey: UiKeys.askCertainty),
         ],
       ),
     );

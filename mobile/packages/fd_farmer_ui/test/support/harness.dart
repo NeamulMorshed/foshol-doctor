@@ -215,12 +215,14 @@ const testPackKeys = [
   'describe.q.rain_or_flood',
 ];
 
-// Every line's text is "bn:<key>", so tests find copy without knowing Bangla.
+// Every line's text is "bn:<key>", so tests find copy without knowing Bangla. [texts]
+// swaps in real words for a few keys, for a test that measures their fit.
 PackCopy testCopy({
   List<String> extraKeys = const [],
   Map<String, ProblemCopy> problems = const {},
   String? callCentre = '16123',
   bool withDescribe = true,
+  Map<String, String> texts = const {},
 }) => PackCopy(
   contentVersion: 'fixture-rice@0.1.0',
   language: 'bn',
@@ -243,7 +245,7 @@ PackCopy testCopy({
   ],
   lines: {
     for (final key in [...UiKeys.all, ...testPackKeys, ...extraKeys])
-      key: CopyLine(key: key, text: 'bn:$key'),
+      key: CopyLine(key: key, text: texts[key] ?? 'bn:$key'),
   },
   problems: problems,
   images: {'photo.blb.1': photoUri('blb.1'), 'photo.blb.2': photoUri('blb.2')},
@@ -674,7 +676,8 @@ Future<void> settleToResult(WidgetTester tester) async {
 String bn(String key) => 'bn:$key';
 
 // The fixture pack's BLB and brown-spot copy, as the result screen reads it.
-PackCopy resultCopy() => testCopy(
+PackCopy resultCopy({Map<String, String> texts = const {}}) => testCopy(
+  texts: texts,
   extraKeys: const [
     'problem.blb.name',
     'problem.blb.sign.margin',
