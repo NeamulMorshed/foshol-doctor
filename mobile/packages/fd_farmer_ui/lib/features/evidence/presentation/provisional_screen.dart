@@ -110,6 +110,13 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
           ],
           AnswerCard(result: result, leadKey: UiKeys.provisionalFirstLook),
           const SizedBox(height: FasolSize.gap),
+          // The question and its primary answer (ask-take) sit above the fold on a
+          // 360x640dp phone with insets; "থাক" (ask-enough) is the decline, one short
+          // scroll below it — the same allowance the incidence screen's skip has.
+          // Bringing "থাক" above the fold too would mean dropping the certainty bar or
+          // the "at first look" lead from AnswerCard above, which is the owner's product
+          // call, not this pass's — so AnswerCard stays as it is (measured: A2 take
+          // two/final, task-k5-report.md).
           FasolCard(
             key: const Key('ask-card'),
             tone: CardTone.alt,
@@ -121,28 +128,26 @@ class _ProvisionalScreenState extends ConsumerState<ProvisionalScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FasolSize.gap,
               children: [
-                if (example != null) PackPhotoFrame(example, height: 180),
-                const SpokenText(UiKeys.askExample),
                 SpokenText(widget.ask.promptKey, speakOnTap: true),
+                BigButton(
+                  key: const Key('ask-take'),
+                  textKey: UiKeys.askTake,
+                  icon: Icons.photo_camera,
+                  onPressed: _busy || !_recorded ? null : _take,
+                ),
+                BigButton(
+                  key: const Key('ask-enough'),
+                  textKey: UiKeys.askEnough,
+                  icon: Icons.check,
+                  primary: false,
+                  onPressed: _busy || !_recorded ? null : _enough,
+                ),
+                if (example != null) PackPhotoFrame(example, height: 140),
+                const SpokenText(UiKeys.askExample),
               ],
             ),
           ),
           const SizedBox(height: FasolSize.pad),
-          BigButton(
-            key: const Key('ask-take'),
-            textKey: UiKeys.askTake,
-            icon: Icons.photo_camera,
-            onPressed: _busy || !_recorded ? null : _take,
-          ),
-          const SizedBox(height: FasolSize.gap),
-          BigButton(
-            key: const Key('ask-enough'),
-            textKey: UiKeys.askEnough,
-            icon: Icons.check,
-            primary: false,
-            onPressed: _busy || !_recorded ? null : _enough,
-          ),
-          const SizedBox(height: FasolSize.gap),
           BigButton(
             key: const Key('ask-person'),
             textKey: UiKeys.resultAskPerson,

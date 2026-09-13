@@ -13,6 +13,20 @@ import '../support/harness.dart';
 
 const photo = CapturedPhoto(path: '/files/evidence/1.jpg', problems: []);
 
+// The fixture pack's words for the provisional screen (content/packs/fixture-rice/
+// strings/bn.yaml) — BLB's name and the lesion-margin ask are the screen's longest.
+final _packWords = {
+  'problem.blb.name': 'ব্যাকটেরিয়াল লিফ ব্লাইট',
+  UiKeys.bandUnsure: 'পুরো নিশ্চিত নই',
+  UiKeys.provisionalFirstLook: 'প্রথম দেখায় মনে হচ্ছে',
+  UiKeys.askOneMore: 'আরেকটা ছবি পেলে আরও নিশ্চিত হতে পারি',
+  UiKeys.askExample: 'এমন একটা ছবি',
+  UiKeys.askTake: 'এই ছবিটা তুলুন',
+  UiKeys.askEnough: 'থাক, এখনই বলুন',
+  'ask.lesion_margin':
+      'দাগের কিনারা কাছ থেকে দেখান, যেখানে সবুজ অংশ আর দাগ মিলেছে',
+};
+
 void main() {
   late FakeVoice voice;
   late InMemoryCaseEventStore store;
@@ -266,4 +280,51 @@ void main() {
     expect(semantics.value, isEmpty);
     handle.dispose();
   });
+
+  // A 360x640dp phone with a 24dp status bar and a 48dp 3-button nav bar: the primary
+  // answer ("take this photo") must show without scrolling (the fold rule; A2). "থাক"
+  // (the decline) is allowed one short scroll below it — the same allowance the
+  // incidence screen's skip has. Measured with the pack's own Bangla, since BLB's name
+  // and the lesion-margin ask are this screen's longest words.
+  testWidgets(
+    'on a small phone "take this photo" shows without scrolling; "থাক" follows it',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 48);
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        voice: voice,
+        store: store,
+        copy: resultCopy(texts: _packWords),
+        models: testModelsInTurn([lookAlikeScores]),
+      );
+      await go(tester, Routes.diagnose, extra: photo);
+
+      expect(location(tester), Routes.provisional);
+      final list = tester.getRect(find.byType(ListView));
+      final askTake = find.byKey(const Key('ask-take'));
+      expect(askTake, findsOneWidget);
+      final askTakeRect = tester.getRect(askTake);
+      expect(
+        askTakeRect.top >= list.top && askTakeRect.bottom <= list.bottom,
+        isTrue,
+        reason: 'ask-take: $askTakeRect, list $list',
+      );
+
+      final askEnough = find.byKey(
+        const Key('ask-enough'),
+        skipOffstage: false,
+      );
+      expect(askEnough, findsOneWidget);
+      final askEnoughRect = tester.getRect(askEnough);
+      expect(
+        askEnoughRect.top,
+        greaterThan(askTakeRect.bottom),
+        reason: 'ask-enough should sit below ask-take',
+      );
+    },
+  );
 }

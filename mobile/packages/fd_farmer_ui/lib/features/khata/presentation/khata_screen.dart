@@ -47,7 +47,7 @@ class _EmptyKhata extends StatelessWidget {
           speak: [UiKeys.khataEmpty],
           child: SpokenText(UiKeys.khataEmpty, speakOnTap: true),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: FasolSize.actionGap),
         BigButton(
           key: const Key('khata-diagnose'),
           textKey: UiKeys.homeDiagnoseNow,
